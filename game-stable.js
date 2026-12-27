@@ -22,7 +22,7 @@ function image(src){if(!imageCache.has(src)){const img=new Image();img.decoding=
 let state=readSave(),width=1,height=1,dpr=1,running=false,raf=0,lastFrame=0;
 let runLevel=clamp(Number(state.selectedLevel||1),1,20),mode=new URLSearchParams(location.search).get('mode')||'normal';
 let lane=clamp(Math.round(Number(state.progress?.lane??1)),0,2);
-let elapsed=0,score=0,runCoins=0,dodged=0,combo=0,bestCombo=0,spawnTimer=1.35,saveTimer=0;
+let elapsed=0,score=0,runCoins=0,dodged=0,combo=0,bestCombo=0,spawnTimer=1.35,saveTimer=0,mysterySignalSent=false;
 let jumpStarted=0,jumpDuration=650,shieldCharges=0,invulnerableUntil=0,flashUntil=0,shakeUntil=0,feedbackUntil=0;
 let objects=[],guidanceSignature='';
 function upgrades(){return mode==='hardcore'?{}:(state.upgrades||{});}
@@ -52,6 +52,7 @@ function resetRun(){
  shieldCharges=Math.max(0,Number(upgrades().shield||0));objects=[];
 }
 function startRun(resume=false){
+ mysterySignalSent=false;
  state=readSave();mode=new URLSearchParams(location.search).get('mode')||'normal';const active=state.progress?.activeRun;
  if(resume&&active&&mode==='normal'){
   runLevel=clamp(Number(active.selectedLevel||state.selectedLevel||1),1,20);lane=clamp(Math.round(Number(active.lane??1)),0,2);resetRun();
@@ -211,6 +212,7 @@ function updateObjects(dt,now){
 function loop(now){
  if(!running)return;const dt=Math.min(0.04,Math.max(0,(now-lastFrame)/1000));lastFrame=now;
  elapsed+=dt;score+=dt*(80+runLevel*12+elapsed*1.2);
+ if(!mysterySignalSent&&elapsed>=7.07){mysterySignalSent=true;window.dispatchEvent(new CustomEvent('dontstop:mysterysignal'));if(!running)return;}
  if(!updateObjects(dt,now))return;
  setHud();saveTimer+=dt;if(saveTimer>=0.85){saveActiveRun();saveTimer=0;}
  draw(now);raf=requestAnimationFrame(loop);

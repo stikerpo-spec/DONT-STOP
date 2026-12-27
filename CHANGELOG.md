@@ -1,17 +1,16 @@
-# DON'T STOP — Version 1.3.29
+# DON'T STOP — Version 1.3.30
 
-## LANGUAGE SYSTEM FIX
-- Fixed the translation observer so reused text nodes are recognized as new source text instead of being overwritten with stale translations.
-- Fixed switching between English, German and French when the game updates a message or re-renders a panel.
-- Added safe phrase-level translation for mixed and dynamic text.
+## PROJECT_07 — SECRET SIGNAL
+- Added a hidden in-game signal that appears after 7.07 seconds of a run.
+- Discovering the ◈ symbol opens the unknown PROJECT_07 file with incomplete metadata and a cryptic 07:07 timestamp.
+- The signal briefly appears and can return on later runs until the player opens the file.
+- The discovery is saved separately and does not change coins, gems, levels or saved runs.
 
-## EXPANDED LOCALIZATION
-- Filled missing translations across the home screen, garage, levels, upgrades, worlds, chests, missions, achievements, daily rewards and profile messages.
-- Localized game feedback, saved-run notices, admin/testing messages and update dialogs.
-- Added language support to Terms of Service, Privacy Policy and Discord Activity fallback screens.
-- Localized page descriptions, accessible labels and document titles where available.
+## FULL LANGUAGE SUPPORT
+- Added complete German, English and French text for the signal, secret file, metadata, clue and accessibility label.
+- The open secret file refreshes immediately when the language changes.
+- Added automated checks for all three translations and the in-game trigger.
 
-## SAVE DATA & COMPATIBILITY
-- Existing coins, gems, levels, runners, trails, upgrades and saved runs are preserved.
-- Language preference remains stored separately from gameplay progress.
-- Windows and Android builds use the same language runtime and dictionary.
+## WINDOWS & ANDROID
+- Added the mystery module to both Windows and Android packages.
+- Kept the existing update and saved-game systems compatible.

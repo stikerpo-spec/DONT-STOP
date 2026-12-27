@@ -1,43 +1,41 @@
 {
-  "version": "1.3.29",
-  "title": "DON'T STOP 1.3.29",
+  "version": "1.3.30",
+  "title": "DON'T STOP 1.3.30",
   "downloads": {
     "windows": "https://github.com/stikerpo-spec/DONT-STOP/releases/download/windows-latest/DONT-STOP-Setup.exe",
     "android": "https://github.com/stikerpo-spec/DONT-STOP/releases/download/android-latest/DONT-STOP.apk"
   },
   "notes": [
-    "Fixed language switching for text that changes while the game is running.",
-    "Expanded English, German and French coverage across the home screen, gameplay, garage, chests, missions, rewards, profile and dialogs.",
-    "Dynamic messages, progress labels, error states and update screens now refresh in the selected language.",
-    "Terms of Service and Privacy Policy pages now use the same language preference.",
+    "Added a hidden in-game signal that appears after 7.07 seconds of a run.",
+    "Finding the signal reveals a mysterious PROJECT_07 file with incomplete metadata and another unexplained clue.",
+    "The signal and secret file are fully localized in English, German and French, including live language switching.",
     "Existing coins, gems, levels, upgrades, characters, trails and saved runs are preserved."
   ],
   "categories": [
     {
-      "title": "LANGUAGE SYSTEM FIX",
-      "summary": "Language changes now stay consistent while DON’T STOP is running.",
+      "title": "PROJECT_07 — SECRET SIGNAL",
+      "summary": "A hidden signal and mysterious file can now be discovered during a run.",
       "details": [
-        "Fixed stale translations when gameplay messages and dynamic panels update.",
-        "Expanded the English, German and French dictionary for the home screen, game, garage, chests, missions and rewards.",
-        "Dynamic notifications, world unlocks, error messages and update dialogs now follow the selected language."
+        "A brief ◈ signal appears after 7.07 seconds of gameplay.",
+        "Finding it opens the unknown PROJECT_07 file with partial metadata and a cryptic 07:07 timestamp.",
+        "The clue can be rediscovered on later runs until the file has been opened."
       ]
     },
     {
-      "title": "MORE LOCALIZED PAGES",
-      "summary": "The language preference is now shared by the remaining official game pages.",
+      "title": "FULL LANGUAGE SUPPORT",
+      "summary": "The complete mystery experience supports all game languages.",
       "details": [
-        "Terms of Service and Privacy Policy pages use the same saved language preference.",
-        "Discord Activity loading and fallback messages are localized.",
-        "Document titles, accessibility labels and page descriptions are translated where available."
+        "The signal, hidden file, metadata, clue and accessibility label are available in English, German and French.",
+        "Open mystery content updates immediately when the player changes language."
       ]
     },
     {
       "title": "SAVE DATA & COMPATIBILITY",
-      "summary": "Your existing game progress stays safe.",
+      "summary": "The secret discovery does not reset or change game progress.",
       "details": [
-        "Coins, gems, levels, runners, trails, upgrades and saved runs are not reset.",
-        "Language preference remains stored separately from gameplay progress.",
-        "Windows and Android builds include the same language fixes."
+        "Coins, gems, levels, runners, trails, upgrades and saved runs are preserved.",
+        "The discovery flag is stored separately from gameplay progress.",
+        "Windows and Android builds include the same mystery feature."
       ]
     }
   ]
