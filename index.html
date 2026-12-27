@@ -95,7 +95,8 @@ html:not(.native) .wallet{display:none}
 </style>
 <script>
 (() => {
-  const native = location.protocol === 'file:' || location.protocol === 'capacitor:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1' || /Capacitor|DON.?T STOP/i.test(navigator.userAgent) || Boolean(window.Capacitor);
+  const preview = new URLSearchParams(location.search).get('app') === '1';
+  const native = preview || location.protocol === 'file:' || location.protocol === 'capacitor:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1' || /Capacitor|DON.?T STOP/i.test(navigator.userAgent) || Boolean(window.Capacitor);
   document.documentElement.classList.toggle('native', native);
   if (location.hostname.endsWith('.github.io') && 'serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});
 })();
