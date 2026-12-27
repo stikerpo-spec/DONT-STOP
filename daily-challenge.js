@@ -20,7 +20,11 @@
   }
   function progressFor(challenge, stats = {}) {
     if (!challenge) return 0;
-    const rawValue = challenge.metric === 'coins' ? (stats.coins ?? stats.runCoins ?? 0) : stats[challenge.metric];
+    const rawValue = challenge.metric === 'coins'
+      ? (stats.coins ?? stats.runCoins ?? 0)
+      : challenge.metric === 'combo'
+        ? (stats.bestCombo ?? stats.combo ?? 0)
+        : stats[challenge.metric];
     const value = Number(rawValue || 0);
     return Math.min(challenge.target, Math.max(0, challenge.metric === 'elapsed' ? value : Math.floor(value)));
   }
@@ -28,8 +32,14 @@
     const challenge = challengeForDate(date);
     const activeRun = save.progress?.activeRun;
     const runStats = stats || (activeRun?.mode === 'daily' ? activeRun : {});
-    const progress = progressFor(challenge, runStats);
+    const liveProgress = progressFor(challenge, runStats);
     const claimed = save.dailyChallengeRewardDate === challenge.date;
+    const completed = save.dailyChallengeCompleted;
+    const hasRecordedCompletion = completed?.date === challenge.date && completed?.id === challenge.id;
+    const savedProgress = hasRecordedCompletion
+      ? progressFor(challenge, { [challenge.metric]:completed.progress })
+      : 0;
+    const progress = Math.max(liveProgress, savedProgress, claimed ? challenge.target : 0);
     return { ...challenge, progress, complete:progress >= challenge.target, claimed, bestScore:Number(save.dailyChallengeBest || 0) };
   }
   function rewardPatch(save = {}, stats = {}, date = new Date()) {
