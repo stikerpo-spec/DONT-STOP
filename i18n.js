@@ -432,6 +432,28 @@
     ['DEIN MENÜ', 'YOUR MENU', 'VOTRE MENU']
   );
 
+  rows.push(
+    ['Englisch ist jetzt die Standardsprache im gesamten Spiel.', "English is now the default language throughout DON'T STOP.", "L’anglais est désormais la langue par défaut dans tout le jeu."],
+    ['Wähle in den Einstellungen jederzeit Englisch, Deutsch oder Französisch.', 'Choose English, German or French at any time in Settings.', 'Choisissez l’anglais, l’allemand ou le français à tout moment dans les paramètres.'],
+    ['Deine Sprachauswahl wird auf diesem Gerät gespeichert und auf Startbildschirm, im Spiel, in der Garage und in den Update-Fenstern verwendet.', 'Your language choice is saved on this device and used across the home screen, gameplay, garage and update screens.', 'Votre choix de langue est enregistré sur cet appareil et utilisé dans l’accueil, le jeu, le garage et les écrans de mise à jour.'],
+    ['Die Zahlenformate richten sich jetzt nach der ausgewählten Sprache.', 'Number formatting now follows the selected language.', 'Le format des nombres suit désormais la langue sélectionnée.'],
+    ['Vorhandene Coins, Gems, Level, Upgrades und gespeicherte Runs bleiben erhalten.', 'Existing coins, gems, levels, upgrades and saved runs are preserved.', 'Les pièces, gemmes, niveaux, améliorations et courses sauvegardées sont conservés.'],
+    ['DON’T STOP unterstützt jetzt Englisch, Deutsch und Französisch im gesamten Spiel.', "DON'T STOP now supports English, German and French across the game.", 'DON’T STOP prend désormais en charge l’anglais, l’allemand et le français dans tout le jeu.'],
+    ['Englisch ist für neue Spieler jetzt die Standardsprache.', 'English is now the default language for new players.', 'L’anglais est désormais la langue par défaut pour les nouveaux joueurs.'],
+    ['Öffne die Einstellungen im Hauptmenü, in der Spielanzeige oder in der Garage, um Englisch, Deutsch oder Französisch auszuwählen.', 'Open Settings from the home screen, game HUD or garage to choose English, Deutsch or Français.', 'Ouvrez les paramètres depuis l’écran d’accueil, l’interface de jeu ou le garage pour choisir English, Deutsch ou Français.'],
+    ['Deine Auswahl wird auf diesem Gerät gespeichert und bleibt beim Wechsel zwischen Spielbereichen und nach einem Neustart aktiv.', 'Your selection is saved on this device and stays active when you move between screens or restart the game.', 'Votre choix est enregistré sur cet appareil et reste actif lorsque vous changez d’écran ou redémarrez le jeu.'],
+    ['VOLLSTÄNDIGE SPIELÜBERSETZUNG', 'FULL GAME LOCALIZATION', 'LOCALISATION COMPLÈTE DU JEU'],
+    ['Startbildschirm, Spielanzeige, Garage, Truhen, Missionen, Belohnungen und Update-Fenster verwenden jetzt die ausgewählte Sprache.', 'The home screen, game HUD, garage, chests, missions, rewards and update dialogs now follow your selected language.', 'L’écran d’accueil, l’interface de jeu, le garage, les coffres, les missions, les récompenses et les fenêtres de mise à jour utilisent désormais la langue choisie.'],
+    ['Spielmeldungen, Spurwarnungen, Trefferanzeigen, Truhen-Rolls und Freischaltungsanimationen sind übersetzt.', 'Gameplay feedback, lane warnings, hit messages, chest rolls and unlock animations are localized.', 'Les retours de jeu, alertes de voie, messages d’impact, tirages de coffres et animations de déblocage sont traduits.'],
+    ['Beschriftungen für Level, Upgrades, Missionen, Erfolge und Admin-Testbereich sind übersetzt.', 'Level, upgrade, mission, achievement and admin testing labels are translated.', 'Les libellés des niveaux, améliorations, missions, succès et outils de test admin sont traduits.'],
+    ['Zahlenformate richten sich nach der ausgewählten Sprache.', 'Number formatting follows the selected language.', 'Le format des nombres suit la langue sélectionnée.'],
+    ['SPIELSTAND & KOMPATIBILITÄT', 'SAVE DATA & COMPATIBILITY', 'SAUVEGARDES ET COMPATIBILITÉ'],
+    ['Dein bisheriger Spielfortschritt bleibt bei der Einführung des Sprachsystems erhalten.', 'Your existing game progress stays safe while the new language system is added.', 'Votre progression actuelle est préservée avec l’ajout du nouveau système de langues.'],
+    ['Coins, Gems, Level, Runner, Trails, Upgrades und gespeicherte Runs werden nicht zurückgesetzt.', 'Coins, gems, levels, runners, trails, upgrades and saved runs are not reset.', 'Les pièces, gemmes, niveaux, coureurs, traînées, améliorations et courses sauvegardées ne sont pas réinitialisés.'],
+    ['Die Spracheinstellung wird getrennt vom Spielfortschritt gespeichert.', 'Language preference is stored separately from gameplay progress.', 'La préférence de langue est enregistrée séparément de la progression du jeu.'],
+    ['Windows- und Android-Version enthalten dieselben Spracheinstellungen.', 'Windows and Android builds include the same language settings.', 'Les versions Windows et Android proposent les mêmes paramètres de langue.']
+  );
+
   for (const [de, en, fr] of rows) {
     maps.en.set(de, en);
     maps.de.set(en, de);
