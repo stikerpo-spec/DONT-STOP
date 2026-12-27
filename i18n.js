@@ -464,6 +464,19 @@
     maps.fr.set(en, fr);
   }
 
+  // Normalize common words used inside variable reward and progress messages.
+  maps.fr.set('Coins', 'pièces');
+  maps.fr.set('coins', 'pièces');
+  maps.fr.set('Coin', 'pièce');
+  maps.fr.set('coin', 'pièce');
+  maps.fr.set('Gems', 'gemmes');
+  maps.fr.set('gems', 'gemmes');
+  maps.fr.set('Level', 'niveau');
+  maps.fr.set('level', 'niveau');
+  maps.fr.set('Run', 'course');
+  maps.fr.set('Runs', 'courses');
+  maps.fr.set('run', 'course');
+  maps.fr.set('runs', 'courses');
   function currentLanguage() {
     try {
       const value = localStorage.getItem(STORAGE_KEY);
