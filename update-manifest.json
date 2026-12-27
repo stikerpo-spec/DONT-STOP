@@ -1,5 +1,5 @@
 {
-  "version": "1.3.35",
+  "version": "1.3.36",
   "title": "DON'T STOP 1.3.34",
   "downloads": {
     "windows": "https://github.com/stikerpo-spec/DONT-STOP/releases/download/windows-latest/DONT-STOP-Setup.exe",
@@ -13,7 +13,8 @@
     "Überschrift und Beschreibung der Website- und App-Startseite bearbeiten.",
     "Neue gemeinsame Spielerprofile mit Cloud-Speicherung und einmaligem Import bestehender lokaler Spielstände.",
     "Serverberechnete Run-Belohnungen und einmalige Tagesauftrags-Boni für angemeldete Spieler.",
-    "Den alten lokalen Test-Admin-Code und das lokale Cheat-Menü entfernt."
+    "Den alten lokalen Test-Admin-Code und das lokale Cheat-Menü entfernt.",
+    "Fehlerkorrektur: Kontobereich und Builds geprüft."
   ],
   "categories": [
     {

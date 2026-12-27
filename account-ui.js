@@ -22,7 +22,7 @@
       const copy = document.createElement('div');
       const title = document.createElement('strong'); title.textContent = 'SPIELERKONTO';
       const name = document.createElement('h2'); name.textContent = 'Hallo, ' + user.username;
-      const description = document.createElement('p'); description.textContent = 'Dein Konto ist mit dem DON'T STOP Backend verbunden.';
+      const description = document.createElement('p'); description.textContent = 'Dein Konto ist mit dem DON’T STOP Backend verbunden.';
       copy.append(title, name, description);
       const badge = document.createElement('span'); badge.className = 'account-badge'; badge.textContent = 'ONLINE';
       heading.append(copy, badge);

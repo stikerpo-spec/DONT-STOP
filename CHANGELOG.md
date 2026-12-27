@@ -1,3 +1,7 @@
+## v1.3.36 — Global Admin Build Fix
+- Fixed an apostrophe in the shared account UI that stopped the automated source validation.
+- Keeps the global Admin Control, shared accounts, events and cloud save improvements from v1.3.35.
+
 ## v1.3.35 — Global Admin & Events
 - New secure global Admin Control page for website, Windows and Android.
 - Launch and stop timed 2× Coins events, publish global announcements, search players and grant Coins/Gems to all registered accounts or one player.
