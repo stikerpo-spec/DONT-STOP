@@ -56,9 +56,9 @@
 <body>
   <main class="game">
     <canvas id="scene" class="scene" aria-label="DON'T STOP Spielarena"></canvas>
-    <div class="hud"><a class="top-btn" href="./index.html" aria-label="Main menu">←</a><button id="pauseBtn" class="top-btn" type="button" aria-label="Spiel pausieren" title="Spiel pausieren">Ⅱ</button><a class="top-btn settings-top" href="./settings.html" aria-label="Settings">⚙</a><div class="stats"><div class="stat"><span>SCORE</span><b id="score">0</b></div><div class="stat"><span>BEST</span><b id="best">0</b></div><div class="stat"><span>COINS</span><b id="coins">0</b></div><div class="stat"><span>LEVEL</span><b id="level">1 • NORMAL</b></div></div><div id="savePill" class="save-pill">GESPEICHERT</div></div>
-    <div class="feature-strip"><span id="comboPill" class="feature-pill"></span><span id="weatherPill" class="feature-pill"></span><span id="modePill" class="feature-pill"></span></div>
-    <div id="laneGuidance" class="lane-guidance" aria-live="polite">
+    <div class="hud"><a class="top-btn" href="./index.html" aria-label="Main menu">←</a><button id="pauseBtn" class="top-btn" type="button" aria-label="Spiel pausieren" title="Spiel pausieren">Ⅱ</button><a class="top-btn" href="./admin.html" aria-label="Admin" title="Admin">🔐</a><a class="top-btn settings-top" href="./settings.html" aria-label="Settings">⚙</a><div class="stats"><div class="stat"><span>SCORE</span><b id="score">0</b></div><div class="stat"><span>BEST</span><b id="best">0</b></div><div class="stat"><span>COINS</span><b id="coins">0</b></div><div class="stat"><span>LEVEL</span><b id="level">1 • NORMAL</b></div></div><div id="savePill" class="save-pill">GESPEICHERT</div></div>
+    <div class="feature-strip"><span id="globalEventPill" class="feature-pill" hidden></span><span id="comboPill" class="feature-pill"></span><span id="weatherPill" class="feature-pill"></span><span id="modePill" class="feature-pill"></span></div>
+    <div class="global-notice" data-ds-global-banner hidden style="position:relative;z-index:4;margin:8px 14px;padding:10px 13px;border:1px solid rgba(255,207,116,.24);border-radius:12px;background:rgba(35,27,13,.82);color:#ffe8b1;font-size:10px"><strong data-ds-global-title></strong><span data-ds-global-copy style="display:block;margin-top:3px;color:#d4dfeb"></span></div><div id="laneGuidance" class="lane-guidance" aria-live="polite">
       <span class="lane-chip current">LINKS · FREI</span><span class="lane-chip safe">MITTE · FREI</span><span class="lane-chip safe">RECHTS · FREI</span>
     </div>
     <div id="guidanceText" class="guidance-text">SPURÜBERSICHT · GELB = COIN · ROT = HINDERNIS</div>
@@ -76,6 +76,7 @@
   <script src="./save.js"></script>
   <script src="./i18n.js"></script>
   <script src="./daily-challenge.js"></script>
+  <script src="./global-api.js"></script>
   <script src="./trail-effects.js"></script>
   <script src="./features.js"></script>
   <script src="./game-stable.js"></script>

@@ -1,7 +1,6 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const ADMIN_CODE = 'STIKELI';
   const fmt = value => window.DontStopI18n?.formatNumber(value) ?? Math.max(0, Math.floor(Number(value) || 0)).toLocaleString('en-US');
   const save = () => window.DontStopSave.read();
   const write = patch => {
@@ -82,62 +81,6 @@
     el.textContent=message;el.classList.add('visible');
     window.clearTimeout(toastTimer);
     toastTimer=window.setTimeout(()=>el.classList.remove('visible'),2400);
-  }
-  let adminUnlocked = false;
-  function openAdminModal() {
-    const modal=$('adminModal');
-    if(!modal)return;
-    $('adminLogin').hidden=adminUnlocked;
-    $('adminTools').hidden=!adminUnlocked;
-    $('adminMessage').textContent='';
-    modal.hidden=false;
-    requestAnimationFrame(()=>{
-      modal.classList.add('visible');
-      (adminUnlocked ? $('adminCoinAmount') : $('adminCodeInput'))?.focus();
-    });
-    document.body.classList.add('modal-open');
-  }
-  function closeAdminModal() {
-    const modal=$('adminModal');
-    if(!modal)return;
-    modal.classList.remove('visible');
-    window.setTimeout(()=>{modal.hidden=true;},220);
-    document.body.classList.remove('modal-open');
-  }
-  function unlockAdmin(event) {
-    event.preventDefault();
-    const entered=String($('adminCodeInput')?.value||'').trim().toUpperCase();
-    if(entered!==ADMIN_CODE) {
-      $('adminMessage').textContent='Der Admin-Code ist leider falsch.';
-      $('adminMessage').classList.remove('success');
-      $('adminCodeInput')?.select();
-      return;
-    }
-    adminUnlocked=true;
-    $('adminLogin').hidden=true;
-    $('adminTools').hidden=false;
-    $('adminMessage').textContent='';
-    $('adminCodeInput').value='';
-    toast('Admin-Bereich freigeschaltet.');
-    requestAnimationFrame(()=>$('adminCoinAmount')?.focus());
-  }
-  function giveAdminCoins() {
-    if(!adminUnlocked)return;
-    const amount=Number($('adminCoinAmount')?.value);
-    if(!Number.isSafeInteger(amount)||amount<1||amount>100000000) {
-      toast('Gib einen Betrag von 1 bis 100.000.000 Coins ein.');
-      return;
-    }
-    const current=Math.max(0,Number(save().coins)||0);
-    const total=current+amount;
-    if(!Number.isSafeInteger(total)) {
-      toast('Der Coin-Stand wäre zu hoch.');
-      return;
-    }
-    if(!write({coins:total}))return;
-    $('adminCoinAmount').value='';
-    toast('ADMIN: +'+fmt(amount)+' Coins gutgeschrieben.');
-    render();
   }
   function highestLevel(s=save()) {
     return Math.max(1,...(s.unlockedLevels||[1]).map(Number).filter(Number.isFinite));
@@ -500,18 +443,6 @@
     if(event.target.id==='unlockClose'||event.target.id==='unlockContinue')closeWorldUnlock();
     if(event.target.id==='lootModal'&&!chestRolling&&event.target.classList.contains('visible'))closeLootModal();
     if(event.target.id==='worldUnlockModal')closeWorldUnlock();
-  });
-  $('adminOpen')?.addEventListener('click',openAdminModal);
-  $('adminClose')?.addEventListener('click',closeAdminModal);
-  $('adminLoginForm')?.addEventListener('submit',unlockAdmin);
-  $('adminGiveCoins')?.addEventListener('click',giveAdminCoins);
-  $('adminCoinAmount')?.addEventListener('keydown',event=>{
-    if(event.key==='Enter'){event.preventDefault();giveAdminCoins();}
-  });
-  document.addEventListener('click',event=>{
-    const preset=event.target.closest('[data-admin-amount]');
-    if(preset&&$('adminCoinAmount'))$('adminCoinAmount').value=preset.dataset.adminAmount;
-    if(event.target.id==='adminModal')closeAdminModal();
   });
   ensureState();
   const recovered=save().pendingChest;

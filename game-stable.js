@@ -53,7 +53,12 @@ function resetRun(){
  jumpStarted=0;invulnerableUntil=0;flashUntil=0;shakeUntil=0;feedbackUntil=0;
  shieldCharges=Math.max(0,Number(upgrades().shield||0));objects=[];trailFx?.reset();dailyHudTimer=0;
 }
-function startRun(resume=false){
+async function startRun(resume=false){
+ if(running)return;
+ try{
+  await window.DontStopGlobal?.refresh?.(true);
+  if(window.DontStopGlobal?.hasSession?.())await window.DontStopGlobal.loadPlayer();
+ }catch(error){console.warn('Global game sync unavailable:',error);}
  mysterySignalSent=false;
  state=readSave();mode=new URLSearchParams(location.search).get('mode')||'normal';const active=state.progress?.activeRun;
  if(resume&&active&&(active.mode==='normal'||active.mode==='daily')){
@@ -100,7 +105,14 @@ function finishRun(reason){
    patch.dailyChallengeCompleted=award.dailyChallengeCompleted;
   }
  }
+ const cloudAccount=Boolean(window.DontStopGlobal?.hasSession?.());
  writeSave(patch);state=readSave();setHud();savePill.textContent='GESPEICHERT';
+ if(cloudAccount){
+  const bonusKey=patch.dailyChallengeRewardDate?'daily:'+String(patch.dailyChallengeRewardDate):null;
+  window.DontStopGlobal.awardRun(runCoins,elapsed,dailyChallengeReward,bonusKey).then(reward=>{
+   if(reward){state=readSave();setHud();savePill.textContent='CLOUD-SAVE';}
+  }).catch(error=>console.warn('Cloud run reward failed:',error));
+ }
  window.DontStopDailyChallenge?.renderHud({elapsed,score:finalScore,coins:runCoins,dodged,combo:bestCombo});
  overlay.classList.remove('hidden');startBtn.hidden=false;startBtn.textContent='NOCHMAL';resumeBtn.hidden=true;
  const modeLabel=mode==='daily'?'DAILY CHALLENGE':mode==='hardcore'?'HARDCORE':'NORMAL';
@@ -184,8 +196,9 @@ function draw(now=performance.now()){
  ctx.restore();hideFeedback(now);updateGuidance();
 }
 function addRunCoins(amount=1){
- const mult=clamp(1+Number(upgrades().multiplier||0)*0.25+Number(state.progression?.prestige||0)*0.05,1,4);
- runCoins+=Math.max(1,Math.round(amount*mult));
+ const upgradeMultiplier=clamp(1+Number(upgrades().multiplier||0)*0.25+Number(state.progression?.prestige||0)*0.05,1,4);
+ const globalMultiplier=window.DontStopGlobal?.hasSession?.()?1:(window.DontStopGlobal?.getCoinMultiplier?.()||1);
+ runCoins+=Math.max(1,Math.round(amount*upgradeMultiplier*globalMultiplier));
 }
 function hitObstacle(obj,now){
  if(now<invulnerableUntil){obj.resolved=true;return;}

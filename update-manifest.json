@@ -1,68 +1,47 @@
 {
-  "version": "1.3.34",
+  "version": "1.3.35",
   "title": "DON'T STOP 1.3.34",
   "downloads": {
     "windows": "https://github.com/stikerpo-spec/DONT-STOP/releases/download/windows-latest/DONT-STOP-Setup.exe",
     "android": "https://github.com/stikerpo-spec/DONT-STOP/releases/download/android-latest/DONT-STOP.apk"
   },
   "notes": [
-    "Added animated particle effects for all six equipped trail cosmetics during gameplay.",
-    "Daily Challenge now rotates through six real objectives with live progress and a one-per-day coin reward.",
-    "The daily coin objective counts actual coin pickups, not bonus coins earned from dodging.",
-    "Completed daily challenges remain visibly completed in the Garage, and progress survives pause/resume.",
-    "Added a dedicated pause button for touch devices.",
-    "All new challenge names, descriptions, reward messages, weather labels and pause controls are translated in German, English and French.",
-    "Existing coins, gems, levels, upgrades, runners, trails and saved runs are preserved.",
-    "Added the rotating daily challenge directly to the app home screen, with live progress, status and reward.",
-    "The daily coin objective counts actual coin pickups, not bonus coins earned from dodging.",
-    "Completed daily challenges remain visibly completed in the Garage and on the home screen.",
-    "All new home-screen labels support German, English and French."
+    "Neues globales Admin Control Center für Website, Windows und Android.",
+    "Globale 2× Coins-Events starten, beenden und zeitlich festlegen.",
+    "Coins und Gems an alle registrierten Spieler oder einzelne Spieler vergeben.",
+    "Globale Ankündigungen im Hauptmenü und im Spiel veröffentlichen.",
+    "Überschrift und Beschreibung der Website- und App-Startseite bearbeiten.",
+    "Neue gemeinsame Spielerprofile mit Cloud-Speicherung und einmaligem Import bestehender lokaler Spielstände.",
+    "Serverberechnete Run-Belohnungen und einmalige Tagesauftrags-Boni für angemeldete Spieler.",
+    "Den alten lokalen Test-Admin-Code und das lokale Cheat-Menü entfernt."
   ],
   "categories": [
     {
-      "title": "PROJECT_07 — SECRET SIGNAL",
-      "summary": "A hidden signal and mysterious file can now be discovered during a run.",
+      "title": "GLOBAL ADMIN CONTROL",
+      "summary": "Verwalte das Spiel von einer zentralen Admin-Seite aus.",
       "details": [
-        "A brief ◈ signal appears after 7.07 seconds of gameplay.",
-        "Finding it opens the unknown PROJECT_07 file with partial metadata and a cryptic 07:07 timestamp.",
-        "The clue can be rediscovered on later runs until the file has been opened."
+        "Admin-Seite für Website, Windows und Android.",
+        "Coins/Gems an alle registrierten Spieler oder einzelne Spieler vergeben.",
+        "Spieler suchen und globale Ankündigungen veröffentlichen.",
+        "Überschrift und Beschreibung für Website und App bearbeiten."
       ]
     },
     {
-      "title": "FULL LANGUAGE SUPPORT",
-      "summary": "The complete mystery experience supports all game languages.",
+      "title": "GLOBALE EVENTS",
+      "summary": "Starte zeitlich begrenzte Events, die auf allen Plattformen angezeigt werden.",
       "details": [
-        "The signal, hidden file, metadata, clue and accessibility label are available in English, German and French.",
-        "Open mystery content updates immediately when the player changes language."
+        "2× Coins mit frei wählbarem Multiplikator starten.",
+        "Event-Dauer festlegen und Events vorzeitig beenden.",
+        "Aktive Events werden im Hauptmenü und während des Runs angezeigt."
       ]
     },
     {
-      "title": "SAVE DATA & COMPATIBILITY",
-      "summary": "The secret discovery does not reset or change game progress.",
+      "title": "SPIELERKONTEN & CLOUD-SAVES",
+      "summary": "Melde dich auf verschiedenen Geräten mit demselben Spielerprofil an.",
       "details": [
-        "Coins, gems, levels, runners, trails, upgrades and saved runs are preserved.",
-        "The discovery flag is stored separately from gameplay progress.",
-        "Windows and Android builds include the same mystery feature."
-      ]
-    },
-    {
-      "title": "DISCORD COMMUNITY",
-      "summary": "Join the community directly from DON'T STOP.",
-      "details": [
-        "A Discord invite button is available on the website and in the in-game app menus.",
-        "The label follows the selected language: German, English or French.",
-        "Windows opens the invite in the default browser; web links open the invite in a new tab."
-      ]
-    },
-    {
-      "title": "DAILY CONTRACTS & TRAIL EFFECTS",
-      "summary": "Daily runs now have fair objectives and visible rewards, while equipped trails are visible in gameplay.",
-      "details": [
-        "One deterministic daily objective rotates from a pool of six challenges.",
-        "The coin goal counts collected coin objects, not bonus currency awarded for dodging.",
-        "Each challenge displays its live progress and grants its coin reward once per local calendar day.",
-        "All six cosmetic trails emit their own lightweight visual particle effects during a run.",
-        "A pause button is available on touch devices; normal and daily runs can be resumed."
+        "Gemeinsame Spielerprofile für Website, Windows und Android.",
+        "Bestehende lokale Spielstände können beim ersten Konto-Login importiert werden.",
+        "Serverseitige Admin-Sitzungen und einmalige Tagesauftrags-Belohnungen."
       ]
     }
   ]

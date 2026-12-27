@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07101d">
+<title>DON'T STOP · Admin Control</title>
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:dark;--bg:#060b16;--panel:#101d31;--panel2:#0a1527;--line:rgba(160,207,255,.14);--text:#f4f8ff;--muted:#97abc5;--cyan:#5be3ef;--blue:#55bfff;--purple:#8d72ff;--gold:#ffcf74;--green:#63e8bd;--red:#ff758d}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:clamp(14px,3vw,30px);background:radial-gradient(ellipse at 10% -10%,rgba(53,128,208,.2),transparent 40%),radial-gradient(ellipse at 96% 8%,rgba(108,70,223,.2),transparent 38%),linear-gradient(180deg,#071120,#050914 75%);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}
+button,a{touch-action:manipulation}
+a{color:inherit;text-decoration:none}
+.shell{width:min(1180px,100%);margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:12px}.brand img{width:48px;height:48px;border-radius:14px}.brand b{display:block;font-size:21px;letter-spacing:-.05em}.brand small{display:block;margin-top:3px;color:#7f9ab8;font-size:9px;font-weight:950;letter-spacing:.18em}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+.link,.action{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:rgba(13,28,48,.9);color:#d8edff;font-size:10px;font-weight:950;letter-spacing:.08em;cursor:pointer}
+.link:hover,.action:hover{border-color:rgba(91,227,239,.5)}
+.hero{padding:clamp(22px,4vw,36px);border:1px solid rgba(100,199,255,.22);border-radius:24px;background:radial-gradient(ellipse at 100% 0%,rgba(95,99,255,.18),transparent 48%),linear-gradient(145deg,rgba(18,42,69,.97),rgba(8,18,34,.98));box-shadow:0 24px 70px rgba(0,0,0,.32)}
+.kicker{color:#7ee5f5;font-size:9px;font-weight:950;letter-spacing:.2em}
+h1{margin:12px 0 7px;font-size:clamp(29px,5vw,46px);letter-spacing:-.065em}
+.hero p{margin:0;color:#a8bdd5;font-size:12px;line-height:1.6}
+.login-wrap{width:min(470px,100%);margin:24px auto}
+.panel{padding:20px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,rgba(16,32,54,.96),rgba(7,17,31,.97));box-shadow:0 18px 45px rgba(0,0,0,.2)}
+.panel h2{margin:0 0 6px;font-size:17px;letter-spacing:-.03em}.panel p{margin:0;color:var(--muted);font-size:11px;line-height:1.55}
+.form{display:grid;gap:10px;margin-top:16px}
+label{display:grid;gap:6px;color:#91aac7;font-size:9px;font-weight:950;letter-spacing:.12em}
+input,select,textarea{width:100%;min-width:0;min-height:44px;padding:10px 12px;border:1px solid rgba(145,198,255,.18);border-radius:11px;outline:none;background:rgba(3,10,21,.78);color:#fff;font-size:12px}
+textarea{min-height:100px;resize:vertical;line-height:1.5}
+input:focus,select:focus,textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(91,227,239,.1)}
+.action.primary{border:0;background:linear-gradient(110deg,#277fdf,#7d63f6);color:#fff;box-shadow:0 8px 24px rgba(52,119,255,.2)}
+.action.danger{border-color:rgba(255,117,141,.28);background:rgba(255,90,120,.1);color:#ffc1cd}
+.message{min-height:18px;margin:12px 0 0;color:#ff9eae;font-size:11px;font-weight:850}
+.message.success{color:var(--green)}
+.dashboard[hidden],.login-wrap[hidden]{display:none}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.stat{padding:15px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,rgba(17,34,56,.91),rgba(8,18,33,.93))}
+.stat span{display:block;color:#8298b4;font-size:8px;font-weight:950;letter-spacing:.14em}.stat b{display:block;margin-top:6px;font-size:clamp(17px,2.4vw,24px);font-weight:1000;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.field-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px}
+.panel-head h2{margin:0}.tag{padding:6px 9px;border-radius:999px;background:rgba(91,227,239,.09);border:1px solid rgba(91,227,239,.2);color:#8ce7f3;font-size:8px;font-weight:950;letter-spacing:.13em}
+.quick{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0}
+.quick button{min-height:34px;padding:0 10px;border:1px solid rgba(130,192,255,.16);border-radius:9px;background:rgba(34,58,87,.66);color:#d9ecff;font-size:9px;font-weight:950;cursor:pointer}
+.quick button:hover{border-color:rgba(97,219,255,.55)}
+.notice{padding:11px 12px;border:1px solid rgba(91,227,239,.18);border-radius:12px;background:rgba(29,125,155,.08);color:#bcecff;font-size:10px;line-height:1.5}
+.list{display:grid;gap:8px;margin-top:10px}
+.list-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 11px;border:1px solid rgba(145,198,255,.12);border-radius:11px;background:rgba(5,14,28,.46)}
+.list-row b{display:block;font-size:11px}.list-row small{display:block;margin-top:4px;color:#89a1be;font-size:9px}
+.list-row .action{min-height:34px;padding:0 10px;font-size:8px}
+.empty{padding:14px;border:1px dashed rgba(145,198,255,.16);border-radius:12px;color:#8da2bd;text-align:center;font-size:10px}
+.footer{margin:18px 2px 6px;color:#71849e;font-size:9px;text-align:center}
+@media(max-width:800px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}}
+@media(max-width:460px){.top{align-items:flex-start;flex-direction:column}.top-actions{width:100%}.top-actions .link{flex:1}.field-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="top">
+    <div class="brand"><img src="./icon.svg" alt=""><div><b>DON'T STOP</b><small>GLOBAL ADMIN CONTROL</small></div></div>
+    <div class="top-actions"><a class="link" href="./index.html">← HAUPTMENÜ</a><a class="link" href="./game.html">▶ SPIEL</a><button class="link" id="logoutBtn" type="button" hidden>ABMELDEN</button></div>
+  </header>
+  <section class="hero">
+    <div class="kicker">CENTRAL GAME MANAGEMENT</div>
+    <h1>CONTROL THE GAME.</h1>
+    <p>Verwalte globale Events, Coins, Gems und Ankündigungen. Änderungen werden zentral gespeichert und gelten für alle angemeldeten Spieler auf Website, Windows und Android.</p>
+  </section>
+
+  <section class="login-wrap" id="loginPanel">
+    <div class="panel">
+      <div class="kicker">SECURE ADMIN SESSION</div>
+      <h2 style="margin-top:9px">ADMIN ACCESS</h2>
+      <p>Dein Admin-Code wird auf dem Server geprüft. Der Code selbst wird nicht in der App oder im Website-Code gespeichert.</p>
+      <form class="form" id="loginForm">
+        <label>GEHEIMER ADMIN-CODE<input id="adminCode" type="password" autocomplete="current-password" maxlength="128" required placeholder="ADMIN CODE"></label>
+        <button class="action primary" type="submit">ADMIN-BEREICH ÖFFNEN</button>
+      </form>
+      <p class="message" id="loginMessage" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="dashboard" id="dashboard" hidden>
+    <div class="stats">
+      <div class="stat"><span>SPIELERKONTEN</span><b id="playerCount">0</b></div>
+      <div class="stat"><span>AKTIVE SPIELER*</span><b id="onlineCount">0</b></div>
+      <div class="stat"><span>GESAMTE COINS</span><b id="totalCoins">0</b></div>
+      <div class="stat"><span>GESAMTE GEMS</span><b id="totalGems">0</b></div>
+    </div>
+    <div class="grid">
+      <section class="panel">
+        <div class="panel-head"><h2>🪙 GLOBALE BELOHNUNG</h2><span class="tag">ALLE SPIELER</span></div>
+        <p>Gutschrift an alle angelegten DON'T STOP-Spielerkonten. Die Transaktion wird zentral protokolliert.</p>
+        <form class="form" id="grantForm">
+          <div class="field-row">
+            <label>WÄHRUNG<select id="grantCurrency"><option value="coins">Coins 🪙</option><option value="gems">Gems 💎</option></select></label>
+            <label>BETRAG PRO SPIELER<input id="grantAmount" type="number" min="1" max="1000000" step="1" value="1000" required></label>
+          </div>
+          <div class="quick">
+            <button type="button" data-grant-amount="100">100</button><button type="button" data-grant-amount="1000">1.000</button><button type="button" data-grant-amount="10000">10.000</button><button type="button" data-grant-amount="100000">100.000</button>
+          </div>
+          <button class="action primary" type="submit">AN ALLE VERGEBEN</button>
+        </form>
+        <p class="message" id="grantMessage" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>⚡ GLOBAL EVENT</h2><span class="tag">LIVE</span></div>
+        <p>Starte ein zeitlich begrenztes Event. Aktive Multiplikatoren gelten automatisch auf allen Plattformen.</p>
+        <form class="form" id="eventForm">
+          <label>EVENT-NAME<input id="eventTitle" maxlength="80" required value="DOUBLE COINS WEEKEND"></label>
+          <div class="field-row">
+            <label>EVENT-TYP<select id="eventType"><option value="coins_multiplier">2× Coins</option></select></label>
+            <label>MULTIPLIKATOR<select id="eventMultiplier"><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option><option value="5">5×</option><option value="10">10×</option></select></label>
+          </div>
+          <div class="field-row">
+            <label>DAUER IN STUNDEN<input id="eventDuration" type="number" min="1" max="168" step="1" value="24" required></label>
+            <label>START<input value="Sofort nach Speichern" disabled></label>
+          </div>
+          <button class="action primary" type="submit">EVENT STARTEN</button>
+        </form>
+        <p class="message" id="eventMessage" role="status" aria-live="polite"></p>
+        <div class="panel-head" style="margin-top:16px"><h2>AKTIVE EVENTS</h2><button class="link" id="refreshBtn" type="button">AKTUALISIEREN</button></div>
+        <div class="list" id="eventList"><div class="empty">Noch keine aktiven Events.</div></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>📢 ANKÜNDIGUNG</h2><span class="tag">WEBSITE + SPIEL</span></div>
+        <p>Veröffentliche eine Nachricht, die auf dem Hauptmenü und im Spiel sichtbar wird.</p>
+        <form class="form" id="announcementForm">
+          <label>TITEL<input id="announcementTitle" maxlength="100" placeholder="z. B. DOUBLE COINS AKTIV"></label>
+          <label>NACHRICHT<textarea id="announcementBody" maxlength="1000" placeholder="Deine Nachricht an alle Spieler ..."></textarea></label>
+          <label style="display:flex;align-items:center;gap:8px;grid-template-columns:20px 1fr"><input id="announcementActive" type="checkbox" checked style="width:18px;min-height:18px"> ANZEIGE AKTIVIEREN</label>
+          <button class="action primary" type="submit">ANKÜNDIGUNG SPEICHERN</button>
+        </form>
+        <p class="message" id="announcementMessage" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>🖥️ WEBSITE &amp; APP BEARBEITEN</h2><span class="tag">GLOBALER INHALT</span></div>
+        <p>Ändere die Überschrift und Beschreibung auf der Startseite. Die Änderung erscheint auf der Website und in der App.</p>
+        <form class="form" id="siteContentForm">
+          <div class="field-row">
+            <label>APP-ÜBERSCHRIFT<input id="appHeroTitleInput" maxlength="50" required></label>
+            <label>WEBSITE-ÜBERSCHRIFT<input id="websiteHeroTitleInput" maxlength="50" required></label>
+          </div>
+          <label>APP-BESCHREIBUNG<textarea id="appHeroDescriptionInput" maxlength="260" required></textarea></label>
+          <label>WEBSITE-BESCHREIBUNG<textarea id="websiteHeroDescriptionInput" maxlength="260" required></textarea></label>
+          <button class="action primary" type="submit">STARTSEITEN-TEXTE SPEICHERN</button>
+        </form>
+        <p class="message" id="siteContentMessage" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>👥 SPIELER VERWALTEN</h2><span class="tag">KONTEN</span></div>
+        <p>Suche nach einem registrierten Spielernamen und gib einzelnen Spielern Coins oder Gems.</p>
+        <form class="form" id="playerSearchForm">
+          <label>SPIELERNAME<input id="playerSearch" maxlength="40" placeholder="Spieler suchen ..."></label>
+          <button class="action" type="submit">SPIELER SUCHEN</button>
+        </form>
+        <div class="list" id="playerList"><div class="empty">Suche nach einem Spielernamen.</div></div>
+        <p class="message" id="playerMessage" role="status" aria-live="polite"></p>
+      </section>
+    </div>
+    <p class="footer">*Aktive Spieler = zuletzt innerhalb der letzten 10 Minuten gespeicherter Spielstatus. Änderungen werden direkt zentral gespeichert.</p>
+  </section>
+</main>
+<script src="./admin.js"></script>
+</body>
+</html>

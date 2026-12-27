@@ -96,6 +96,8 @@ button{font:inherit}
 @media(max-width:380px){.brand-subtitle{letter-spacing:.12em;font-size:8px}.wallet-pill{padding:0 6px}.hero-copy{max-width:85%}.hero-runner{right:-28%;opacity:.45}}
 html:not(.native) .wallet{display:none}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+
+.global-account{margin:0 0 18px;padding:20px;border:1px solid rgba(91,227,239,.18);border-radius:20px;background:linear-gradient(145deg,#10213a,#081321)}.account-head{display:flex;justify-content:space-between;gap:12px}.account-head strong{color:#7fe3ff;font-size:9px;letter-spacing:.16em}.account-head h2{margin:7px 0}.account-head p,.account-note{color:#9db1cb;font-size:11px;line-height:1.5}.account-badge{align-self:start;padding:7px 10px;border:1px solid #347a71;border-radius:20px;color:#72e8c1;font-size:8px}.account-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.account-form label{display:grid;gap:6px;color:#90a8c6;font-size:8px;font-weight:900}.account-form input{min-height:42px;padding:0 11px;border:1px solid #29415e;border-radius:10px;background:#06101e;color:white}.account-button{min-height:42px;padding:0 12px;border:1px solid #355477;border-radius:10px;background:#172b45;color:white;font-size:9px;font-weight:900}.account-button.primary{background:linear-gradient(110deg,#277fdf,#7d63f6);border:0}.account-button.secondary{background:#412232}.account-switch{margin-top:10px;border:0;background:none;color:#80deef;font-size:10px}.account-message{color:#ff9eae;font-size:10px;min-height:14px}.account-message.success{color:#75edcd}.account-info{margin-top:10px;color:#819ab7;font-size:9px}.account-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.global-notice{margin:13px 0;padding:13px 15px;border:1px solid rgba(255,207,116,.22);border-radius:13px;background:rgba(104,67,17,.2);color:#ffe8b1}.global-notice[hidden]{display:none}.global-notice strong{display:block;font-size:10px}.global-notice span{display:block;margin-top:4px;color:#c5d3e2;font-size:10px}.home-admin-link{color:#8edff1!important}@media(max-width:600px){.account-form{grid-template-columns:1fr}}
 </style>
 <script>
 (() => {
@@ -116,6 +118,7 @@ html:not(.native) .wallet{display:none}
     </div>
     <a class="settings-link" href="./settings.html" aria-label="Settings">⚙ SETTINGS</a>
   </header>
+  <section class="global-account" id="globalAccountPanel" aria-label="Spielerkonto"></section>
 
   <section class="app">
     <section class="home-hero">
@@ -123,15 +126,15 @@ html:not(.native) .wallet{display:none}
       <div class="hero-inner">
         <div class="hero-copy">
           <span class="season-pill"><i class="live-dot"></i> SEASON 01 · NEON CITY</span>
-          <h1>RUN THE <span>CITY.</span></h1>
-          <p>Weiche dem Verkehr aus, sammle Coins und entdecke neue Welten. Wie weit kommst du, ohne getroffen zu werden?</p>
+          <h1>RUN THE <span id="appHeroTitle">CITY.</span></h1>
+          <p id="appHeroDescription">Weiche dem Verkehr aus, sammle Coins und entdecke neue Welten. Wie weit kommst du, ohne getroffen zu werden?</p>
           <a id="homePlayButton" class="hero-button" href="./game.html">RUN STARTEN <span>↗</span></a>
         </div>
         <div class="hero-floater"><span>DEIN AKTUELLES LEVEL</span><b id="homeLevelFloat">LEVEL 1 / 20</b></div>
         <div class="hero-runner"><img src="./assets/avatar-speed.svg" alt=""></div>
       </div>
     </section>
-
+    <div class="global-notice" data-ds-global-banner hidden><strong data-ds-global-title></strong><span data-ds-global-copy></span></div>
     <section class="home-metrics">
       <div class="metric"><span>BEST SCORE</span><b id="homeBest">0</b></div>
       <div class="metric"><span>RUNS GESPIELT</span><b id="homeRuns">0</b></div>
@@ -169,11 +172,12 @@ html:not(.native) .wallet{display:none}
         <a class="small-link" href="./progress.html" style="margin-top:8px">TAGESAUFTRAG ANSEHEN ↗</a>
       </div>
     </section>
-    <footer class="home-footer"><span>DON’T STOP · KEEP MOVING</span><span><a href="./progress.html">GARAGE</a> · <a href="./game.html">SPIEL</a></span><a class="discord-join" href="https://discord.gg/JNr2xUZfkn" target="_blank" rel="noopener noreferrer" data-discord-invite><span aria-hidden="true">◈</span><span>DISCORD BEITRETEN</span><span aria-hidden="true">↗</span></a></footer>
+    <footer class="home-footer"><span>DON’T STOP · KEEP MOVING</span><span><a href="./progress.html">GARAGE</a> · <a href="./game.html">SPIEL</a> · <a class="home-admin-link" href="./admin.html">ADMIN</a></span><a class="discord-join" href="https://discord.gg/JNr2xUZfkn" target="_blank" rel="noopener noreferrer" data-discord-invite><span aria-hidden="true">◈</span><span>DISCORD BEITRETEN</span><span aria-hidden="true">↗</span></a></footer>
   </section>
 
   <section class="website">
-    <section class="home-hero" style="min-height:270px"><img class="home-hero-bg" src="./assets/world-city.svg" alt=""><div class="hero-inner" style="min-height:270px"><div class="hero-copy"><span class="season-pill"><i class="live-dot"></i> OFFIZIELLER DOWNLOAD</span><h1>RUN THE <span>CITY.</span></h1><p>DON’T STOP für Windows und Android. Weiche Hindernissen aus, sammle Coins und schalte neue Welten frei.</p></div></div></section>
+    <section class="home-hero" style="min-height:270px"><img class="home-hero-bg" src="./assets/world-city.svg" alt=""><div class="hero-inner" style="min-height:270px"><div class="hero-copy"><span class="season-pill"><i class="live-dot"></i> OFFIZIELLER DOWNLOAD</span><h1>RUN THE <span id="websiteHeroTitle">CITY.</span></h1><p id="websiteHeroDescription">DON’T STOP für Windows und Android. Weiche Hindernissen aus, sammle Coins und schalte neue Welten frei.</p></div></div></section>
+    <div class="global-notice" data-ds-global-banner hidden><strong data-ds-global-title></strong><span data-ds-global-copy></span></div>
     <div class="menu-heading"><div><h2>SPIEL HERUNTERLADEN</h2><p>Wähle die Version für dein Gerät.</p></div></div>
     <div class="downloads">
       <article class="download"><h3>🖥️ Windows</h3><p>Installiere DON’T STOP auf deinem PC und starte direkt deinen nächsten Run.</p><a class="download-btn" href="https://github.com/stikerpo-spec/DONT-STOP/releases/download/windows-latest/DONT-STOP-Setup.exe">WINDOWS HERUNTERLADEN</a></article>
@@ -181,12 +185,14 @@ html:not(.native) .wallet{display:none}
     </div>
     <a class="discord-join" href="https://discord.gg/JNr2xUZfkn" target="_blank" rel="noopener noreferrer" data-discord-invite><span aria-hidden="true">◈</span><span>DISCORD BEITRETEN</span><span aria-hidden="true">↗</span></a>
     <div class="legal"><a href="./terms.html">Nutzungsbedingungen</a><a href="./privacy.html">Datenschutzerklärung</a></div>
-    <a class="release-link" href="https://github.com/stikerpo-spec/DONT-STOP/releases">ALLE VERSIONEN &amp; ÄNDERUNGSPROTOKOLLE ↗</a>
+    <a class="release-link" href="./admin.html">🔐 ADMIN CONTROL ↗</a><a class="release-link" href="https://github.com/stikerpo-spec/DONT-STOP/releases">ALLE VERSIONEN &amp; ÄNDERUNGSPROTOKOLLE ↗</a>
   </section>
 </main>
 <script src="./save.js"></script>
 <script src="./i18n.js"></script>
 <script src="./daily-challenge.js"></script>
+<script src="./global-api.js"></script>
+<script src="./account-ui.js"></script>
 <script>
 (() => {
   const save = window.DontStopSave?.read?.() || {};

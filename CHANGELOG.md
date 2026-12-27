@@ -1,3 +1,13 @@
+## v1.3.35 — Global Admin & Events
+- New secure global Admin Control page for website, Windows and Android.
+- Launch and stop timed 2× Coins events, publish global announcements, search players and grant Coins/Gems to all registered accounts or one player.
+- Edit the app and website home-page title and description from the Admin page.
+- Added shared Supabase player accounts, one-time import of existing local saves, cross-device progression sync, and secure server-side admin sessions.
+- Global event banners appear in the main menu and during gameplay; 2× Coin rewards are calculated on the server for signed-in accounts.
+- Daily challenge bonus is protected against repeat claims for the same day.
+- Removed the old local-only test admin code and local coin cheat panel.
+- Existing local saves remain available and can be imported when a player creates or signs into a global account.
+
 # DON'T STOP — Version 1.3.34
 
 ## DAILY CHALLENGE ON THE HOME SCREEN

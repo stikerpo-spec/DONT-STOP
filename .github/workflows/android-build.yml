@@ -42,12 +42,16 @@ jobs:
         run: |
           rm -rf www
           mkdir -p www/assets
-          cp index.html progress.html settings.html game.html i18n.js daily-challenge.js trail-effects.js game-stable.js mystery.js canvas-quality.js discord-native.js interaction-fix.js save.js auth.js update.js progression.js levels20.js features.js build-info.js manifest.webmanifest icon.svg terms.html privacy.html www/
+          cp index.html progress.html settings.html game.html admin.html i18n.js daily-challenge.js trail-effects.js game-stable.js mystery.js canvas-quality.js discord-native.js interaction-fix.js save.js auth.js update.js admin.js global-api.js account-ui.js progression.js levels20.js features.js build-info.js manifest.webmanifest icon.svg terms.html privacy.html www/
           cp assets/*.svg www/assets/
       - name: Validate web bundle
         shell: bash
         run: |
           test -s www/index.html
+          test -s www/admin.html
+          test -s www/admin.js
+          test -s www/global-api.js
+          test -s www/account-ui.js
           test -s www/settings.html
           test -s www/i18n.js
           test -s www/game.html
