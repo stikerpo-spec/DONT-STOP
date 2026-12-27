@@ -121,6 +121,102 @@ button{font:inherit}
 @media(max-width:900px){.level-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.item-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.world-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){body{padding:13px}.topbar{align-items:flex-start;flex-direction:column}.wallet{justify-content:flex-start}.hero{padding:20px}.section{padding:15px}.section-head{display:block}.level-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.upgrade-grid,.mode-grid{grid-template-columns:1fr}.trail-grid,.achievement-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.item-grid{grid-template-columns:1fr}.prestige-box{align-items:flex-start;flex-direction:column}.prestige-box>.action-button{width:100%}}
 @media(max-width:390px){.level-grid{grid-template-columns:1fr}.world-grid{grid-template-columns:1fr}.mission-row{align-items:flex-start;flex-direction:column}.mission-row .action-button{width:100%}.avatar-preview{width:78px;flex-basis:78px;height:110px}}
+
+/* NEON CITY ART DIRECTION */
+:root{--bg:#060b17;--panel:#101c30;--panel2:#0a1426;--line:rgba(156,204,255,.13);--text:#f4f8ff;--muted:#9eb0ca;--purple:#8a72ff;--mint:#54e4d0;--gold:#ffcf72;--red:#ff647f}
+body{background:radial-gradient(ellipse at 12% 0%,rgba(62,132,205,.18),transparent 35%),radial-gradient(ellipse at 90% 12%,rgba(124,82,255,.18),transparent 34%),linear-gradient(180deg,#071020,#050914 78%)}
+.topbar{padding:10px 0 16px}
+.navlink{background:rgba(18,34,57,.8);border-color:rgba(154,203,255,.16);box-shadow:0 10px 28px rgba(0,0,0,.18)}
+.wallet-pill{background:linear-gradient(145deg,rgba(20,37,62,.94),rgba(9,18,34,.95));border-color:rgba(150,205,255,.16);box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.hero{position:relative;isolation:isolate;overflow:hidden;min-height:250px;padding:clamp(24px,4vw,40px);border-color:rgba(92,197,255,.24);background:linear-gradient(100deg,rgba(6,13,28,.98) 0%,rgba(6,13,28,.84) 50%,rgba(6,13,28,.25) 100%),url('./assets/world-cyber.svg') center 48%/cover}
+.hero:after{content:"";position:absolute;z-index:-1;right:4%;bottom:-34%;width:min(360px,42vw);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(72,217,255,.22),transparent 68%);filter:blur(16px)}
+.hero .eyebrow,.eyebrow{color:#70e1ff}
+.hero h1{max-width:740px;font-size:clamp(30px,5.3vw,48px)}
+.hero p{max-width:670px;color:#c0cee1}
+.primary-link,.action-button.primary{background:linear-gradient(115deg,#397ef1,#7861ff 62%,#9f66ee);box-shadow:0 9px 24px rgba(87,111,255,.22)}
+.section{border-color:rgba(150,204,255,.11);background:linear-gradient(145deg,rgba(15,27,47,.96),rgba(7,15,29,.97));box-shadow:0 18px 48px rgba(0,0,0,.22)}
+.section h2{color:#f4f8ff}
+.section-head p{color:#9eafc8}
+.level-card,.item-card,.world-card,.upgrade-card,.shop-card,.mode-card,.achievement-card{background:linear-gradient(155deg,rgba(16,31,53,.98),rgba(7,17,33,.98));border-color:rgba(149,204,255,.12)}
+.level-card.selected,.item-card.selected,.world-card.selected,.shop-card.selected{border-color:rgba(82,216,255,.72);box-shadow:inset 0 0 0 1px rgba(82,216,255,.19),0 0 22px rgba(57,171,255,.08)}
+.level-state{color:#7eead9}
+.price{color:#ffd27b}
+.action-button{background:rgba(35,54,81,.78);border-color:rgba(157,205,255,.17)}
+.progress-track{background:rgba(153,196,255,.11)}
+.progress-track>span{background:linear-gradient(90deg,#3b9eff,#45e3cb)}
+.daily-reward{background:linear-gradient(110deg,rgba(41,181,173,.1),rgba(67,117,231,.07));border-color:rgba(76,220,202,.22)}
+.prestige-box{background:linear-gradient(110deg,rgba(89,89,220,.15),rgba(36,178,204,.07));border-color:rgba(132,143,255,.25)}
+.garage-note{color:#71849f}
+.section-kicker{display:inline-flex;align-items:center;gap:8px;color:#73ddf6;font-size:10px;font-weight:950;letter-spacing:.14em;text-transform:uppercase}
+.section-kicker:before{content:"";width:20px;height:2px;border-radius:99px;background:#50d9f3}
+.chest-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.chest-card{--chest-accent:#7fc8ff;position:relative;overflow:hidden;min-width:0;padding:16px;border:1px solid color-mix(in srgb,var(--chest-accent) 32%,transparent);border-radius:20px;background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--chest-accent) 16%,transparent),transparent 60%),linear-gradient(155deg,#13233b,#091426);box-shadow:0 16px 35px rgba(0,0,0,.2);text-align:center}
+.chest-wood{--chest-accent:#c99463}.chest-gold{--chest-accent:#f4c35b}.chest-diamond{--chest-accent:#64dcff}.chest-mythic{--chest-accent:#c18cff}
+.chest-card:after{content:"";position:absolute;top:-74px;right:-60px;width:155px;height:155px;border-radius:50%;background:var(--chest-accent);opacity:.09;filter:blur(35px);pointer-events:none}
+.chest-card-top{display:flex;justify-content:space-between;align-items:center;gap:5px;color:var(--chest-accent);font-size:9px;font-weight:950;letter-spacing:.11em}
+.chest-chance{padding:4px 6px;border:1px solid color-mix(in srgb,var(--chest-accent) 35%,transparent);border-radius:99px;color:#c6d6e8;font-size:8px}
+.chest-art-wrap{position:relative;display:grid;place-items:center;height:104px;margin:6px 0 0}
+.chest-glow{position:absolute;width:92px;height:76px;border-radius:50%;background:var(--chest-accent);opacity:.2;filter:blur(28px);animation:chestGlow 2.4s ease-in-out infinite alternate}
+.chest-art{position:relative;z-index:1;font-size:64px;filter:drop-shadow(0 13px 15px rgba(0,0,0,.52));transform-origin:50% 80%;animation:chestFloat 3s ease-in-out infinite}
+.chest-card h3{margin:4px 0 5px;font-size:14px;letter-spacing:.04em}
+.chest-card>p{min-height:34px;margin:0;color:#9eafc6;font-size:10px;line-height:1.45}
+.chest-price{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:13px 0 8px;padding:9px 10px;border:1px solid rgba(155,205,255,.1);border-radius:11px;background:rgba(3,10,22,.35)}
+.chest-price span{color:#8296b2;font-size:9px;font-weight:900;letter-spacing:.12em}
+.chest-price strong{color:#ffd37a;font-size:11px}
+.chest-reward-hint{min-height:33px;color:#d4e4f5;font-size:9px;font-weight:850;line-height:1.45}
+.chest-reward-hint span{display:block;color:var(--chest-accent);font-weight:750}
+.chest-open-button{width:100%;margin-top:11px;border-color:color-mix(in srgb,var(--chest-accent) 32%,transparent)}
+.chest-open-button:not(:disabled){background:linear-gradient(120deg,color-mix(in srgb,var(--chest-accent) 27%,#15253e),#17203a)}
+.chest-open-button:disabled{opacity:.42}
+.loot-overlay,.unlock-overlay{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:18px;background:rgba(2,7,17,.82);backdrop-filter:blur(14px);opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}
+.loot-overlay.visible,.unlock-overlay.visible{opacity:1;visibility:visible}
+.loot-overlay[hidden],.unlock-overlay[hidden]{display:none}
+.loot-dialog,.unlock-card{position:relative;width:min(620px,100%);max-height:min(90vh,780px);overflow:auto;padding:clamp(18px,4vw,30px);border:1px solid rgba(134,191,255,.2);border-radius:26px;background:radial-gradient(ellipse at 50% 0%,rgba(103,117,255,.21),transparent 55%),linear-gradient(155deg,#14233e,#070f1e 76%);box-shadow:0 35px 100px rgba(0,0,0,.68);color:#f4f8ff;text-align:center;transform:translateY(18px) scale(.97);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.loot-overlay.visible .loot-dialog,.unlock-overlay.visible .unlock-card{transform:translateY(0) scale(1)}
+.loot-dialog-head{display:flex;justify-content:space-between;align-items:center}
+.loot-eyebrow{color:#8edfff;font-size:10px;font-weight:950;letter-spacing:.18em}
+.modal-close{width:36px;height:36px;border:1px solid rgba(255,255,255,.13);border-radius:11px;background:rgba(255,255,255,.06);color:#fff;font-size:20px;cursor:pointer}
+.loot-chest-visual{display:grid;place-items:center;height:96px;margin:4px auto -2px;font-size:68px;filter:drop-shadow(0 15px 20px rgba(0,0,0,.45));transform-origin:50% 80%}
+.loot-dialog.rolling .loot-chest-visual{animation:lootChestBounce .46s ease-in-out infinite alternate}
+.loot-dialog h2{margin:7px 0 4px;font-size:clamp(22px,5vw,30px);letter-spacing:-.04em}
+.loot-dialog>p{margin:0 0 18px;color:#aabbd2;font-size:12px}
+.loot-reel-window{position:relative;overflow:hidden;width:100%;height:118px;margin:18px auto 12px;border:1px solid rgba(144,198,255,.18);border-radius:16px;background:rgba(3,10,21,.78);box-shadow:inset 0 0 30px rgba(0,0,0,.28)}
+.loot-reel-window:before,.loot-reel-window:after{content:"";position:absolute;z-index:2;top:0;bottom:0;width:54px;pointer-events:none}
+.loot-reel-window:before{left:0;background:linear-gradient(90deg,#071225,transparent)}
+.loot-reel-window:after{right:0;background:linear-gradient(270deg,#071225,transparent)}
+.loot-center-marker{position:absolute;z-index:3;top:0;bottom:0;left:50%;width:2px;transform:translateX(-1px);background:#66e8f4;box-shadow:0 0 14px #55dfff}
+.loot-reel{display:flex;align-items:center;gap:12px;height:100%;width:max-content;padding:0 6px;will-change:transform}
+.loot-tile{flex:0 0 116px;height:88px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid rgba(145,198,255,.14);border-radius:12px;background:linear-gradient(145deg,#172b47,#0c192c)}
+.loot-tile>span{font-size:24px}.loot-tile b{font-size:12px}.loot-tile small{color:#9eafc6;font-size:8px;font-weight:950;letter-spacing:.12em}
+.loot-tile.gem-tile{border-color:rgba(176,135,255,.42);background:linear-gradient(145deg,rgba(91,56,145,.65),#0d1830)}
+.loot-status{margin:10px 0;color:#80dff1;font-size:9px;font-weight:950;letter-spacing:.16em}
+.loot-result{padding:12px 0 0}
+.loot-result-label{color:#8be4dd;font-size:10px;font-weight:950;letter-spacing:.2em}
+.loot-result-prize{margin:3px 0;font-size:42px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.3))}
+.loot-result-amount{display:block;color:#ffdc91;font-size:clamp(23px,5vw,32px)}
+.loot-result p{color:#a7bad1;font-size:11px}
+.loot-result .action-button{width:100%;min-height:48px;margin-top:8px}
+.unlock-card{width:min(540px,100%);padding:0;overflow:hidden}
+.unlock-art-wrap{position:relative;height:230px;overflow:hidden;background:#0a172b}
+.unlock-art-wrap:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,9,20,.06),#0b1528 98%)}
+.unlock-art-wrap img{width:100%;height:100%;object-fit:cover;animation:unlockArtZoom 7s ease-out both}
+.unlock-burst{position:absolute;z-index:2;inset:10% 12%;border:1px solid rgba(114,231,255,.4);border-radius:50%;box-shadow:0 0 45px rgba(71,209,255,.25),inset 0 0 50px rgba(71,209,255,.12);animation:unlockBurst .7s ease-out both}
+.unlock-copy{position:relative;padding:0 25px 26px;text-align:center}
+.unlock-copy .loot-eyebrow{color:#9ce8ff}
+.unlock-copy h2{margin:8px 0;font-size:clamp(29px,7vw,42px);letter-spacing:-.05em}
+.unlock-copy p{margin:0 auto 17px;max-width:400px;color:#adbed5;font-size:12px;line-height:1.6}
+.unlock-level{display:inline-flex;padding:7px 11px;border:1px solid rgba(91,226,255,.25);border-radius:99px;background:rgba(71,209,255,.08);color:#87e8fa;font-size:9px;font-weight:950;letter-spacing:.16em}
+.unlock-copy .action-button{width:100%;min-height:49px}
+@keyframes chestGlow{from{transform:scale(.88);opacity:.15}to{transform:scale(1.16);opacity:.32}}
+@keyframes chestFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(2deg)}}
+@keyframes lootChestBounce{from{transform:translateY(1px) rotate(-4deg)}to{transform:translateY(-7px) rotate(4deg)}}
+@keyframes unlockArtZoom{from{transform:scale(1.12);filter:brightness(.7)}to{transform:scale(1);filter:brightness(1.1)}}
+@keyframes unlockBurst{from{transform:scale(.25) rotate(-30deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+@media(max-width:900px){.chest-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.chest-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.loot-tile{flex-basis:102px}.loot-reel-window{height:110px}.unlock-art-wrap{height:185px}}
+@media(max-width:390px){.chest-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.chest-art,.chest-glow,.loot-dialog.rolling .loot-chest-visual,.unlock-art-wrap img,.unlock-burst{animation:none!important}.loot-reel{transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -148,6 +244,12 @@ button{font:inherit}
   <section class="section">
     <div class="section-head"><div><h2>🎯 LEVEL 1–20</h2><p>Schalte Level nacheinander frei. Höhere Level bringen mehr Tempo und gelegentliche Doppel-Hindernisse.</p></div></div>
     <div id="levels" class="level-grid"></div>
+  </section>
+
+
+  <section class="section" id="chestsSection">
+    <div class="section-head"><div><div class="section-kicker">LOOT VAULT</div><h2>🎁 TRUHEN ÖFFNEN</h2><p>Jede Truhe enthält eine zufällige Belohnung. Beobachte den Roll und finde heraus, was du ziehst.</p></div></div>
+    <div id="chests" class="chest-grid"></div>
   </section>
 
   <section class="section">
@@ -198,6 +300,26 @@ button{font:inherit}
 
   <p class="garage-note">Dein Spielstand wird lokal auf diesem Gerät gespeichert. Deine Runner und Trails bleiben auch nach einem Prestige freigeschaltet.</p>
 </main>
+
+<div id="lootModal" class="loot-overlay" hidden>
+  <section class="loot-dialog rolling" role="dialog" aria-modal="true" aria-labelledby="lootTitle">
+    <div class="loot-dialog-head"><span class="loot-eyebrow">DON’T STOP · LOOT VAULT</span><button id="lootClose" class="modal-close" type="button" aria-label="Schließen" hidden>×</button></div>
+    <div id="lootChestArt" class="loot-chest-visual">🪵</div>
+    <h2 id="lootTitle">WOODEN CHEST</h2>
+    <p id="lootSubtitle">Die Belohnungen werden durchgemischt …</p>
+    <div id="lootReelWindow" class="loot-reel-window"><div class="loot-center-marker"></div><div id="lootReel" class="loot-reel"></div></div>
+    <div id="lootStatus" class="loot-status">DEIN GEWINN WIRD ERMITTELT</div>
+    <div id="lootResult" class="loot-result" hidden></div>
+  </section>
+</div>
+<div id="worldUnlockModal" class="unlock-overlay" hidden>
+  <section class="unlock-card" role="dialog" aria-modal="true" aria-labelledby="worldUnlockName">
+    <div class="unlock-art-wrap"><div class="unlock-burst"></div><img id="worldUnlockArt" src="./assets/world-night.svg" alt="Neue Welt"></div>
+    <div class="unlock-copy"><span class="loot-eyebrow">NEUES GEBIET FREIGESCHALTET</span><h2 id="worldUnlockName">NIGHT CITY</h2><span id="worldUnlockLevel" class="unlock-level">LEVEL 5 ERREICHT</span><p id="worldUnlockCopy">Eine neue Welt wartet auf dich.</p><button id="unlockContinue" class="action-button primary">WELT ENTDECKEN</button></div>
+    <button id="unlockClose" class="modal-close" type="button" aria-label="Schließen" style="position:absolute;right:14px;top:14px;z-index:5">×</button>
+  </section>
+</div>
+
 <div id="garageToast" class="garage-toast" role="status" aria-live="polite"></div>
 <script src="./save.js"></script>
 <script src="./progression.js"></script>
