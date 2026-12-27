@@ -38,6 +38,7 @@
     .overlay .card{border-color:rgba(119,205,255,.2);background:radial-gradient(ellipse at 50% 0%,rgba(80,113,255,.17),transparent 56%),linear-gradient(155deg,#14233e,#070f1e);box-shadow:0 30px 100px rgba(0,0,0,.62)}
     .eyebrow{background:rgba(73,186,225,.1);border-color:rgba(88,215,243,.26);color:#8de8f4}
     .btn.primary{background:linear-gradient(115deg,#277fdf,#7664f5 65%,#9361ec)}
+    .btn.discord{display:flex;align-items:center;justify-content:center;gap:9px;background:linear-gradient(115deg,#5865f2,#4752c4);border-color:rgba(160,168,255,.38);font-size:13px}
     .control{border-color:rgba(134,199,255,.22);background:rgba(5,14,28,.8)}
     .settings-top{pointer-events:auto}
   </style>
@@ -52,7 +53,7 @@
     </div>
     <div id="guidanceText" class="guidance-text">SPURÜBERSICHT · GELB = COIN · ROT = HINDERNIS</div>
     <div id="gameFeedback" class="game-feedback" role="status" aria-live="polite"></div>
-    <div id="overlay" class="overlay"><section class="card"><div class="eyebrow">3D ENDLESS RUNNER</div><h1>DON’T STOP</h1><p id="overlayText">Weiche echten Straßenhindernissen aus, sammle Coins und werde immer besser.</p><div class="buttons"><button id="startBtn" class="btn primary" type="button">PLAY</button><button id="resumeBtn" class="btn" type="button" hidden>RUN FORTSETZEN</button><a class="btn" href="./index.html">HAUPTMENÜ</a><a class="btn" href="./progress.html">GARAGE &amp; UPGRADES</a></div><div class="hint">PC: ← → / A D · Springen: ↑ / W / Leertaste · Handy: Buttons oder Wischen</div></section></div>
+    <div id="overlay" class="overlay"><section class="card"><div class="eyebrow">3D ENDLESS RUNNER</div><h1>DON’T STOP</h1><p id="overlayText">Weiche echten Straßenhindernissen aus, sammle Coins und werde immer besser.</p><div class="buttons"><button id="startBtn" class="btn primary" type="button">PLAY</button><button id="resumeBtn" class="btn" type="button" hidden>RUN FORTSETZEN</button><a class="btn" href="./index.html">HAUPTMENÜ</a><a class="btn" href="./progress.html">GARAGE &amp; UPGRADES</a><a class="btn discord" href="https://discord.gg/JNr2xUZfkn" target="_blank" rel="noopener noreferrer" data-discord-invite><span aria-hidden="true">◈</span><span>DISCORD BEITRETEN</span><span aria-hidden="true">↗</span></a></div><div class="hint">PC: ← → / A D · Springen: ↑ / W / Leertaste · Handy: Buttons oder Wischen</div></section></div>
     <div class="controls"><button id="leftBtn" class="control" type="button" aria-label="Nach links">◀</button><button id="jumpBtn" class="control" type="button" aria-label="Springen">⬆</button><button id="rightBtn" class="control" type="button" aria-label="Nach rechts">▶</button></div>
   </main>
   <script src="./save.js"></script>
@@ -63,5 +64,13 @@
   <script src="./interaction-fix.js"></script>
   <script src="./build-info.js"></script>
   <script src="./update.js"></script>
+  <script>
+    document.addEventListener('click', event => {
+      const link = event.target.closest?.('[data-discord-invite]');
+      if (!link || typeof window.DontStopExternal?.openUrl !== 'function') return;
+      event.preventDefault();
+      window.DontStopExternal.openUrl(link.href).catch(() => {});
+    });
+  </script>
 </body>
 </html>

@@ -1,14 +1,14 @@
 {
-  "version": "1.3.30",
-  "title": "DON'T STOP 1.3.30",
+  "version": "1.3.31",
+  "title": "DON'T STOP 1.3.31",
   "downloads": {
     "windows": "https://github.com/stikerpo-spec/DONT-STOP/releases/download/windows-latest/DONT-STOP-Setup.exe",
     "android": "https://github.com/stikerpo-spec/DONT-STOP/releases/download/android-latest/DONT-STOP.apk"
   },
   "notes": [
-    "Added a hidden in-game signal that appears after 7.07 seconds of a run.",
-    "Finding the signal reveals a mysterious PROJECT_07 file with incomplete metadata and another unexplained clue.",
-    "The signal and secret file are fully localized in English, German and French, including live language switching.",
+    "Added a direct JOIN DISCORD button to the website and in-game app menus.",
+    "The invite opens the DON'T STOP community server from the website, Android app and Windows app.",
+    "The Discord button is fully translated in German, English and French.",
     "Existing coins, gems, levels, upgrades, characters, trails and saved runs are preserved."
   ],
   "categories": [
@@ -36,6 +36,15 @@
         "Coins, gems, levels, runners, trails, upgrades and saved runs are preserved.",
         "The discovery flag is stored separately from gameplay progress.",
         "Windows and Android builds include the same mystery feature."
+      ]
+    },
+    {
+      "title": "DISCORD COMMUNITY",
+      "summary": "Join the community directly from DON'T STOP.",
+      "details": [
+        "A Discord invite button is available on the website and in the in-game app menus.",
+        "The label follows the selected language: German, English or French.",
+        "Windows opens the invite in the default browser; web links open the invite in a new tab."
       ]
     }
   ]

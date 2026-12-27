@@ -76,6 +76,10 @@ button{font:inherit}
 .small-link{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 11px;border:1px solid rgba(126,207,255,.2);border-radius:10px;background:rgba(68,134,212,.13);color:#c9ecff;font-size:9px;font-weight:950;white-space:nowrap}
 .home-footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:20px 2px 8px;color:#71849e;font-size:9px}
 .home-footer a{color:#9fc1e4}
+.discord-join{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:0 16px;border:1px solid rgba(160,168,255,.38);border-radius:12px;background:linear-gradient(115deg,#5865f2,#4752c4);color:#fff;font-size:10px;font-weight:1000;letter-spacing:.08em;white-space:nowrap;box-shadow:0 9px 24px rgba(88,101,242,.23);transition:transform .15s,filter .15s}
+.discord-join:hover{filter:brightness(1.12);transform:translateY(-2px)}
+.app .discord-join{margin-top:14px}
+.website .discord-join{display:flex;width:min(280px,100%);margin:14px auto 0}
 .website{display:block;margin-top:22px;padding:22px;border:1px solid var(--line);border-radius:22px;background:#0c1729}
 .downloads{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .download{padding:17px;border:1px solid var(--line);border-radius:15px;background:#101e32}
@@ -157,7 +161,7 @@ html:not(.native) .wallet{display:none}
         <a class="small-link" href="./progress.html#dailyMeta" style="margin-top:13px">REWARD ANSEHEN ↗</a>
       </div>
     </section>
-    <footer class="home-footer"><span>DON’T STOP · KEEP MOVING</span><span><a href="./progress.html">GARAGE</a> · <a href="./game.html">SPIEL</a></span></footer>
+    <footer class="home-footer"><span>DON’T STOP · KEEP MOVING</span><span><a href="./progress.html">GARAGE</a> · <a href="./game.html">SPIEL</a></span><a class="discord-join" href="https://discord.gg/JNr2xUZfkn" target="_blank" rel="noopener noreferrer" data-discord-invite><span aria-hidden="true">◈</span><span>DISCORD BEITRETEN</span><span aria-hidden="true">↗</span></a></footer>
   </section>
 
   <section class="website">
@@ -167,6 +171,7 @@ html:not(.native) .wallet{display:none}
       <article class="download"><h3>🖥️ Windows</h3><p>Installiere DON’T STOP auf deinem PC und starte direkt deinen nächsten Run.</p><a class="download-btn" href="https://github.com/stikerpo-spec/DONT-STOP/releases/download/windows-latest/DONT-STOP-Setup.exe">WINDOWS HERUNTERLADEN</a></article>
       <article class="download"><h3>📱 Android</h3><p>Installiere die Android-App und spiele DON’T STOP auch unterwegs.</p><a class="download-btn" href="https://github.com/stikerpo-spec/DONT-STOP/releases/download/android-latest/DONT-STOP.apk">ANDROID HERUNTERLADEN</a></article>
     </div>
+    <a class="discord-join" href="https://discord.gg/JNr2xUZfkn" target="_blank" rel="noopener noreferrer" data-discord-invite><span aria-hidden="true">◈</span><span>DISCORD BEITRETEN</span><span aria-hidden="true">↗</span></a>
     <div class="legal"><a href="./terms.html">Nutzungsbedingungen</a><a href="./privacy.html">Datenschutzerklärung</a></div>
     <a class="release-link" href="https://github.com/stikerpo-spec/DONT-STOP/releases">ALLE VERSIONEN &amp; ÄNDERUNGSPROTOKOLLE ↗</a>
   </section>
@@ -206,4 +211,12 @@ html:not(.native) .wallet{display:none}
 })();
 </script>
 <script src="./build-info.js"></script><script src="./update.js"></script>
+<script>
+document.addEventListener('click', event => {
+  const link = event.target.closest?.('[data-discord-invite]');
+  if (!link || typeof window.DontStopExternal?.openUrl !== 'function') return;
+  event.preventDefault();
+  window.DontStopExternal.openUrl(link.href).catch(() => {});
+});
+</script>
 </body></html>

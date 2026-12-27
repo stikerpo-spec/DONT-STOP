@@ -44,6 +44,21 @@ i18n.setLanguage('fr');
 assert.equal(i18n.translate(home), 'Évitez la circulation, ramassez des pièces et découvrez de nouveaux mondes. Jusqu’où irez-vous sans être touché ?');
 i18n.setLanguage('de');
 assert.equal(i18n.translate('Choose language'), 'Sprache auswählen');
+assert.equal(i18n.translate('DISCORD BEITRETEN'), 'DISCORD BEITRETEN');
+i18n.setLanguage('en');
+assert.equal(i18n.translate('DISCORD BEITRETEN'), 'JOIN DISCORD');
+i18n.setLanguage('fr');
+assert.equal(i18n.translate('DISCORD BEITRETEN'), 'REJOINDRE DISCORD');
+i18n.setLanguage('de');
+
+for (const page of ['index.html', 'game.html']) {
+  const html = fs.readFileSync(page, 'utf8');
+  assert.ok(html.includes('https://discord.gg/JNr2xUZfkn'), page + ' must contain the Discord invite link.');
+  assert.ok(html.includes('data-discord-invite'), page + ' must mark Discord links for native external opening.');
+  assert.ok(html.includes('DISCORD BEITRETEN'), page + ' must use the localized source label.');
+}
+const homeHtml = fs.readFileSync('index.html', 'utf8');
+assert.ok((homeHtml.match(/data-discord-invite/g) || []).length >= 2, 'The Android/app home and website must both show a Discord button.');
 
 const node = { nodeType: 3, nodeValue: 'Die Belohnungen werden durchgemischt …' };
 i18n.setLanguage('en');

@@ -19,3 +19,7 @@ contextBridge.exposeInMainWorld('DontStopDiscord', {
   update: (payload) => ipcRenderer.invoke('dont-stop:discord-update', payload),
   clear: () => ipcRenderer.invoke('dont-stop:discord-clear')
 });
+
+contextBridge.exposeInMainWorld('DontStopExternal', {
+  openUrl: (url) => ipcRenderer.invoke('dont-stop:open-external', url)
+});

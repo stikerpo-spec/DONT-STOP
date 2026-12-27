@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, ipcMain } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, shell } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -62,6 +62,14 @@ ipcMain.handle('dont-stop:download-and-install', async (event, updateUrl) => {
   child.unref();
   setTimeout(() => app.quit(), 650);
   return { started: true };
+});
+
+ipcMain.handle('dont-stop:open-external', async (_event, targetUrl) => {
+  let parsed;
+  try { parsed = new URL(targetUrl); } catch { return { ok: false }; }
+  if (parsed.protocol !== 'https:' || parsed.hostname !== 'discord.gg' || parsed.pathname !== '/JNr2xUZfkn') return { ok: false };
+  await shell.openExternal(parsed.toString());
+  return { ok: true };
 });
 
 ipcMain.handle('dont-stop:discord-update', async (_event, payload = {}) => {

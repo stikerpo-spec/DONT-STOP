@@ -10,6 +10,7 @@
   // German text is also the fallback source for older game content.
   const rows = [
     ['⚙ SETTINGS','⚙ SETTINGS','⚙ PARAMÈTRES'],
+    ['DISCORD BEITRETEN','JOIN DISCORD','REJOINDRE DISCORD'],
     ['Hauptmenü','Main menu','Menu principal'],
     ['← ZURÜCK','← BACK','← RETOUR'],
     ['▶ SPIEL','▶ PLAY','▶ JOUER'],
