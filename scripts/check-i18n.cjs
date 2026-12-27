@@ -49,7 +49,13 @@ i18n.setLanguage('en');
 assert.equal(i18n.translate('DISCORD BEITRETEN'), 'JOIN DISCORD');
 i18n.setLanguage('fr');
 assert.equal(i18n.translate('DISCORD BEITRETEN'), 'REJOINDRE DISCORD');
+assert.equal(i18n.translate('TAGESAUFTRAG'), 'CONTRAT DU JOUR');
+assert.equal(i18n.translate('AUSWEICH-PROFI'), 'EXPERT DE L’ESQUIVE');
+i18n.setLanguage('en');
+assert.equal(i18n.translate('TAGESAUFTRAG'), 'DAILY CONTRACT');
+assert.equal(i18n.translate('COMBO-MASTER'), 'COMBO MASTER');
 i18n.setLanguage('de');
+assert.equal(i18n.translate('SPIEL PAUSIEREN'), 'SPIEL PAUSIEREN');
 
 for (const page of ['index.html', 'game.html']) {
   const html = fs.readFileSync(page, 'utf8');

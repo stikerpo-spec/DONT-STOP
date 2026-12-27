@@ -95,7 +95,7 @@ function finishRun(reason){
   const award=window.DontStopDailyChallenge?.rewardPatch(state,{elapsed,score:finalScore,coins:runCoins,dodged,combo:bestCombo});
   if(award){
    dailyChallengeReward=Number(award.reward||0);
-   patch.coins=award.coins;
+   patch.coins=Number(patch.coins||0)+dailyChallengeReward;
    patch.dailyChallengeRewardDate=award.dailyChallengeRewardDate;
    patch.dailyChallengeCompleted=award.dailyChallengeCompleted;
   }
