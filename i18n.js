@@ -605,8 +605,8 @@
 
   function translateValue(raw, lang = language) {
     if (!raw || !raw.trim() || !VALID.has(lang)) return raw;
-    const leading = (raw.match(/^\\s*/) || [''])[0];
-    const trailing = (raw.match(/\\s*$/) || [''])[0];
+    const leading = (raw.match(/^\s*/) || [''])[0];
+    const trailing = (raw.match(/\s*$/) || [''])[0];
     const core = raw.slice(leading.length, raw.length - trailing.length);
     const exact = dynamicTranslate(core, lang) ?? maps[lang].get(core);
     const translated = exact ?? translateKnownPhrases(core, lang);
