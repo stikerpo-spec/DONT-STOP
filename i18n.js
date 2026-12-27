@@ -567,138 +567,40 @@
     return value;
   }
 
-  const phraseMatchers = Object.create(null);
-  function escapeRegExp(value) {
-    const special = new Set(['.', '*', '+', '?', '^', '
-    if (!raw || !raw.trim() || !VALID.has(lang)) return raw;
-    const leading = (raw.match(/^\s*/) || [''])[0];
-    const trailing = (raw.match(/\s*$/) || [''])[0];
-    const core = raw.slice(leading.length, raw.length - trailing.length);
-    const exact = dynamicTranslate(core, lang) ?? maps[lang].get(core);
-    const translated = exact ?? translateKnownPhrases(core, lang);
-    return leading + translated + trailing;
-  }
-
-  function translateNode(node) {
-    if (!node || node.nodeType !== Node.TEXT_NODE) return;
-    const current = node.nodeValue ?? '';
-    const previous = originalText.get(node);
-    const source = !previous ? current : current === previous.rendered ? previous.source : current;
-    const translated = translateValue(source);
-    if (current !== translated) node.nodeValue = translated;
-    originalText.set(node, { source, rendered: translated });
-  }
-
-  function translateAttributes(element) {
-    if (!element || element.nodeType !== Node.ELEMENT_NODE) return;
-    const names = ['aria-label', 'placeholder', 'title', 'alt'];
-    if (element.tagName === 'META' && element.name === 'description') names.push('content');
-    let originals = originalAttributes.get(element);
-    if (!originals) { originals = {}; originalAttributes.set(element, originals); }
-    for (const name of names) {
-      if (!element.hasAttribute(name)) continue;
-      const current = element.getAttribute(name), previous = originals[name];
-      const text = !previous ? current : current === previous.rendered ? previous.source : current;
-      const translated = translateValue(text);
-      if (current !== translated) element.setAttribute(name, translated);
-      originals[name] = { source: text, rendered: translated };
+  const phraseEntries = Object.create(null);
+  function isWordChar(character) { return Boolean(character) && /[A-Za-z0-9À-ÖØ-öø-ÿ]/.test(character); }
+  function translateKnownPhrases(value, lang) {
+    if (!phraseEntries[lang]) {
+      phraseEntries[lang] = Array.from(maps[lang].entries())
+        .filter(([source, target]) => source.length >= 4 && source !== target)
+        .sort((a, b) => b[0].length - a[0].length);
     }
-  }
-
-  function translateTree(root) {
-    if (!root) return;
-    if (root.nodeType === Node.TEXT_NODE) { translateNode(root); return; }
-    if (root.nodeType === Node.ELEMENT_NODE) translateAttributes(root);
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    let node;
-    while ((node = walker.nextNode())) translateNode(node);
-    if (root.nodeType === Node.ELEMENT_NODE) {
-      for (const el of root.querySelectorAll('[aria-label],[placeholder],[title],[alt]')) translateAttributes(el);
-    }
-  }
-
-  function updateLanguageButtons() {
-    document.querySelectorAll('[data-language]').forEach(button => {
-      const active = button.getAttribute('data-language') === language;
-      button.classList.toggle('selected', active);
-      button.setAttribute('aria-pressed', active ? 'true' : 'false');
-    });
-    const output = document.getElementById('currentLanguage');
-    if (output) output.textContent = language === 'en' ? 'English' : language === 'de' ? 'Deutsch' : 'Français';
-    const note = document.getElementById('languageSavedNote');
-    if (note) note.textContent = translateValue('Your choice is saved automatically on this device.');
-  }
-
-  function setLanguage(next) {
-    if (!VALID.has(next)) return;
-    language = next;
-    try { localStorage.setItem(STORAGE_KEY, next); } catch {}
-    try {
-      const current = window.DontStopSave?.read?.() || {};
-      window.DontStopSave?.set?.({ settings: { ...(current.settings || {}), language: next, languageCustom: true } });
-    } catch {}
-    document.documentElement.lang = LOCALE[next];
-    translateTree(document.documentElement);
-    updateLanguageButtons();
-    window.dispatchEvent(new CustomEvent('dontstop:languagechange', { detail: { language: next } }));
-  }
-
-  function observe() {
-    if (!document.body || window.__dontStopI18nObserver) return;
-    const observer = new MutationObserver(records => {
-      for (const record of records) {
-        if (record.type === 'characterData') translateNode(record.target);
-        else {
-          record.addedNodes.forEach(node => translateTree(node));
-          if (record.type === 'attributes') translateAttributes(record.target);
+    let result = value;
+    const replacements = [];
+    for (const [source, target] of phraseEntries[lang]) {
+      let cursor = 0;
+      let output = '';
+      let changed = false;
+      let index = result.indexOf(source, cursor);
+      const wordStart = isWordChar(source[0]);
+      const wordEnd = isWordChar(source[source.length - 1]);
+      while (index !== -1) {
+        const before = index > 0 ? result[index - 1] : '';
+        const after = result[index + source.length] || '';
+        if ((!wordStart || !isWordChar(before)) && (!wordEnd || !isWordChar(after))) {
+          output += result.slice(cursor, index) + '\uE000' + replacements.length + '\uE001';
+          replacements.push(target);
+          cursor = index + source.length;
+          changed = true;
+          index = result.indexOf(source, cursor);
+        } else {
+          index = result.indexOf(source, index + 1);
         }
       }
-    });
-    observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['aria-label','placeholder','title','alt','content'] });
-    window.__dontStopI18nObserver = observer;
-  }
-
-  document.addEventListener('click', event => {
-    const button = event.target.closest('[data-language]');
-    if (button) setLanguage(button.getAttribute('data-language'));
-  });
-
-  window.DontStopI18n = {
-    get language() { return language; },
-    setLanguage,
-    translate: value => translateValue(String(value ?? '')),
-    formatNumber: value => Math.max(0, Math.floor(Number(value) || 0)).toLocaleString(LOCALE[language]),
-    translateTree
-  };
-
-  document.documentElement.lang = LOCALE[language];
-  observe();
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => { translateTree(document.body); updateLanguageButtons(); }, { once: true });
-  } else {
-    translateTree(document.body);
-    updateLanguageButtons();
-  }
-})();, '{', '}', '(', ')', '|', '[', ']', '\\']);
-    return Array.from(value, character => special.has(character) ? '\\' + character : character).join('');
-  }
-  function phraseMatcher(lang) {
-    if (phraseMatchers[lang]) return phraseMatchers[lang];
-    const entries = Array.from(maps[lang].entries()).filter(([s, t]) => s.length >= 4 && s !== t).sort((a,b) => b[0].length-a[0].length);
-    if (!entries.length) return null;
-    const alternatives = entries.map(([s]) => {
-      const left = /^[\p{L}\p{N}]/u.test(s) ? '(?<![\\p{L}\\p{N}])' : '';
-      const right = /[\p{L}\p{N}]$/u.test(s) ? '(?![\\p{L}\\p{N}])' : '';
-      return left + escapeRegExp(s) + right;
-    });
-    phraseMatchers[lang] = new RegExp(alternatives.join('|'), 'gu');
-    return phraseMatchers[lang];
-  }
-  function translateKnownPhrases(value, lang) {
-    const pattern = phraseMatcher(lang);
-    if (!pattern) return value;
-    pattern.lastIndex = 0;
-    return value.replace(pattern, match => maps[lang].get(match) || match);
+      if (changed) result = output + result.slice(cursor);
+    }
+    for (let i = 0; i < replacements.length; i++) result = result.split('\uE000' + i + '\uE001').join(replacements[i]);
+    return result;
   }
 
   function translateValue(raw, lang = language) {
