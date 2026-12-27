@@ -31,6 +31,14 @@
     @keyframes lanePulse{from{box-shadow:0 0 0 rgba(255,65,84,0)}to{box-shadow:0 0 18px rgba(255,65,84,.42)}}
     @media(max-width:500px){.lane-chip{font-size:9px;padding:8px 2px}.guidance-text{font-size:10px}}
     @media(min-width:760px){.controls{display:none}.hud{padding-left:18px;padding-right:18px}.stats{width:min(620px,70vw);justify-self:center}.top-btn{width:48px;height:48px}}
+
+    :root{--bg:#050a14;--line:rgba(143,202,255,.16);--muted:#a1b5ce;--accent:#3d8bea;--good:#50e0cb}
+    .top-btn,.stats{border-color:rgba(143,202,255,.17);background:rgba(6,15,29,.78)}
+    .overlay{background:rgba(2,7,17,.68);backdrop-filter:blur(9px)}
+    .overlay .card{border-color:rgba(119,205,255,.2);background:radial-gradient(ellipse at 50% 0%,rgba(80,113,255,.17),transparent 56%),linear-gradient(155deg,#14233e,#070f1e);box-shadow:0 30px 100px rgba(0,0,0,.62)}
+    .eyebrow{background:rgba(73,186,225,.1);border-color:rgba(88,215,243,.26);color:#8de8f4}
+    .btn.primary{background:linear-gradient(115deg,#277fdf,#7664f5 65%,#9361ec)}
+    .control{border-color:rgba(134,199,255,.22);background:rgba(5,14,28,.8)}
   </style>
 </head>
 <body>
