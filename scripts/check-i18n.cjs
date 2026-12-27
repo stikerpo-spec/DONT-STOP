@@ -60,6 +60,7 @@ assert.equal(i18n.translate('☀️ CLEAR'), '☀️ KLAR');
 assert.equal(i18n.translate('⚡ PERFECT DODGE! +3'), '⚡ PERFEKTES AUSWEICHEN! +3');
 i18n.setLanguage('fr');
 assert.equal(i18n.translate('🌧️ RAIN'), '🌧️ PLUIE');
+assert.equal(i18n.translate('TAGESAUFTRAG ANSEHEN ↗'), 'VOIR LE CONTRAT DU JOUR ↗');
 
 for (const page of ['index.html', 'game.html']) {
   const html = fs.readFileSync(page, 'utf8');
@@ -71,6 +72,8 @@ for (const page of ['index.html', 'game.html']) {
 }
 const homeHtml = fs.readFileSync('index.html', 'utf8');
 assert.ok((homeHtml.match(/data-discord-invite/g) || []).length >= 2, 'The Android/app home and website must both show a Discord button.');
+assert.ok(homeHtml.includes('src="./daily-challenge.js"'), 'App home must load the shared daily challenge engine.');
+assert.ok(homeHtml.includes('id="homeChallengeTitle"') && homeHtml.includes('id="homeChallengeBar"'), 'App home must render the daily objective and its progress.');
 
 const node = { nodeType: 3, nodeValue: 'Die Belohnungen werden durchgemischt …' };
 i18n.setLanguage('en');

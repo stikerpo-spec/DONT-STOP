@@ -61,7 +61,7 @@ button{font:inherit}
 .tile-title{position:relative;z-index:1;margin-top:13px;font-size:17px;font-weight:1000;letter-spacing:-.03em}
 .tile-copy{position:relative;z-index:1;margin-top:4px;color:#91a6c1;font-size:10px;line-height:1.45}
 .tile-arrow{position:absolute;right:17px;bottom:15px;z-index:1;color:#83e5f4;font-size:18px;font-weight:900}
-.home-lower{display:grid;grid-template-columns:1.15fr .85fr;gap:12px;margin-top:12px}
+.home-lower{display:grid;grid-template-columns:1.1fr .85fr 1.05fr;gap:12px;margin-top:12px}
 .lower-card{padding:18px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,rgba(15,31,53,.95),rgba(7,17,31,.96))}
 .lower-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .lower-card h3{margin:0;font-size:13px}
@@ -91,7 +91,7 @@ button{font:inherit}
 .app{display:none}
 .native .website{display:none}
 .native .app{display:block}
-@media(max-width:850px){.hero-runner{right:1%;opacity:.82}.hero-floater{right:3%}.menu-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:850px){.hero-runner{right:1%;opacity:.82}.hero-floater{right:3%}.menu-grid{grid-template-columns:repeat(3,1fr)}.home-lower{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){body{padding:12px}.home-header{align-items:flex-start}.brand-mark{width:45px;height:45px}.wallet{gap:5px}.wallet-pill{min-height:38px;padding:0 8px;gap:5px}.wallet-label{display:none}.wallet-value{font-size:11px}.home-hero{min-height:370px;border-radius:22px}.hero-inner{min-height:370px;padding:23px}.hero-copy{max-width:75%}.hero-copy h1{font-size:clamp(42px,12vw,62px)}.hero-copy p{font-size:11px}.hero-runner{right:-16%;height:75%;opacity:.55}.hero-floater{top:auto;bottom:14px;right:14px}.home-metrics{grid-template-columns:repeat(2,1fr);gap:8px}.metric{padding:12px}.metric b{font-size:16px}.menu-heading{margin-top:22px}.menu-grid{grid-template-columns:1fr;gap:9px}.menu-tile{min-height:102px;padding:14px}.tile-top{position:absolute;right:13px;top:11px}.tile-icon{font-size:23px}.tile-title{margin-top:0;font-size:16px}.tile-copy{max-width:75%}.tile-arrow{right:13px;bottom:13px}.home-lower{grid-template-columns:1fr}.downloads{grid-template-columns:1fr}}
 @media(max-width:380px){.brand-subtitle{letter-spacing:.12em;font-size:8px}.wallet-pill{padding:0 6px}.hero-copy{max-width:85%}.hero-runner{right:-28%;opacity:.45}}
 html:not(.native) .wallet{display:none}
@@ -160,6 +160,14 @@ html:not(.native) .wallet{display:none}
         <div class="daily-row"><div class="daily-icon">🎁</div><div class="daily-info"><b id="homeDailyTitle">Deine Belohnung wartet</b><span id="homeDailyCopy">Hol dir heute deinen Daily Reward.</span></div></div>
         <a class="small-link" href="./progress.html#dailyMeta" style="margin-top:13px">REWARD ANSEHEN ↗</a>
       </div>
+      <div class="lower-card">
+        <div class="lower-card-head"><h3>TAGESAUFTRAG</h3><span class="lower-kicker">DAILY CHALLENGE</span></div>
+        <div class="daily-row"><div class="daily-icon">🎯</div><div class="daily-info"><b id="homeChallengeTitle">ÜBERLEBE 45 SEKUNDEN</b><span id="homeChallengeCopy">Bleibe 45 Sekunden am Stück im Run.</span></div></div>
+        <div class="progress-head" style="margin-top:11px"><span id="homeChallengeStatus">ERREICHE DAS TAGESZIEL, UM COINS ZU VERDIENEN.</span><span id="homeChallengeProgress">0 / 45</span></div>
+        <div class="progress-track"><span id="homeChallengeBar" style="width:0%"></span></div>
+        <div class="progress-head"><span>BELOHNUNG</span><span id="homeChallengeReward">+1.200 Coins</span></div>
+        <a class="small-link" href="./progress.html" style="margin-top:8px">TAGESAUFTRAG ANSEHEN ↗</a>
+      </div>
     </section>
     <footer class="home-footer"><span>DON’T STOP · KEEP MOVING</span><span><a href="./progress.html">GARAGE</a> · <a href="./game.html">SPIEL</a></span><a class="discord-join" href="https://discord.gg/JNr2xUZfkn" target="_blank" rel="noopener noreferrer" data-discord-invite><span aria-hidden="true">◈</span><span>DISCORD BEITRETEN</span><span aria-hidden="true">↗</span></a></footer>
   </section>
@@ -178,6 +186,7 @@ html:not(.native) .wallet{display:none}
 </main>
 <script src="./save.js"></script>
 <script src="./i18n.js"></script>
+<script src="./daily-challenge.js"></script>
 <script>
 (() => {
   const save = window.DontStopSave?.read?.() || {};
@@ -208,6 +217,15 @@ html:not(.native) .wallet{display:none}
   const reward=Math.min(25000,100+streak*250);
   $('homeDailyTitle').textContent=claimed?'Heute bereits abgeholt ✓':'+'+fmt(reward)+' Coins warten';
   $('homeDailyCopy').textContent=claimed?'Morgen gibt es den nächsten Daily Reward.':streak+' Tage Daily-Streak · heute abholen.';
+  const challenge=window.DontStopDailyChallenge?.summary(save);
+  if(challenge){
+    $('homeChallengeTitle').textContent=challenge.title;
+    $('homeChallengeCopy').textContent=challenge.description;
+    $('homeChallengeProgress').textContent=fmt(challenge.progress)+' / '+fmt(challenge.target);
+    $('homeChallengeBar').style.width=Math.min(100,challenge.progress/challenge.target*100)+'%';
+    $('homeChallengeStatus').textContent=challenge.claimed?'BELOHNUNG HEUTE BEREITS ERHALTEN':challenge.complete?'ZIEL ERREICHT! RUN BEENDEN, UM DIE BELOHNUNG ZU SICHERN.':'ERREICHE DAS TAGESZIEL, UM COINS ZU VERDIENEN.';
+    $('homeChallengeReward').textContent='+'+fmt(challenge.reward)+' Coins';
+  }
 })();
 </script>
 <script src="./build-info.js"></script><script src="./update.js"></script>

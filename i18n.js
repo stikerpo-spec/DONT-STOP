@@ -462,6 +462,8 @@
 
   rows.push(...[["☀️ KLAR","☀️ CLEAR","☀️ DÉGAGÉ"],["🌙 NACHT","🌙 NIGHT","🌙 NUIT"],["🌧️ REGEN","🌧️ RAIN","🌧️ PLUIE"],["❄️ SCHNEE","❄️ SNOW","❄️ NEIGE"],["🌫️ NEBEL","🌫️ FOG","🌫️ BROUILLARD"],["⚡ GEWITTER","⚡ STORM","⚡ ORAGE"],["🌇 SONNENUNTERGANG","🌇 SUNSET","🌇 COUCHER DE SOLEIL"],["⚡ PERFEKTES AUSWEICHEN! +3","⚡ PERFECT DODGE! +3","⚡ ESQUIVE PARFAITE ! +3"]]);
 
+  rows.push(...[["TAGESAUFTRAG ANSEHEN ↗","VIEW DAILY CONTRACT ↗","VOIR LE CONTRAT DU JOUR ↗"],["BELOHNUNG","REWARD","RÉCOMPENSE"]]);
+
   for (const [de, en, fr] of rows) {
     maps.en.set(de, en);
     maps.de.set(en, de);
