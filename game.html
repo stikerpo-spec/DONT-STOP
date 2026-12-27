@@ -11,7 +11,7 @@
     *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
     html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
     body{position:fixed;inset:0}.game{position:fixed;inset:0}.scene{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;background:#07101d}
-    .hud{position:absolute;top:max(12px,env(safe-area-inset-top));left:0;right:0;padding:10px 12px;display:grid;grid-template-columns:auto auto 1fr auto;gap:10px;align-items:center;pointer-events:none;z-index:50}
+    .hud{position:absolute;top:max(12px,env(safe-area-inset-top));left:0;right:0;padding:10px 12px;display:grid;grid-template-columns:auto auto auto minmax(0,1fr) auto;gap:8px;align-items:center;pointer-events:none;z-index:50}
     .top-btn,.stats{pointer-events:auto;border:1px solid var(--line);background:rgba(7,10,20,.72);backdrop-filter:blur(14px);box-shadow:0 12px 30px rgba(0,0,0,.25)}
     .top-btn{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;text-decoration:none;font-size:20px;cursor:pointer;touch-action:manipulation}
     .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:7px;border-radius:16px}.stat{text-align:center;min-width:0}.stat span{display:block;color:var(--muted);font-size:9px}.stat b{font-size:14px}.save-pill{font-size:10px;color:var(--good);white-space:nowrap}
@@ -28,6 +28,16 @@
     .lane-guidance.warning + .guidance-text{color:#ffb5bd}
     .game-feedback{position:absolute;left:50%;top:38%;transform:translate(-50%,-8px);z-index:120;padding:11px 16px;border:1px solid rgba(255,255,255,.18);border-radius:14px;background:rgba(7,12,25,.92);color:#fff;font:900 13px system-ui;text-align:center;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;box-shadow:0 12px 35px rgba(0,0,0,.4)}
     .game-feedback.visible{opacity:1;transform:translate(-50%,0)}
+    .daily-challenge-hud{position:absolute;left:50%;bottom:max(86px,calc(env(safe-area-inset-bottom) + 84px));transform:translateX(-50%);z-index:72;width:min(350px,calc(100% - 24px));padding:12px 14px;border:1px solid rgba(100,211,255,.25);border-radius:16px;background:linear-gradient(145deg,rgba(8,24,44,.94),rgba(8,12,27,.93));box-shadow:0 12px 35px rgba(0,0,0,.32);backdrop-filter:blur(12px);pointer-events:none}
+    .daily-challenge-hud[hidden]{display:none}
+    .daily-contract-top{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#83e5f4;font-size:9px;font-weight:950;letter-spacing:.14em}
+    .daily-contract-title{display:block;margin-top:5px;font-size:13px;font-weight:950}
+    .daily-contract-description{margin:4px 0 8px;color:#adbed5;font-size:10px;line-height:1.4}
+    .daily-contract-progress{height:6px;overflow:hidden;border-radius:99px;background:rgba(153,196,255,.12)}
+    .daily-contract-progress>span{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#35a5ff,#55edcc);transition:width .15s}
+    .daily-contract-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;color:#a8bdd5;font-size:9px;font-weight:850}
+    .daily-challenge-hud.is-complete{border-color:rgba(68,235,185,.48);box-shadow:0 0 24px rgba(55,225,182,.13),0 12px 35px rgba(0,0,0,.32)}
+    .daily-challenge-hud.is-complete .daily-contract-bottom{color:#71edc6}
     @keyframes lanePulse{from{box-shadow:0 0 0 rgba(255,65,84,0)}to{box-shadow:0 0 18px rgba(255,65,84,.42)}}
     @media(max-width:500px){.lane-chip{font-size:9px;padding:8px 2px}.guidance-text{font-size:10px}}
     @media(min-width:760px){.controls{display:none}.hud{padding-left:18px;padding-right:18px}.stats{width:min(620px,70vw);justify-self:center}.top-btn{width:48px;height:48px}}
@@ -46,18 +56,28 @@
 <body>
   <main class="game">
     <canvas id="scene" class="scene" aria-label="DON'T STOP Spielarena"></canvas>
-    <div class="hud"><a class="top-btn" href="./index.html" aria-label="Main menu">←</a><a class="top-btn settings-top" href="./settings.html" aria-label="Settings">⚙</a><div class="stats"><div class="stat"><span>SCORE</span><b id="score">0</b></div><div class="stat"><span>BEST</span><b id="best">0</b></div><div class="stat"><span>COINS</span><b id="coins">0</b></div><div class="stat"><span>LEVEL</span><b id="level">1 • NORMAL</b></div></div><div id="savePill" class="save-pill">GESPEICHERT</div></div>
+    <div class="hud"><a class="top-btn" href="./index.html" aria-label="Main menu">←</a><button id="pauseBtn" class="top-btn" type="button" aria-label="Spiel pausieren" title="Spiel pausieren">Ⅱ</button><a class="top-btn settings-top" href="./settings.html" aria-label="Settings">⚙</a><div class="stats"><div class="stat"><span>SCORE</span><b id="score">0</b></div><div class="stat"><span>BEST</span><b id="best">0</b></div><div class="stat"><span>COINS</span><b id="coins">0</b></div><div class="stat"><span>LEVEL</span><b id="level">1 • NORMAL</b></div></div><div id="savePill" class="save-pill">GESPEICHERT</div></div>
     <div class="feature-strip"><span id="comboPill" class="feature-pill"></span><span id="weatherPill" class="feature-pill"></span><span id="modePill" class="feature-pill"></span></div>
     <div id="laneGuidance" class="lane-guidance" aria-live="polite">
       <span class="lane-chip current">LINKS · FREI</span><span class="lane-chip safe">MITTE · FREI</span><span class="lane-chip safe">RECHTS · FREI</span>
     </div>
     <div id="guidanceText" class="guidance-text">SPURÜBERSICHT · GELB = COIN · ROT = HINDERNIS</div>
     <div id="gameFeedback" class="game-feedback" role="status" aria-live="polite"></div>
+    <section id="dailyChallengeHud" class="daily-challenge-hud" hidden aria-live="polite">
+      <div class="daily-contract-top"><span>🎯 <span>TAGESAUFTRAG</span></span><b id="dailyChallengeReward">+1.200 Coins</b></div>
+      <strong id="dailyChallengeTitle" class="daily-contract-title"></strong>
+      <p id="dailyChallengeDescription" class="daily-contract-description"></p>
+      <div class="daily-contract-progress"><span id="dailyChallengeBar"></span></div>
+      <div class="daily-contract-bottom"><span id="dailyChallengeStatus">ERREICHE DAS TAGESZIEL, UM COINS ZU VERDIENEN.</span><b id="dailyChallengeProgress">0 / 45</b></div>
+    </section>
     <div id="overlay" class="overlay"><section class="card"><div class="eyebrow">3D ENDLESS RUNNER</div><h1>DON’T STOP</h1><p id="overlayText">Weiche echten Straßenhindernissen aus, sammle Coins und werde immer besser.</p><div class="buttons"><button id="startBtn" class="btn primary" type="button">PLAY</button><button id="resumeBtn" class="btn" type="button" hidden>RUN FORTSETZEN</button><a class="btn" href="./index.html">HAUPTMENÜ</a><a class="btn" href="./progress.html">GARAGE &amp; UPGRADES</a><a class="btn discord" href="https://discord.gg/JNr2xUZfkn" target="_blank" rel="noopener noreferrer" data-discord-invite><span aria-hidden="true">◈</span><span>DISCORD BEITRETEN</span><span aria-hidden="true">↗</span></a></div><div class="hint">PC: ← → / A D · Springen: ↑ / W / Leertaste · Handy: Buttons oder Wischen</div></section></div>
     <div class="controls"><button id="leftBtn" class="control" type="button" aria-label="Nach links">◀</button><button id="jumpBtn" class="control" type="button" aria-label="Springen">⬆</button><button id="rightBtn" class="control" type="button" aria-label="Nach rechts">▶</button></div>
   </main>
   <script src="./save.js"></script>
   <script src="./i18n.js"></script>
+  <script src="./daily-challenge.js"></script>
+  <script src="./trail-effects.js"></script>
+  <script src="./features.js"></script>
   <script src="./game-stable.js"></script>
   <script src="./mystery.js"></script>
   <script src="./discord-native.js"></script>

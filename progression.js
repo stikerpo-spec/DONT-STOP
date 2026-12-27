@@ -244,7 +244,11 @@
       const progress=missionValue(m,s),claimed=Boolean(s.missionClaimed?.[m.id]),done=progress>=m.target;
       return '<div class="mission-row"><div class="mission-copy"><b>'+m.name+'</b><p>'+m.desc+'</p><div class="progress-track"><span style="width:'+(progress/m.target*100)+'%"></span></div><small>'+fmt(progress)+' / '+fmt(m.target)+'</small></div><button class="action-button '+(done&&!claimed?'primary':'')+'" data-action="mission" data-id="'+m.id+'" '+(!done||claimed?'disabled':'')+'>'+(claimed?'ERLEDIGT':done?'BELOHNUNG HOLEN':'+'+fmt(m.reward)+' 🪙')+'</button></div>';
     }).join('');
-    $('modes').innerHTML='<article class="mode-card"><span class="mode-icon">🎯</span><div><h3>DAILY CHALLENGE</h3><p>Eine tägliche Herausforderung mit einem festen Level. Dein Bestwert wird gespeichert.</p><small>Bester Score: '+fmt(s.dailyChallengeBest||0)+'</small></div><button class="action-button primary" data-action="mode" data-id="daily">STARTEN</button></article>'+
+    const contract=window.DontStopDailyChallenge?.summary(s)||null;
+    const contractProgress=contract?Number(contract.progress||0):0;
+    const contractPercent=contract?Math.min(100,contractProgress/contract.target*100):0;
+    const contractStatus=contract?.claimed?'BELOHNUNG HEUTE BEREITS ERHALTEN':contract?.complete?'ZIEL ERREICHT! RUN BEENDEN, UM DIE BELOHNUNG ZU SICHERN.':'ERREICHE DAS TAGESZIEL, UM COINS ZU VERDIENEN.';
+    $('modes').innerHTML='<article class="mode-card daily-contract-card"><span class="mode-icon">🎯</span><div><h3>DAILY CHALLENGE</h3><p>'+(contract?.description||'Eine neue Herausforderung wartet.')+'</p><small>'+(contract?.title||'TAGESAUFTRAG')+' · LEVEL '+(contract?.level||5)+' · +'+fmt(contract?.reward||1200)+' COINS</small><div class="progress-track" style="margin-top:8px"><span style="width:'+contractPercent+'%"></span></div><small>'+fmt(contractProgress)+' / '+fmt(contract?.target||45)+' · '+contractStatus+'</small><small>Bester Score: '+fmt(s.dailyChallengeBest||0)+'</small></div><button class="action-button primary" data-action="mode" data-id="daily">STARTEN</button></article>'+
       '<article class="mode-card"><span class="mode-icon">🔥</span><div><h3>HARDCORE</h3><p>Keine Upgrades im Run. Hier zählt deine Reaktion.</p><small>Bester Score: '+fmt(s.hardcoreBest||0)+'</small></div><button class="action-button" data-action="mode" data-id="hardcore">STARTEN</button></article>';
   }
   function renderAchievements(s) {
