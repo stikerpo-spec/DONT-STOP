@@ -101,7 +101,7 @@
       const url=android?(latest.downloads?.android||ANDROID):(latest.downloads?.windows||WINDOWS);
       try{
         if(android&&window.Capacitor?.registerPlugin){const updater=window.Capacitor.registerPlugin('DontStopUpdater');if(updater?.downloadAndInstall){await updater.downloadAndInstall({url,fileName:'DONT-STOP.apk'});return;}}
-        if(!android&&window.DontStopElectronUpdater?.downloadAndInstall){await window.DontStopElectronUpdater.downloadAndInstall(url);return;}
+        if(!android&&window.DontStopElectronUpdater?.downloadAndInstall){button.textContent='INSTALLIERE · NEUSTART…';await window.DontStopElectronUpdater.downloadAndInstall(url);return;}
         const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';document.body.appendChild(link);link.click();link.remove();
         button.disabled=false;button.textContent='UPDATE ERNEUT VERSUCHEN';
       }catch(error){console.error("DON'T STOP update failed",error);button.disabled=false;button.textContent='UPDATE ERNEUT VERSUCHEN';}
