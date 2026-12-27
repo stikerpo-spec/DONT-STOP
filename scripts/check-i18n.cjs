@@ -55,6 +55,8 @@ for (const page of ['index.html', 'game.html']) {
   const html = fs.readFileSync(page, 'utf8');
   assert.ok(html.includes('https://discord.gg/JNr2xUZfkn'), page + ' must contain the Discord invite link.');
   assert.ok(html.includes('data-discord-invite'), page + ' must mark Discord links for native external opening.');
+  assert.ok(html.includes('window.Capacitor?.isNativePlatform?.()'), page + ' must route native Capacitor links outside the app.');
+  assert.ok(html.includes('window.location.href = link.href'), page + ' must hand off Discord navigation to the native browser.');
   assert.ok(html.includes('DISCORD BEITRETEN'), page + ' must use the localized source label.');
 }
 const homeHtml = fs.readFileSync('index.html', 'utf8');

@@ -214,9 +214,16 @@ html:not(.native) .wallet{display:none}
 <script>
 document.addEventListener('click', event => {
   const link = event.target.closest?.('[data-discord-invite]');
-  if (!link || typeof window.DontStopExternal?.openUrl !== 'function') return;
-  event.preventDefault();
-  window.DontStopExternal.openUrl(link.href).catch(() => {});
+  if (!link) return;
+  if (typeof window.DontStopExternal?.openUrl === 'function') {
+    event.preventDefault();
+    window.DontStopExternal.openUrl(link.href).catch(() => {});
+    return;
+  }
+  if (window.Capacitor?.isNativePlatform?.()) {
+    event.preventDefault();
+    window.location.href = link.href;
+  }
 });
 </script>
 </body></html>
