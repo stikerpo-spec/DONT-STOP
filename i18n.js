@@ -349,7 +349,7 @@
     ['SLOW-MOTION','SLOW MOTION','RALENTI'],
     ['JUMP-BOOST','JUMP BOOST','BOOST DE SAUT'],
     ['FIRST STEPS','FIRST STEPS','PREMIERS PAS'],
-    ['UNTOUCHABLE','UNTOUCHABLE','INTouchable'],
+    ['UNTOUCHABLE','UNTOUCHABLE','INTOUCHABLE'],
     ['SPEED DEMON','SPEED DEMON','DÉMON DE VITESSE'],
     ['PRESTIGE MASTER','PRESTIGE MASTER','MAÎTRE DU PRESTIGE'],
     ['THE IMPOSSIBLE','THE IMPOSSIBLE','L’IMPOSSIBLE'],
@@ -402,6 +402,11 @@
       if ((match = value.match(/^Level (\d+) freigeschaltet\.$/i))) return 'Level ' + match[1] + ' unlocked.';
       if ((match = value.match(/^Level (\d+) verbessert\.$/i))) return 'Level ' + match[1] + ' upgraded.';
       if ((match = value.match(/^Level (\d+)$/i))) return 'Level ' + match[1];
+      if ((match = value.match(/^LEVEL (\d+)$/i))) return 'LEVEL ' + match[1];
+      if ((match = value.match(/^(\d+) • (.+)$/i))) return match[1] + ' • ' + (maps.en.get(match[2]) || match[2]);
+      if ((match = value.match(/^(LINKS|MITTE|RECHTS) · (GEFAHR|FREI)$/i))) return (maps.en.get(match[1]) || match[1]) + ' · ' + (match[2] === 'GEFAHR' ? 'DANGER' : 'CLEAR');
+      if ((match = value.match(/^(.+) ausgewählt\.$/i))) return match[1] + ' selected.';
+      if ((match = value.match(/^(.+) · Level (\d+) • (.+)$/i))) return (maps.en.get(match[1]) || match[1]) + ' · Level ' + match[2] + ' • ' + (maps.en.get(match[3]) || match[3]);
       if ((match = value.match(/^Du brauchst (.+) Coins\.$/i))) return 'You need ' + match[1] + ' coins.';
       if ((match = value.match(/^(.+) ausgerüstet\.$/i))) return match[1] + ' equipped.';
       if ((match = value.match(/^(\d+) Treffer-Puffer$/i))) return match[1] + ' hit buffers';
@@ -430,6 +435,11 @@
       if ((match = value.match(/^Level (\d+) freigeschaltet\.$/i))) return 'Niveau ' + match[1] + ' débloqué.';
       if ((match = value.match(/^Level (\d+) verbessert\.$/i))) return 'Niveau ' + match[1] + ' amélioré.';
       if ((match = value.match(/^Du brauchst (.+) Coins\.$/i))) return 'Vous avez besoin de ' + match[1] + ' pièces.';
+      if ((match = value.match(/^LEVEL (\d+)$/i))) return 'NIVEAU ' + match[1];
+      if ((match = value.match(/^(\d+) • (.+)$/i))) return match[1] + ' • ' + (maps.fr.get(match[2]) || match[2]);
+      if ((match = value.match(/^(LINKS|MITTE|RECHTS) · (GEFAHR|FREI)$/i))) return (maps.fr.get(match[1]) || match[1]) + ' · ' + (match[2] === 'GEFAHR' ? 'DANGER' : 'LIBRE');
+      if ((match = value.match(/^(.+) ausgewählt\.$/i))) return match[1] + ' sélectionné.';
+      if ((match = value.match(/^(.+) · Level (\d+) • (.+)$/i))) return (maps.fr.get(match[1]) || match[1]) + ' · Niveau ' + match[2] + ' • ' + (maps.fr.get(match[3]) || match[3]);
       if ((match = value.match(/^(.+) ausgerüstet\.$/i))) return match[1] + ' équipé.';
       if ((match = value.match(/^(\d+) Treffer-Puffer$/i))) return match[1] + ' protections contre les impacts';
       if ((match = value.match(/^(\d+) Tage in Folge · Tagesbelohnung$/i))) return 'Série de ' + match[1] + ' jours · récompense quotidienne';
