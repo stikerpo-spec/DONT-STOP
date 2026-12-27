@@ -34,7 +34,7 @@ ipcMain.handle('dont-stop:download-and-install', async (_event, updateUrl) => {
   if (parsed.protocol !== 'https:' || parsed.hostname !== 'github.com') throw new Error('Ungültige Update-Quelle.');
   const destination = path.join(os.tmpdir(), `DONT-STOP-update-${Date.now()}.exe`);
   await downloadFile(updateUrl, destination);
-  const child = spawn(destination, ['/S'], { detached: true, stdio: 'ignore', windowsHide: true }); child.unref();
+  const child = spawn(destination, ['/S', '--force-run'], { detached: true, stdio: 'ignore', windowsHide: true }); child.unref();
   setTimeout(() => app.quit(), 500);
   return { started: true };
 });
