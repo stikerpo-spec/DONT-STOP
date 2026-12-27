@@ -217,13 +217,37 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(62,132,205,.18),transpare
 @media(max-width:390px){.chest-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.chest-art,.chest-glow,.loot-dialog.rolling .loot-chest-visual,.unlock-art-wrap img,.unlock-burst{animation:none!important}.loot-reel{transition:none!important}}
 
+
+.admin-overlay{position:fixed;inset:0;z-index:11000;display:grid;place-items:center;padding:18px;background:rgba(2,7,17,.84);backdrop-filter:blur(14px);opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}
+.admin-overlay.visible{opacity:1;visibility:visible}
+.admin-overlay[hidden]{display:none}
+.admin-card{width:min(470px,100%);padding:clamp(20px,4vw,30px);border:1px solid rgba(88,215,255,.25);border-radius:24px;background:radial-gradient(ellipse at 50% 0%,rgba(62,157,255,.2),transparent 58%),linear-gradient(155deg,#142641,#07111f 80%);box-shadow:0 35px 100px rgba(0,0,0,.68);color:#f4f8ff;transform:translateY(16px) scale(.98);transition:transform .28s}
+.admin-overlay.visible .admin-card{transform:translateY(0) scale(1)}
+.admin-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.admin-eyebrow{color:#7fe3ff;font-size:9px;font-weight:950;letter-spacing:.18em}
+.admin-card h2{margin:18px 0 7px;font-size:clamp(23px,5vw,30px);letter-spacing:-.04em}
+.admin-card p{color:#a8bad2;font-size:12px;line-height:1.55}
+.admin-form{display:grid;gap:10px;margin-top:18px}
+.admin-card input{width:100%;min-height:48px;padding:0 14px;border:1px solid rgba(145,198,255,.22);border-radius:12px;outline:none;background:rgba(3,10,21,.74);color:#fff;font:inherit;font-weight:800}
+.admin-card input:focus{border-color:#5bd8ff;box-shadow:0 0 0 3px rgba(74,203,255,.12)}
+.admin-form .action-button,.admin-give-button{width:100%;min-height:47px}
+.admin-message{min-height:18px;margin:10px 0 0;color:#ff9eae!important;font-size:11px!important;font-weight:850}
+.admin-message.success{color:#75edcd!important}
+.admin-tools-label{display:block;margin:17px 0 7px;color:#91aac7;font-size:9px;font-weight:950;letter-spacing:.13em}
+.admin-quick-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 13px}
+.admin-quick-buttons button{min-height:38px;padding:7px;border:1px solid rgba(130,192,255,.16);border-radius:10px;background:rgba(34,58,87,.66);color:#d9ecff;font-size:10px;font-weight:950;cursor:pointer}
+.admin-quick-buttons button:hover{border-color:rgba(97,219,255,.55);background:rgba(41,88,126,.7)}
+.admin-give-button{background:linear-gradient(115deg,#2589ed,#536df0 58%,#8c65ed)!important}
+.admin-footnote{display:block;margin-top:12px;color:#748ba7;font-size:9px;line-height:1.5;text-align:center}
+@media(max-width:390px){.admin-quick-buttons{grid-template-columns:1fr 1fr}.admin-quick-buttons button:last-child{grid-column:span 2}}
+
 </style>
 </head>
 <body>
 <main class="shell">
   <header class="topbar">
     <div>
-      <nav class="navlinks"><a class="navlink" href="./index.html">← ZURÜCK</a><a class="navlink" href="./game.html">▶ SPIEL</a></nav>
+      <nav class="navlinks"><a class="navlink" href="./index.html">← ZURÜCK</a><a class="navlink" href="./game.html">▶ SPIEL</a><button class="navlink" id="adminOpen" type="button">🔐 ADMIN</button></nav>
       <div class="brand" style="margin-top:15px"><img src="./icon.svg" alt=""><div><strong>DON’T STOP</strong><small>GARAGE &amp; PROGRESSION</small></div></div>
     </div>
     <div class="wallet" aria-live="polite">
@@ -317,6 +341,35 @@ body{background:radial-gradient(ellipse at 12% 0%,rgba(62,132,205,.18),transpare
     <div class="unlock-art-wrap"><div class="unlock-burst"></div><img id="worldUnlockArt" src="./assets/world-night.svg" alt="Neue Welt"></div>
     <div class="unlock-copy"><span class="loot-eyebrow">NEUES GEBIET FREIGESCHALTET</span><h2 id="worldUnlockName">NIGHT CITY</h2><span id="worldUnlockLevel" class="unlock-level">LEVEL 5 ERREICHT</span><p id="worldUnlockCopy">Eine neue Welt wartet auf dich.</p><button id="unlockContinue" class="action-button primary">WELT ENTDECKEN</button></div>
     <button id="unlockClose" class="modal-close" type="button" aria-label="Schließen" style="position:absolute;right:14px;top:14px;z-index:5">×</button>
+  </section>
+</div>
+
+
+<div id="adminModal" class="admin-overlay" hidden>
+  <section class="admin-card" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+    <div class="admin-head"><span class="admin-eyebrow">DON’T STOP · DEVELOPER TOOLS</span><button id="adminClose" class="modal-close" type="button" aria-label="Schließen">×</button></div>
+    <div id="adminLogin">
+      <h2 id="adminTitle">ADMIN ACCESS</h2>
+      <p>Gib deinen Admin-Code ein, um den Testbereich freizuschalten.</p>
+      <form id="adminLoginForm" class="admin-form">
+        <input id="adminCodeInput" type="password" autocomplete="off" placeholder="ADMIN CODE" aria-label="Admin-Code" required>
+        <button class="action-button primary" type="submit">FREISCHALTEN</button>
+      </form>
+      <p id="adminMessage" class="admin-message" role="status" aria-live="polite"></p>
+    </div>
+    <div id="adminTools" hidden>
+      <h2>🪙 COINS VERGEBEN</h2>
+      <p>Gib dir Coins, um Runner, Upgrades und Truhen schneller zu testen.</p>
+      <label class="admin-tools-label" for="adminCoinAmount">COIN-BETRAG</label>
+      <input id="adminCoinAmount" type="number" inputmode="numeric" min="1" max="100000000" step="1" placeholder="z. B. 100000">
+      <div class="admin-quick-buttons">
+        <button type="button" data-admin-amount="10000">+10.000</button>
+        <button type="button" data-admin-amount="100000">+100.000</button>
+        <button type="button" data-admin-amount="1000000">+1.000.000</button>
+      </div>
+      <button id="adminGiveCoins" class="action-button primary admin-give-button" type="button">COINS GUTSCHREIBEN</button>
+      <small class="admin-footnote">Nur für lokale Tests. Die Freischaltung gilt bis zum Neuladen dieser Seite.</small>
+    </div>
   </section>
 </div>
 
