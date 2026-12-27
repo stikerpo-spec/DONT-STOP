@@ -8,7 +8,7 @@ const discordPresence = require('./discord-presence.cjs');
 
 const ALLOWED_UPDATE_HOSTS = new Set(['github.com', 'objects.githubusercontent.com', 'release-assets.githubusercontent.com']);
 
-function downloadFile(url, destination, redirects = 0) {
+function downloadFile(url, destination, onProgress = () => {}, redirects = 0) {
   return new Promise((resolve, reject) => {
     if (redirects > 8) return reject(new Error('Zu viele Weiterleitungen beim Update.'));
     let parsed;
@@ -16,26 +16,51 @@ function downloadFile(url, destination, redirects = 0) {
     if (parsed.protocol !== 'https:' || !ALLOWED_UPDATE_HOSTS.has(parsed.hostname)) return reject(new Error('Update-Quelle wurde aus Sicherheitsgründen abgelehnt.'));
     const request = https.get(parsed, { headers: { 'User-Agent': 'DONT-STOP-Updater/1.0', Accept: 'application/octet-stream' } }, response => {
       const status = response.statusCode || 0;
-      if ([301,302,303,307,308].includes(status) && response.headers.location) { response.resume(); return downloadFile(new URL(response.headers.location, parsed).toString(), destination, redirects + 1).then(resolve, reject); }
+      if ([301,302,303,307,308].includes(status) && response.headers.location) {
+        response.resume();
+        return downloadFile(new URL(response.headers.location, parsed).toString(), destination, onProgress, redirects + 1).then(resolve, reject);
+      }
       if (status < 200 || status >= 300) { response.resume(); return reject(new Error(`Update-Download fehlgeschlagen (HTTP ${status}).`)); }
-      const output = fs.createWriteStream(destination); let settled = false;
+      const total = Number(response.headers['content-length'] || 0);
+      let received = 0;
+      onProgress({ stage: 'downloading', percent: total > 0 ? 0 : null, received, total });
+      const output = fs.createWriteStream(destination);
+      let settled = false;
       const fail = error => { if (settled) return; settled = true; output.destroy(); try { fs.unlinkSync(destination); } catch {} reject(error); };
+      response.on('data', chunk => {
+        received += chunk.length;
+        const percent = total > 0 ? Math.min(99, Math.floor(received / total * 100)) : null;
+        onProgress({ stage: 'downloading', percent, received, total });
+      });
       response.on('error', fail); output.on('error', fail);
-      output.on('finish', () => { if (settled) return; settled = true; output.close(error => error ? reject(error) : resolve(destination)); });
+      output.on('finish', () => {
+        if (settled) return;
+        settled = true;
+        output.close(error => {
+          if (error) return reject(error);
+          onProgress({ stage: 'downloaded', percent: 100, received, total: total || received });
+          resolve(destination);
+        });
+      });
       response.pipe(output);
     });
     request.on('error', reject); request.setTimeout(120000, () => request.destroy(new Error('Update-Download ist abgelaufen.')));
   });
 }
 
-ipcMain.handle('dont-stop:download-and-install', async (_event, updateUrl) => {
+ipcMain.handle('dont-stop:download-and-install', async (event, updateUrl) => {
   if (process.platform !== 'win32') throw new Error('Der Windows-Updater ist nur unter Windows verfügbar.');
   let parsed; try { parsed = new URL(updateUrl); } catch { throw new Error('Ungültige Update-URL.'); }
   if (parsed.protocol !== 'https:' || parsed.hostname !== 'github.com') throw new Error('Ungültige Update-Quelle.');
   const destination = path.join(os.tmpdir(), `DONT-STOP-update-${Date.now()}.exe`);
-  await downloadFile(updateUrl, destination);
-  const child = spawn(destination, ['/S', '--force-run'], { detached: true, stdio: 'ignore', windowsHide: true }); child.unref();
-  setTimeout(() => app.quit(), 500);
+  const sendProgress = progress => {
+    try { if (!event.sender.isDestroyed()) event.sender.send('dont-stop:update-progress', progress); } catch {}
+  };
+  await downloadFile(updateUrl, destination, sendProgress);
+  sendProgress({ stage: 'installing', percent: 100 });
+  const child = spawn(destination, ['/S', '--force-run'], { detached: true, stdio: 'ignore', windowsHide: true });
+  child.unref();
+  setTimeout(() => app.quit(), 650);
   return { started: true };
 });
 

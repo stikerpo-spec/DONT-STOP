@@ -91,6 +91,89 @@
     card.append(eyebrow,title,subtitle,categoryList,button);
     overlay.appendChild(card);document.body.appendChild(overlay);button.focus();
   }
+  function createUpdateScreen(version) {
+    document.getElementById('dsUpdateScreen')?.remove();
+    if(!document.getElementById('dsUpdateScreenStyles')){
+      const style=document.createElement('style');
+      style.id='dsUpdateScreenStyles';
+      style.textContent=`
+        #dsUpdateScreen{position:fixed;inset:0;z-index:20000;display:grid;place-items:center;overflow:auto;padding:22px;background:radial-gradient(ellipse at 18% 10%,rgba(55,151,226,.2),transparent 42%),radial-gradient(ellipse at 88% 20%,rgba(124,83,245,.22),transparent 42%),linear-gradient(145deg,#050b16,#071426 58%,#070a18);color:#f4f8ff;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+        #dsUpdateScreen *{box-sizing:border-box}
+        #dsUpdateScreen .ds-update-card{width:min(560px,100%);padding:clamp(24px,5vw,42px);border:1px solid rgba(133,204,255,.2);border-radius:27px;background:linear-gradient(155deg,rgba(17,35,60,.96),rgba(7,15,29,.97));box-shadow:0 35px 100px rgba(0,0,0,.52),0 0 70px rgba(52,151,255,.08);text-align:center}
+        #dsUpdateScreen .ds-update-logo{display:inline-flex;align-items:center;justify-content:center;width:66px;height:66px;margin-bottom:17px;border-radius:20px;background:linear-gradient(135deg,#237cda,#7763ef);box-shadow:0 12px 30px rgba(54,130,245,.3);font-size:30px;font-weight:1000}
+        #dsUpdateScreen .ds-update-eyebrow{color:#7ee5f5;font-size:10px;font-weight:950;letter-spacing:.2em}
+        #dsUpdateScreen h1{margin:12px 0 7px;font-size:clamp(27px,6vw,36px);letter-spacing:-.06em}
+        #dsUpdateScreen .ds-update-version{margin:0;color:#91a9c6;font-size:11px}
+        #dsUpdateScreen .ds-update-spinner{width:24px;height:24px;margin:27px auto 15px;border:3px solid rgba(137,197,255,.18);border-top-color:#6ce4f2;border-radius:50%;animation:dsUpdateSpin .8s linear infinite}
+        #dsUpdateScreen .ds-update-spinner[hidden]{display:none}
+        #dsUpdateScreen .ds-update-status{margin:6px 0;color:#eaf5ff;font-size:14px;font-weight:900}
+        #dsUpdateScreen .ds-update-detail{min-height:33px;margin:5px 0 20px;color:#9eb3ce;font-size:11px;line-height:1.55}
+        #dsUpdateScreen .ds-update-progress-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 9px;color:#9fb6d3;font-size:10px;font-weight:850;letter-spacing:.08em}
+        #dsUpdateScreen .ds-update-percent{color:#f4f8ff;font-size:13px;font-variant-numeric:tabular-nums}
+        #dsUpdateScreen .ds-update-track{position:relative;height:13px;overflow:hidden;border:1px solid rgba(129,191,255,.2);border-radius:99px;background:rgba(2,8,18,.76);box-shadow:inset 0 2px 6px rgba(0,0,0,.35)}
+        #dsUpdateScreen .ds-update-fill{width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#2c8cf4,#42d8e9 62%,#8d70ff);box-shadow:0 0 18px rgba(75,197,255,.45);transition:width .18s ease}
+        #dsUpdateScreen .ds-update-track.indeterminate .ds-update-fill{width:36%!important;animation:dsUpdateIndeterminate 1.15s ease-in-out infinite}
+        #dsUpdateScreen .ds-update-foot{margin:22px 0 0;color:#6f86a3;font-size:9px;line-height:1.5}
+        #dsUpdateScreen .ds-update-error{margin-top:20px;padding:13px;border:1px solid rgba(255,111,135,.24);border-radius:14px;background:rgba(137,30,57,.13);color:#ffb1bf;font-size:11px;line-height:1.5}
+        #dsUpdateScreen .ds-update-retry{width:100%;min-height:46px;margin-top:12px;border:0;border-radius:12px;background:linear-gradient(110deg,#277fdf,#7d63f6);color:#fff;font:900 11px system-ui;cursor:pointer}
+        @keyframes dsUpdateSpin{to{transform:rotate(360deg)}}
+        @keyframes dsUpdateIndeterminate{0%{transform:translateX(-110%)}100%{transform:translateX(310%)}}
+        @media(prefers-reduced-motion:reduce){#dsUpdateScreen .ds-update-spinner,#dsUpdateScreen .ds-update-track.indeterminate .ds-update-fill{animation:none}}
+      `;
+      document.head.appendChild(style);
+    }
+    const overlay=document.createElement('div');
+    overlay.id='dsUpdateScreen';
+    overlay.setAttribute('role','dialog');
+    overlay.setAttribute('aria-modal','true');
+    overlay.setAttribute('aria-labelledby','dsUpdateHeading');
+    overlay.innerHTML=`
+      <section class="ds-update-card">
+        <div class="ds-update-logo">DS</div>
+        <div class="ds-update-eyebrow">DON’T STOP · LIVE UPDATE</div>
+        <h1 id="dsUpdateHeading">UPDATE WIRD INSTALLIERT</h1>
+        <p class="ds-update-version">Neue Version ${String(version).replace(/[&<>"']/g,'')}</p>
+        <div class="ds-update-spinner" id="dsUpdateSpinner"></div>
+        <div class="ds-update-status" id="dsUpdateStatus">Update wird vorbereitet …</div>
+        <p class="ds-update-detail" id="dsUpdateDetail">Bitte schließe das Spiel nicht.</p>
+        <div class="ds-update-progress-row"><span id="dsUpdateStage">DOWNLOAD</span><strong class="ds-update-percent" id="dsUpdatePercent">0 %</strong></div>
+        <div class="ds-update-track" id="dsUpdateTrack" role="progressbar" aria-label="Update-Fortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="ds-update-fill" id="dsUpdateFill"></div></div>
+        <div id="dsUpdateError" hidden></div>
+        <p class="ds-update-foot" id="dsUpdateFoot">Dein Spielstand bleibt erhalten · Bitte warte, bis der Balken voll ist.</p>
+      </section>`;
+    document.body.appendChild(overlay);
+    const get=id=>overlay.querySelector('#'+id);
+    const setProgress=(percent,status,detail,stage='DOWNLOAD')=>{
+      const track=get('dsUpdateTrack'),fill=get('dsUpdateFill'),label=get('dsUpdatePercent');
+      get('dsUpdateStatus').textContent=status||'Update wird geladen …';
+      get('dsUpdateDetail').textContent=detail||'Bitte schließe das Spiel nicht.';
+      get('dsUpdateStage').textContent=stage;
+      if(percent===null||percent===undefined||!Number.isFinite(Number(percent))){
+        track.classList.add('indeterminate');track.removeAttribute('aria-valuenow');label.textContent='…';
+      }else{
+        const safe=Math.max(0,Math.min(100,Math.round(Number(percent))));
+        track.classList.remove('indeterminate');fill.style.width=safe+'%';track.setAttribute('aria-valuenow',String(safe));label.textContent=safe+' %';
+      }
+    };
+    const showError=(message,retry)=>{
+      get('dsUpdateSpinner').hidden=true;
+      get('dsUpdateStatus').textContent='UPDATE FEHLGESCHLAGEN';
+      get('dsUpdateDetail').textContent='Das Spiel wurde nicht aktualisiert. Prüfe deine Verbindung und versuche es erneut.';
+      get('dsUpdateStage').textContent='FEHLER';
+      const error=get('dsUpdateError');error.hidden=false;error.className='ds-update-error';error.textContent=String(message||'Unbekannter Fehler');
+      const button=document.createElement('button');button.type='button';button.className='ds-update-retry';button.textContent='UPDATE ERNEUT VERSUCHEN';button.addEventListener('click',retry);
+      error.appendChild(button);
+      get('dsUpdateFoot').textContent='Dein bisheriger Spielstand bleibt erhalten.';
+    };
+    return {overlay,setProgress,showError};
+  }
+  const formatBytes=value=>{
+    const bytes=Math.max(0,Number(value)||0);
+    if(bytes<1024)return bytes+' B';
+    if(bytes<1024*1024)return (bytes/1024).toFixed(0)+' KB';
+    return (bytes/(1024*1024)).toFixed(1)+' MB';
+  };
+
   function makeButton(latest) {
     if (document.getElementById('dsUpdateButton')) return;
     const button=document.createElement('button');button.id='dsUpdateButton';button.type='button';button.textContent='UPDATE '+latest.version;
@@ -99,12 +182,64 @@
       button.disabled=true;button.textContent='UPDATE LÄDT…';
       const android=/Android|Capacitor/i.test(navigator.userAgent)||Boolean(window.Capacitor);
       const url=android?(latest.downloads?.android||ANDROID):(latest.downloads?.windows||WINDOWS);
+      const screen=createUpdateScreen(latest.version);
+      const showError=error=>{
+        screen.showError(error?.message||String(error),()=>{
+          screen.overlay.remove();
+          button.disabled=false;button.textContent='UPDATE '+latest.version;
+          button.click();
+        });
+      };
       try{
-        if(android&&window.Capacitor?.registerPlugin){const updater=window.Capacitor.registerPlugin('DontStopUpdater');if(updater?.downloadAndInstall){await updater.downloadAndInstall({url,fileName:'DONT-STOP.apk'});return;}}
-        if(!android&&window.DontStopElectronUpdater?.downloadAndInstall){button.textContent='INSTALLIERE · NEUSTART…';await window.DontStopElectronUpdater.downloadAndInstall(url);return;}
+        if(android&&window.Capacitor?.registerPlugin){
+          const updater=window.Capacitor.registerPlugin('DontStopUpdater');
+          if(updater?.downloadAndInstall){
+            let progressHandle=null;
+            if(updater.addListener){
+              progressHandle=await updater.addListener('downloadProgress',progress=>{
+                const percent=Number.isFinite(Number(progress?.percent))?Number(progress.percent):null;
+                const detail=progress?.total>0
+                  ? formatBytes(progress.received)+' von '+formatBytes(progress.total)+' geladen'
+                  : 'Update-Datei wird heruntergeladen …';
+                screen.setProgress(percent,'UPDATE WIRD GELADEN',detail,'DOWNLOAD');
+              });
+            }
+            screen.setProgress(0,'UPDATE WIRD GELADEN','Die neue Android-Version wird heruntergeladen …','DOWNLOAD');
+            await updater.downloadAndInstall({url,fileName:'DONT-STOP.apk'});
+            if(progressHandle?.remove)await progressHandle.remove();
+            screen.setProgress(100,'DOWNLOAD ABGESCHLOSSEN','Android öffnet jetzt den System-Installer. Bitte bestätige dort die Installation.','INSTALLATION');
+            const foot=screen.overlay.querySelector('#dsUpdateFoot');
+            if(foot)foot.textContent='Nach der Installation kannst du DON’T STOP über „Öffnen“ starten.';
+            return;
+          }
+        }
+        if(!android&&window.DontStopElectronUpdater?.downloadAndInstall){
+          const removeProgress=window.DontStopElectronUpdater.onProgress?.(progress=>{
+            if(progress?.stage==='installing'){
+              screen.setProgress(100,'INSTALLATION WIRD GESTARTET','Die neue Version wird eingerichtet. DON’T STOP startet danach automatisch neu.','INSTALLATION');
+              const spinner=screen.overlay.querySelector('#dsUpdateSpinner');if(spinner)spinner.hidden=false;
+            }else{
+              const percent=Number.isFinite(Number(progress?.percent))?Number(progress.percent):null;
+              const detail=progress?.total>0
+                ? formatBytes(progress.received)+' von '+formatBytes(progress.total)+' geladen'
+                : 'Update-Datei wird heruntergeladen …';
+              screen.setProgress(percent,'UPDATE WIRD GELADEN',detail,'DOWNLOAD');
+            }
+          });
+          screen.setProgress(0,'UPDATE WIRD GELADEN','Die neue Windows-Version wird heruntergeladen …','DOWNLOAD');
+          await window.DontStopElectronUpdater.downloadAndInstall(url);
+          removeProgress?.();
+          return;
+        }
+        screen.setProgress(null,'UPDATE WIRD GEÖFFNET','Der Download wird im Browser gestartet.','DOWNLOAD');
         const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';document.body.appendChild(link);link.click();link.remove();
-        button.disabled=false;button.textContent='UPDATE ERNEUT VERSUCHEN';
-      }catch(error){console.error("DON'T STOP update failed",error);button.disabled=false;button.textContent='UPDATE ERNEUT VERSUCHEN';}
+        screen.setProgress(100,'DOWNLOAD GEÖFFNET','Bitte installiere die heruntergeladene Version.','INSTALLATION');
+        const foot=screen.overlay.querySelector('#dsUpdateFoot');
+        if(foot)foot.textContent='Der automatische Neustart ist nur in der installierten App verfügbar.';
+      }catch(error){
+        console.error("DON'T STOP update failed",error);
+        showError(error);
+      }
     };
     document.body.appendChild(button);
   }

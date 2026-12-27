@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
+import android.os.SystemClock;
 
 import androidx.core.content.FileProvider;
 
@@ -22,6 +23,15 @@ import java.net.URL;
 
 @CapacitorPlugin(name = "DontStopUpdater")
 public class DontStopUpdater extends Plugin {
+    private void notifyDownloadProgress(int percent, long received, long total) {
+        JSObject progress = new JSObject();
+        progress.put("stage", "downloading");
+        if (percent >= 0) progress.put("percent", percent);
+        progress.put("received", received);
+        progress.put("total", total);
+        getActivity().runOnUiThread(() -> notifyListeners("downloadProgress", progress));
+    }
+
     @PluginMethod
     public void downloadAndInstall(PluginCall call) {
         final String urlString = call.getString("url");
@@ -57,15 +67,31 @@ public class DontStopUpdater extends Plugin {
                     throw new IllegalStateException("Download-Ordner konnte nicht erstellt werden.");
                 }
 
+                final int totalBytes = connection.getContentLength();
+                long receivedBytes = 0L;
+                int lastPercent = -1;
+                long lastProgressAt = 0L;
+                notifyDownloadProgress(0, receivedBytes, totalBytes);
                 try (InputStream input = connection.getInputStream();
                      FileOutputStream output = new FileOutputStream(apk)) {
                     byte[] buffer = new byte[64 * 1024];
                     int read;
                     while ((read = input.read(buffer)) != -1) {
                         output.write(buffer, 0, read);
+                        receivedBytes += read;
+                        int percent = totalBytes > 0
+                                ? Math.min(99, (int) ((receivedBytes * 100L) / totalBytes))
+                                : -1;
+                        long now = SystemClock.elapsedRealtime();
+                        if (percent != lastPercent || now - lastProgressAt > 150L) {
+                            notifyDownloadProgress(percent, receivedBytes, totalBytes);
+                            lastPercent = percent;
+                            lastProgressAt = now;
+                        }
                     }
                     output.flush();
                 }
+                notifyDownloadProgress(100, receivedBytes, totalBytes > 0 ? totalBytes : (int) receivedBytes);
 
                 if (!apk.exists() || apk.length() < 1024) {
                     throw new IllegalStateException("Die APK wurde nicht vollständig heruntergeladen.");

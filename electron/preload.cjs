@@ -1,7 +1,13 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('DontStopElectronUpdater', {
-  downloadAndInstall: (url) => ipcRenderer.invoke('dont-stop:download-and-install', url)
+  downloadAndInstall: (url) => ipcRenderer.invoke('dont-stop:download-and-install', url),
+  onProgress: (callback) => {
+    if (typeof callback !== 'function') return () => {};
+    const listener = (_event, progress) => callback(progress);
+    ipcRenderer.on('dont-stop:update-progress', listener);
+    return () => ipcRenderer.removeListener('dont-stop:update-progress', listener);
+  }
 });
 
 contextBridge.exposeInMainWorld('DontStopElectronDiscord', {

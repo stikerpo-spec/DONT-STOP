@@ -1,13 +1,14 @@
 # DON’T STOP – Änderungsprotokoll
 
-## Version 1.3.26 – Automatischer Neustart nach Updates
+## Version 1.3.27 – Update-Fortschritt
 
-### UPDATE & NEUSTART
-- Unter Windows wird der installierte Build nach einer erfolgreichen stillen Installation automatisch gestartet.
-- Der Updater zeigt währenddessen „INSTALLIERE · NEUSTART…“ an.
-- Android-Installationen laufen weiterhin über den System-Installer des Geräts.
+### UPDATE-SCREEN
+- Neuer Vollbild-Updatebildschirm mit Statusmeldungen und Fortschrittsbalken.
+- Prozentanzeige und geladene Dateigröße basieren auf dem echten Downloadfortschritt.
+- Windows startet nach erfolgreicher Installation automatisch mit der neuen Version neu.
+- Android öffnet nach abgeschlossenem Download den System-Installer und erfordert dessen Installationsbestätigung.
 
 ### VORHERIGE VERSION
+- Automatischer Neustart nach Windows-Updates.
 - Admin-Testbereich zum Gutschreiben von Coins.
 - Animierte Truhen-Rolls und Welt-Freischaltungen.
-- NEON-CITY-Lobby und kompakte Update-Hinweise.
