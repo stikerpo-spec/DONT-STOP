@@ -1,13 +1,19 @@
 # DON’T STOP – Änderungsprotokoll
 
-## Version 1.3.23 – Gameplay & Garage überarbeitet
+## Version 1.3.24 – NEON CITY Lobby & Loot Animations
 
-- Der Runner ist jetzt deutlich kleiner und steht korrekt auf der Straße; die Zeichnung verwendet ein einheitliches, scharfes Canvas-Koordinatensystem.
-- Spur-Anzeigen markieren freie und gefährliche Spuren und warnen rechtzeitig mit einer geschätzten Zeit bis zum Hindernis.
-- Treffer sind durch roten Bildschirmblitz, kurzes Wackeln und sichtbares Feedback erkennbar. Schild-Upgrades fangen Treffer ab.
-- Hindernisse, Coins, Sprungfenster und Reaktionszeiten wurden neu abgestimmt; höhere Level bleiben anspruchsvoll, aber besser lesbar.
-- Die Garage wurde neu aufgebaut: Level, Runner, Welten, Trails und Upgrades haben eine einheitliche Klick- und Speicherlogik.
-- Magnet, Schild, Slow-Motion, Sprung-Boost und Coin-Multiplikator wirken jetzt tatsächlich im Spiel.
-- Pausierte Runs werden korrekt gespeichert und lassen sich fortsetzen.
+### BUG FIXES
+- Truhen-Käufe und bereits gezogene Belohnungen werden sicher gespeichert.
+- Ein gestarteter Drop kann durch Neuladen nicht verloren gehen oder doppelt ausgelöst werden.
 
-Die vorherigen Versionen bleiben als eigene, versionierte GitHub-Releases verfügbar.
+### ANIMATIONEN
+- Neue Loot-Roll-Animation für Holz-, Gold-, Diamant- und mythische Truhen.
+- Zufällige Coins- und Gem-Drops mit sichtbarem Endergebnis.
+- Neue Welten erhalten ein eigenes Freischaltungs-Pop-up mit Weltgrafik.
+
+### MENÜ & DESIGN
+- Neues NEON-CITY-Hauptmenü mit drei klaren Hauptaktionen.
+- Coins, Gems, Bestwert, Runs und Level-Fortschritt direkt auf der Startseite.
+- Überarbeitete Farben, Hintergründe, Karten und responsive Darstellung.
+- Update-Hinweise sind in kurze Kategorien sortiert und klappen ihre Details erst über „MEHR INFOS“ auf.
+
