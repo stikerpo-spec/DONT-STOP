@@ -404,6 +404,13 @@
     ['LEVEL', 'LEVEL', 'NIVEAU']
   );
 
+  rows.push(
+    ['SPRACHEN & EINSTELLUNGEN', 'LANGUAGES & SETTINGS', 'LANGUES ET PARAMÈTRES'],
+    ['SPRACHE', 'LANGUAGE', 'LANGUE'],
+    ['Deine Auswahl wird automatisch auf diesem Gerät gespeichert.', 'Your choice is saved automatically on this device.', 'Votre choix est automatiquement enregistré sur cet appareil.'],
+    ['GARAGE & FORTSCHRITT', 'GARAGE & PROGRESSION', 'GARAGE & PROGRESSION']
+  );
+
   for (const [de, en, fr] of rows) {
     maps.en.set(de, en);
     maps.de.set(en, de);
