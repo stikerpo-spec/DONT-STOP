@@ -42,7 +42,6 @@ function setHud(){
 function setFeedback(message,duration=1100){feedbackUntil=performance.now()+duration;if(feedback){feedback.textContent=message;feedback.classList.add('visible');}}
 function hideFeedback(now){if(feedback&&now>=feedbackUntil)feedback.classList.remove('visible');}
 function saveActiveRun(){
- if(!running)return true;
  const activeRun={score:Math.floor(score),elapsed,runCoins,dodged,lane,selectedLevel:runLevel,mode,combo};
  const ok=writeSave({selectedLevel:runLevel,progress:{...(state.progress||{}),lane,activeRun}});
  state=readSave();savePill.textContent=ok?'GESPEICHERT':'SAVE FEHLER';return ok;
