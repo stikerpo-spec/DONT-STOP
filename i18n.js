@@ -378,6 +378,19 @@
     ['Windows and Android builds include the same language settings.','Windows and Android builds include the same language settings.','Les versions Windows et Android proposent les mêmes paramètres de langue.']
   ]);
 
+  rows.push(
+    ["Choose how you want to experience DON'T STOP. Your preferences are saved on this device.", "Choose how you want to experience DON'T STOP. Your preferences are saved on this device.", "Choisissez votre expérience de DON’T STOP. Vos préférences sont enregistrées sur cet appareil."],
+    ["DON'T STOP · PLAYER PREFERENCES", "DON'T STOP · PLAYER PREFERENCES", "DON’T STOP · PRÉFÉRENCES DU JOUEUR"],
+    ["GAME SETTINGS", "GAME SETTINGS", "PARAMÈTRES DU JEU"],
+    ["CURRENT LANGUAGE", "CURRENT LANGUAGE", "LANGUE ACTUELLE"],
+    ["Choose language", "Choose language", "Choisir la langue"],
+    ["← BACK", "← BACK", "← RETOUR"],
+    ["← BACK TO MAIN MENU", "← BACK TO MAIN MENU", "← RETOUR AU MENU PRINCIPAL"],
+    ["▶ BACK TO GAME", "▶ BACK TO GAME", "▶ RETOUR AU JEU"],
+    ["LEVEL", "LEVEL", "NIVEAU"],
+    ["💥 DU WURDEST GETROFFEN", "💥 YOU WERE HIT", "💥 VOUS AVEZ ÉTÉ TOUCHÉ"]
+  );
+
   for (const [de, en, fr] of rows) {
     maps.en.set(de, en);
     maps.de.set(en, de);
@@ -461,6 +474,22 @@
       if ((match = value.match(/^SCHILD AKTIV · (\d+) ÜBRIG$/i))) return 'BOUCLIER ACTIVÉ · ' + match[1] + ' RESTANT';
       if ((match = value.match(/^([\d.,]+) von ([\d.,]+) geladen$/i))) return match[1] + ' sur ' + match[2] + ' téléchargés';
       if ((match = value.match(/^Neue Version (.+) ist bereit\.$/i))) return 'La nouvelle version ' + match[1] + ' est prête.';
+    }
+    if (lang === 'en') {
+      if ((match = value.match(/^LEVEL (\d+) \/ (\d+)$/i))) return 'LEVEL ' + match[1] + ' / ' + match[2];
+      if ((match = value.match(/^Prestige (\d+) starten\? Coins, Level und Upgrades werden zurückgesetzt\. Runner und Trails bleiben erhalten\.$/i))) return 'Start Prestige ' + match[1] + '? Coins, levels and upgrades will be reset. Runners and trails will remain unlocked.';
+      if ((match = value.match(/^PRESTIGE (\d+) erreicht · \+(\d+) Gems\.$/i))) return 'PRESTIGE ' + match[1] + ' REACHED · +' + match[2] + ' GEMS';
+      if ((match = value.match(/^(.+)\. Diese Welt ist jetzt für deine Runs verfügbar\.$/i))) return (maps.en.get(match[1]) || match[1]) + '. This world is now available for your runs.';
+      if ((match = value.match(/^DON’T STOP Version (.+) ist bereit\.$/i))) return 'DON’T STOP version ' + match[1] + ' is ready.';
+      if ((match = value.match(/^UPDATE (.+)$/i))) return 'UPDATE ' + match[1];
+    }
+    if (lang === 'fr') {
+      if ((match = value.match(/^LEVEL (\d+) \/ (\d+)$/i))) return 'NIVEAU ' + match[1] + ' / ' + match[2];
+      if ((match = value.match(/^Prestige (\d+) starten\? Coins, Level und Upgrades werden zurückgesetzt\. Runner und Trails bleiben erhalten\.$/i))) return 'Lancer le Prestige ' + match[1] + ' ? Les pièces, niveaux et améliorations seront réinitialisés. Les coureurs et les traînées resteront débloqués.';
+      if ((match = value.match(/^PRESTIGE (\d+) erreicht · \+(\d+) Gems\.$/i))) return 'PRESTIGE ' + match[1] + ' ATTEINT · +' + match[2] + ' GEMMES';
+      if ((match = value.match(/^(.+)\. Diese Welt ist jetzt für deine Runs verfügbar\.$/i))) return (maps.fr.get(match[1]) || match[1]) + '. Ce monde est désormais disponible pour vos courses.';
+      if ((match = value.match(/^DON’T STOP Version (.+) ist bereit\.$/i))) return 'La version ' + match[1] + ' de DON’T STOP est prête.';
+      if ((match = value.match(/^UPDATE (.+)$/i))) return 'MISE À JOUR ' + match[1];
     }
     return value;
   }
