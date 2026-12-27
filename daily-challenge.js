@@ -21,7 +21,7 @@
   function progressFor(challenge, stats = {}) {
     if (!challenge) return 0;
     const rawValue = challenge.metric === 'coins'
-      ? (stats.coins ?? stats.runCoins ?? 0)
+      ? (stats.collectedCoins ?? stats.coins ?? stats.runCoins ?? 0)
       : challenge.metric === 'combo'
         ? (stats.bestCombo ?? stats.combo ?? 0)
         : stats[challenge.metric];

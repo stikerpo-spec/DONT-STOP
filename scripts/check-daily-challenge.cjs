@@ -32,5 +32,6 @@ assert.equal(completedSummary.progress,first.target,'Claimed objective should re
 const comboGoal=api.challenges.find(item=>item.metric==='combo');
 assert.equal(api.progressFor(comboGoal,{bestCombo:comboGoal.target}),comboGoal.target,'Daily combo objective must use the saved best combo.');
 const coinGoal=api.challenges.find(item=>item.metric==='coins');
-assert.equal(api.progressFor(coinGoal,{runCoins:coinGoal.target}),coinGoal.target,'Daily coin objective must use run coin earnings.');
+assert.equal(api.progressFor(coinGoal,{collectedCoins:coinGoal.target,runCoins:coinGoal.target+10}),coinGoal.target,'Daily coin objective must count collected coin objects.');
+assert.equal(api.progressFor(coinGoal,{collectedCoins:coinGoal.target-1,runCoins:coinGoal.target+10}),coinGoal.target-1,'Dodge bonus coins must not count toward the coin pickup objective.');
 console.log('Daily challenge checks passed: rotation, progress, one-time reward and completed-state persistence.');

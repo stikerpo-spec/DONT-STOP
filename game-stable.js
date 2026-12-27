@@ -24,7 +24,7 @@ function image(src){if(!imageCache.has(src)){const img=new Image();img.decoding=
 let state=readSave(),width=1,height=1,dpr=1,running=false,raf=0,lastFrame=0;
 let runLevel=clamp(Number(state.selectedLevel||1),1,20),mode=new URLSearchParams(location.search).get('mode')||'normal';
 let lane=clamp(Math.round(Number(state.progress?.lane??1)),0,2);
-let elapsed=0,score=0,runCoins=0,dodged=0,combo=0,bestCombo=0,spawnTimer=1.35,saveTimer=0,mysterySignalSent=false;
+let elapsed=0,score=0,runCoins=0,collectedCoins=0,dodged=0,combo=0,bestCombo=0,spawnTimer=1.35,saveTimer=0,mysterySignalSent=false;
 let jumpStarted=0,jumpDuration=650,shieldCharges=0,invulnerableUntil=0,flashUntil=0,shakeUntil=0,feedbackUntil=0;
 let objects=[],guidanceSignature='';
 function upgrades(){return mode==='hardcore'?{}:(state.upgrades||{});}
@@ -44,12 +44,12 @@ function setHud(){
 function setFeedback(message,duration=1100){feedbackUntil=performance.now()+duration;if(feedback){feedback.textContent=message;feedback.classList.add('visible');}}
 function hideFeedback(now){if(feedback&&now>=feedbackUntil)feedback.classList.remove('visible');}
 function saveActiveRun(){
- const activeRun={score:Math.floor(score),elapsed,runCoins,dodged,lane,selectedLevel:runLevel,mode,combo,bestCombo};
+ const activeRun={score:Math.floor(score),elapsed,runCoins,collectedCoins,dodged,lane,selectedLevel:runLevel,mode,combo,bestCombo};
  const ok=writeSave({selectedLevel:runLevel,progress:{...(state.progress||{}),lane,activeRun}});
  state=readSave();savePill.textContent=ok?'GESPEICHERT':'SAVE FEHLER';return ok;
 }
 function resetRun(){
- elapsed=0;score=0;runCoins=0;dodged=0;combo=0;bestCombo=0;spawnTimer=1.35;saveTimer=0;
+ elapsed=0;score=0;runCoins=0;collectedCoins=0;dodged=0;combo=0;bestCombo=0;spawnTimer=1.35;saveTimer=0;
  jumpStarted=0;invulnerableUntil=0;flashUntil=0;shakeUntil=0;feedbackUntil=0;
  shieldCharges=Math.max(0,Number(upgrades().shield||0));objects=[];trailFx?.reset();dailyHudTimer=0;
 }
@@ -60,18 +60,18 @@ function startRun(resume=false){
   mode=active.mode;
   history.replaceState(null,'',mode==='daily'?location.pathname+'?mode=daily':location.pathname);
   runLevel=clamp(Number(active.selectedLevel||state.selectedLevel||1),1,20);lane=clamp(Math.round(Number(active.lane??1)),0,2);resetRun();
-  elapsed=Math.max(0,Number(active.elapsed||0));score=Math.max(0,Number(active.score||0));runCoins=Math.max(0,Number(active.runCoins||0));dodged=Math.max(0,Number(active.dodged||0));combo=Math.max(0,Number(active.combo||0));bestCombo=Math.max(combo,Number(active.bestCombo||0));
+  elapsed=Math.max(0,Number(active.elapsed||0));score=Math.max(0,Number(active.score||0));runCoins=Math.max(0,Number(active.runCoins||0));collectedCoins=Math.max(0,Number(active.collectedCoins||0));dodged=Math.max(0,Number(active.dodged||0));combo=Math.max(0,Number(active.combo||0));bestCombo=Math.max(combo,Number(active.bestCombo||0));
  }else{
   const challenge=mode==='daily'?window.DontStopDailyChallenge?.summary(state):null;
   runLevel=challenge?clamp(Number(challenge.level||5),1,20):clamp(Number(state.selectedLevel||1),1,20);lane=1;resetRun();
   const stats=state.statistics||{};
   writeSave({selectedLevel:mode==='normal'?runLevel:Number(state.selectedLevel||1),statistics:{...stats,totalRuns:Number(stats.totalRuns||0)+1},
-   progress:{...(state.progress||{}),lane,activeRun:{score:0,elapsed:0,runCoins:0,dodged:0,lane,selectedLevel:runLevel,mode,combo:0,bestCombo:0}}});
+   progress:{...(state.progress||{}),lane,activeRun:{score:0,elapsed:0,runCoins:0,collectedCoins:0,dodged:0,lane,selectedLevel:runLevel,mode,combo:0,bestCombo:0}}});
   state=readSave();
  }
  running=true;overlay.classList.add('hidden');startBtn.hidden=false;startBtn.textContent='PLAY';resumeBtn.hidden=true;
  lastFrame=performance.now();savePill.textContent='GESPEICHERT';setHud();
- window.DontStopDailyChallenge?.renderHud({elapsed,score,coins:runCoins,dodged,combo:bestCombo});
+ window.DontStopDailyChallenge?.renderHud({elapsed,score,coins:runCoins,collectedCoins,dodged,combo:bestCombo});
  cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
 }
 function pauseRun(){
@@ -92,7 +92,7 @@ function finishRun(reason){
  if(mode==='hardcore')patch.hardcoreBest=Math.max(Number(state.hardcoreBest||0),finalScore);
  if(mode==='daily'){
   patch.dailyChallengeBest=Math.max(Number(state.dailyChallengeBest||0),finalScore);
-  const award=window.DontStopDailyChallenge?.rewardPatch(state,{elapsed,score:finalScore,coins:runCoins,dodged,combo:bestCombo});
+  const award=window.DontStopDailyChallenge?.rewardPatch(state,{elapsed,score:finalScore,coins:runCoins,collectedCoins,dodged,combo:bestCombo});
   if(award){
    dailyChallengeReward=Number(award.reward||0);
    patch.coins=Number(patch.coins||0)+dailyChallengeReward;
@@ -219,7 +219,7 @@ function updateObjects(dt,now){
   if(obj.kind==='coin'){
    const magnet=Number(upgrades().magnet||0),laneRange=magnet>0?1:0;
    if(!obj.resolved&&Math.abs(obj.lane-lane)<=laneRange&&obj.z>=(magnet>0?0.70:0.86)&&obj.z<=1.02){
-    obj.resolved=true;addRunCoins(magnet>0?2:1);setFeedback(magnet>0?'COIN-MAGNET · COIN GESAMMELT':'+ COIN',550);
+    obj.resolved=true;collectedCoins++;addRunCoins(magnet>0?2:1);setFeedback(magnet>0?'COIN-MAGNET · COIN GESAMMELT':'+ COIN',550);
    }
   }else if(!obj.resolved&&obj.z>=COLLISION_Z){
    if(obj.lane===lane&&lift<0.43){hitObstacle(obj,now);if(!running)return false;}
@@ -240,7 +240,7 @@ function loop(now){
   trailFx.emit(x,height*0.91-lift-5,state.progression?.trail||'none',dt);trailFx.update(dt);
  }
  setHud();dailyHudTimer+=dt;
- if(dailyHudTimer>=0.12){window.DontStopDailyChallenge?.renderHud({elapsed,score,coins:runCoins,dodged,combo:bestCombo});dailyHudTimer=0;}
+ if(dailyHudTimer>=0.12){window.DontStopDailyChallenge?.renderHud({elapsed,score,coins:runCoins,collectedCoins,dodged,combo:bestCombo});dailyHudTimer=0;}
  saveTimer+=dt;if(saveTimer>=0.85){saveActiveRun();saveTimer=0;}
  draw(now);raf=requestAnimationFrame(loop);
 }
