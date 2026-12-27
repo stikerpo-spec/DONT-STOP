@@ -11,49 +11,16 @@ jobs:
   announce:
     runs-on: ubuntu-latest
     steps:
-      - name: Post release announcement
-        shell: bash
+      - name: Check out release announcement formatter
+        uses: actions/checkout@v4
+
+      - name: Post formatted release announcement
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_CHANGELOG_WEBHOOK }}
           RELEASE_NAME: ${{ github.event.release.name }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
           RELEASE_URL: ${{ github.event.release.html_url }}
           RELEASE_BODY: ${{ github.event.release.body }}
-        run: |
-          if [ -z "$DISCORD_WEBHOOK" ]; then
-            echo "DISCORD_CHANGELOG_WEBHOOK is not configured; skipping Discord announcement."
-            exit 0
-          fi
-          node <<'NODE'
-          const tag = process.env.RELEASE_TAG || '';
-          const platform = tag.startsWith('windows-') ? 'Windows' :
-            tag.startsWith('android-') ? 'Android' : 'DON’T STOP';
-          const rawBody = process.env.RELEASE_BODY || 'A new DON’T STOP release has been published.';
-          const body = rawBody.length > 3900 ? rawBody.slice(0, 3890) + '\n\n…' : rawBody;
-          const title = process.env.RELEASE_NAME || `DON’T STOP — ${tag}`;
-          const payload = {
-            username: 'DON’T STOP Updates',
-            allowed_mentions: { parse: [] },
-            embeds: [{
-              title: `🚀 NEW ${platform.toUpperCase()} UPDATE AVAILABLE!`,
-              description: `**${title}**\n\n${body}`,
-              url: process.env.RELEASE_URL,
-              color: 0x48d7e8,
-              fields: [
-                { name: 'VERSION / BUILD', value: `\u0060${tag || 'Release'}\u0060`, inline: true },
-                { name: 'PLATFORM', value: platform, inline: true },
-                { name: 'DOWNLOAD', value: `[Open the release](${process.env.RELEASE_URL})` }
-              ],
-              footer: { text: 'DON’T STOP • OFFICIAL RELEASE FEED' },
-              timestamp: new Date().toISOString()
-            }]
-          };
-          fetch(process.env.DISCORD_WEBHOOK, {
-            method: 'POST',
-            headers: { 'content-type': 'application/json' },
-            body: JSON.stringify(payload)
-          }).then(async response => {
-            if (!response.ok) throw new Error(`Discord webhook failed: HTTP ${response.status} ${await response.text()}`);
-            console.log('Discord release announcement sent.');
-          }).catch(error => { console.error(error); process.exitCode = 1; });
-          NODE
+          RELEASE_ASSETS: ${{ toJson(github.event.release.assets) }}
+          RELEASE_PUBLISHED_AT: ${{ github.event.release.published_at }}
+        run: node .github/scripts/post-discord-release.cjs
