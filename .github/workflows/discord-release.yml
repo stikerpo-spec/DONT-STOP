@@ -1,4 +1,4 @@
-name: Post DON’T STOP release to Discord
+name: Announce DON’T STOP releases on Discord
 
 on:
   release:
@@ -25,22 +25,26 @@ jobs:
             exit 0
           fi
           node <<'NODE'
-          const platform = process.env.RELEASE_TAG.startsWith('windows-') ? 'Windows' :
-            process.env.RELEASE_TAG.startsWith('android-') ? 'Android' : 'DON’T STOP';
-          const body = (process.env.RELEASE_BODY || 'Ein neues DON’T STOP Release wurde veröffentlicht.').slice(0, 3900);
-          const title = process.env.RELEASE_NAME || `DON’T STOP – ${process.env.RELEASE_TAG}`;
+          const tag = process.env.RELEASE_TAG || '';
+          const platform = tag.startsWith('windows-') ? 'Windows' :
+            tag.startsWith('android-') ? 'Android' : 'DON’T STOP';
+          const rawBody = process.env.RELEASE_BODY || 'A new DON’T STOP release has been published.';
+          const body = rawBody.length > 3900 ? rawBody.slice(0, 3890) + '\n\n…' : rawBody;
+          const title = process.env.RELEASE_NAME || `DON’T STOP — ${tag}`;
           const payload = {
-            username: "DON’T STOP Updates",
+            username: 'DON’T STOP Updates',
+            allowed_mentions: { parse: [] },
             embeds: [{
-              title: `🚀 Neues ${platform}-Update verfügbar!`,
+              title: `🚀 NEW ${platform.toUpperCase()} UPDATE AVAILABLE!`,
               description: `**${title}**\n\n${body}`,
               url: process.env.RELEASE_URL,
-              color: 0x45baf1,
+              color: 0x48d7e8,
               fields: [
-                { name: 'Version / Build', value: `\u0060${process.env.RELEASE_TAG}\u0060`, inline: true },
-                { name: 'Plattform', value: platform, inline: true }
+                { name: 'VERSION / BUILD', value: `\u0060${tag || 'Release'}\u0060`, inline: true },
+                { name: 'PLATFORM', value: platform, inline: true },
+                { name: 'DOWNLOAD', value: `[Open the release](${process.env.RELEASE_URL})` }
               ],
-              footer: { text: 'DON’T STOP · Offizielle Release-News' },
+              footer: { text: 'DON’T STOP • OFFICIAL RELEASE FEED' },
               timestamp: new Date().toISOString()
             }]
           };
