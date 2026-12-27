@@ -391,6 +391,19 @@
     ["💥 DU WURDEST GETROFFEN", "💥 YOU WERE HIT", "💥 VOUS AVEZ ÉTÉ TOUCHÉ"]
   );
 
+  rows.push(
+    ['SPIELEINSTELLUNGEN', 'GAME SETTINGS', 'PARAMÈTRES DU JEU'],
+    ['Wähle, wie du DON’T STOP erleben möchtest. Deine Einstellungen werden auf diesem Gerät gespeichert.', "Choose how you want to experience DON'T STOP. Your preferences are saved on this device.", 'Choisissez votre expérience de DON’T STOP. Vos préférences sont enregistrées sur cet appareil.'],
+    ['DON’T STOP · SPIELER-EINSTELLUNGEN', "DON'T STOP · PLAYER PREFERENCES", 'DON’T STOP · PRÉFÉRENCES DU JOUEUR'],
+    ['AKTUELLE SPRACHE', 'CURRENT LANGUAGE', 'LANGUE ACTUELLE'],
+    ['Sprache auswählen', 'Choose language', 'Choisir la langue'],
+    ['← ZURÜCK', '← BACK', '← RETOUR'],
+    ['← ZURÜCK ZUM HAUPTMENÜ', '← BACK TO MAIN MENU', '← RETOUR AU MENU PRINCIPAL'],
+    ['▶ ZURÜCK ZUM SPIEL', '▶ BACK TO GAME', '▶ RETOUR AU JEU'],
+    ['Sprache auswählen, die im gesamten Spiel verwendet werden soll. Deine Auswahl wird automatisch auf diesem Gerät gespeichert.', 'Choose the language used throughout the game. Your choice is saved automatically on this device.', 'Choisissez la langue utilisée dans tout le jeu. Votre choix est automatiquement enregistré sur cet appareil.'],
+    ['LEVEL', 'LEVEL', 'NIVEAU']
+  );
+
   for (const [de, en, fr] of rows) {
     maps.en.set(de, en);
     maps.de.set(en, de);
