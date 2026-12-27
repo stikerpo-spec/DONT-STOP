@@ -2,17 +2,95 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#080b16">
-<meta name="description" content="DON’T STOP – offizieller Download und installierbare App.">
-<title>DON’T STOP</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07101d">
+<meta name="description" content="DON’T STOP – weiche Hindernissen aus, sammle Coins und schalte neue Welten frei.">
+<title>DON’T STOP · NEON CITY</title>
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <style>
-:root{--line:rgba(255,255,255,.11);--text:#fff;--muted:#a5aec5;--accent:#735cff;--good:#29e3ad}
+:root{color-scheme:dark;--bg:#060b16;--panel:#101d31;--panel2:#0a1527;--line:rgba(160,207,255,.13);--text:#f4f8ff;--muted:#9db0ca;--blue:#55bfff;--cyan:#5be3ef;--purple:#8d72ff;--gold:#ffcf74}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;min-height:100%;background:#070912;color:var(--text);font-family:Inter,system-ui,sans-serif}
-body{padding:20px}.wrap{width:min(900px,100%);margin:auto}.card{background:#0d111f;border:1px solid var(--line);border-radius:28px;padding:26px;box-shadow:0 24px 70px rgba(0,0,0,.36)}
-.brand{display:flex;gap:15px;align-items:center}.logo{width:72px;height:72px;border-radius:18px}.brand h1{margin:0;font-size:clamp(2.5rem,7vw,4.7rem);letter-spacing:-.06em}.tag{display:inline-block;margin-top:7px;padding:6px 10px;border-radius:999px;background:rgba(40,227,173,.08);border:1px solid rgba(40,227,173,.18);color:#91f3d8;font-size:.78rem;font-weight:900}.hero{margin-top:22px;padding:20px;border-radius:22px;border:1px solid rgba(115,92,255,.25);background:#12182b}.hero h2{margin:0 0 7px}.hero p{margin:0;color:var(--muted);line-height:1.6}.website,.app{margin-top:22px}.app{display:none}.downloads,.appnav{display:grid;grid-template-columns:1fr 1fr;gap:14px}.download{padding:20px;border:1px solid var(--line);border-radius:20px;background:#0f1424}.download h3{margin:0 0 7px}.download p{color:var(--muted);font-size:.9rem;line-height:1.55;min-height:50px}.btn{width:100%;min-height:50px;border:1px solid var(--line);border-radius:15px;background:#151b2c;color:#fff;text-decoration:none;display:flex;align-items:center;justify-content:center;font-weight:900;cursor:pointer;touch-action:manipulation;pointer-events:auto}.btn.primary{background:linear-gradient(135deg,var(--accent),#a24dff);border-color:transparent}.appnav .btn{min-height:58px;font-size:1rem}.legal{margin-top:18px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:center;gap:18px;flex-wrap:wrap}.legal a{color:#bcb5ff;text-decoration:none;font-weight:800;font-size:.84rem}.note,.appnote{margin-top:14px;padding:13px 15px;border-radius:15px;background:#0e1321;color:var(--muted);font-size:.82rem;line-height:1.5}.appnote{text-align:center}.native-ui{display:none}@media(max-width:700px){.downloads,.appnav{grid-template-columns:1fr}.card{padding:20px}}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100vh;padding:clamp(12px,2.5vw,28px);background:radial-gradient(ellipse at 10% -10%,rgba(53,128,208,.19),transparent 38%),radial-gradient(ellipse at 98% 20%,rgba(108,70,223,.15),transparent 36%),linear-gradient(180deg,#071120,#050914 75%)}
+a{color:inherit;text-decoration:none}
+button{font:inherit}
+.home-shell{width:min(1160px,100%);margin:0 auto}
+.home-header{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:20px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-mark{width:53px;height:53px;border-radius:16px;box-shadow:0 10px 24px rgba(0,0,0,.32)}
+.brand-title{font-size:clamp(22px,4vw,30px);font-weight:1000;letter-spacing:-.07em;line-height:1}
+.brand-subtitle{display:block;margin-top:5px;color:#7f9ab8;font-size:9px;font-weight:950;letter-spacing:.2em}
+.wallet{display:flex;gap:8px;align-items:center}
+.wallet-pill{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 13px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,rgba(18,37,61,.96),rgba(7,18,34,.97));box-shadow:0 9px 24px rgba(0,0,0,.18)}
+.wallet-icon{font-size:15px}.wallet-label{color:#8198b5;font-size:9px;font-weight:950;letter-spacing:.1em}.wallet-value{font-size:13px;font-weight:950;font-variant-numeric:tabular-nums}
+.home-hero{position:relative;isolation:isolate;overflow:hidden;min-height:390px;border:1px solid rgba(100,199,255,.24);border-radius:28px;background:#0a172b;box-shadow:0 28px 70px rgba(0,0,0,.34)}
+.home-hero-bg{position:absolute;z-index:-3;inset:0;width:100%;height:100%;object-fit:cover;opacity:.65}
+.home-hero:before{content:"";position:absolute;z-index:-2;inset:0;background:linear-gradient(90deg,rgba(4,11,24,.98) 0%,rgba(4,11,24,.91) 37%,rgba(4,11,24,.48) 72%,rgba(4,11,24,.1) 100%),linear-gradient(0deg,rgba(4,9,20,.78),transparent 54%)}
+.home-hero:after{content:"";position:absolute;z-index:-1;right:13%;top:5%;width:340px;height:340px;border-radius:50%;background:rgba(59,201,245,.12);filter:blur(70px);pointer-events:none}
+.hero-inner{display:flex;align-items:center;min-height:390px;padding:clamp(24px,5vw,52px)}
+.hero-copy{position:relative;z-index:2;max-width:620px}
+.season-pill{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid rgba(87,221,243,.27);border-radius:999px;background:rgba(35,137,176,.12);color:#89e8f4;font-size:9px;font-weight:950;letter-spacing:.17em}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#5ef0c0;box-shadow:0 0 12px rgba(94,240,192,.8)}
+.hero-copy h1{margin:17px 0 10px;font-size:clamp(44px,7vw,76px);line-height:.91;letter-spacing:-.075em;text-transform:uppercase}
+.hero-copy h1 span{display:block;color:#62dff3;text-shadow:0 0 35px rgba(75,216,255,.22)}
+.hero-copy p{max-width:440px;margin:0;color:#b1c2d8;font-size:13px;line-height:1.65}
+.hero-button{display:inline-flex;align-items:center;justify-content:space-between;gap:24px;min-height:52px;margin-top:22px;padding:0 19px;border:1px solid rgba(166,235,255,.36);border-radius:14px;background:linear-gradient(110deg,#277fdf,#4d7bfa 55%,#8963f7);box-shadow:0 11px 30px rgba(52,119,255,.26);font-size:12px;font-weight:1000;letter-spacing:.07em;transition:transform .15s,filter .15s}
+.hero-button:hover{filter:brightness(1.13);transform:translateY(-2px)}
+.hero-button span{font-size:19px}
+.hero-runner{position:absolute;right:7%;bottom:-22px;height:90%;max-height:390px;z-index:1;filter:drop-shadow(0 22px 26px rgba(0,0,0,.55));pointer-events:none}
+.hero-runner img{height:100%;width:auto;object-fit:contain}
+.hero-floater{position:absolute;right:6%;top:13%;z-index:2;padding:11px 14px;border:1px solid rgba(142,213,255,.18);border-radius:13px;background:rgba(5,14,28,.68);backdrop-filter:blur(10px);box-shadow:0 13px 35px rgba(0,0,0,.25)}
+.hero-floater span{display:block;color:#85a1bd;font-size:8px;font-weight:950;letter-spacing:.13em}
+.hero-floater b{display:block;margin-top:3px;color:#d8f6ff;font-size:15px}
+.home-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.metric{padding:14px 16px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,rgba(17,34,56,.91),rgba(8,18,33,.93))}
+.metric span{display:block;color:#8298b4;font-size:9px;font-weight:950;letter-spacing:.13em}
+.metric b{display:block;margin-top:5px;font-size:18px;font-weight:1000;font-variant-numeric:tabular-nums}
+.menu-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:27px 2px 12px}
+.menu-heading h2{margin:0;font-size:18px;letter-spacing:-.03em}
+.menu-heading p{margin:4px 0 0;color:#879bb6;font-size:11px}
+.menu-grid{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:12px}
+.menu-tile{position:relative;display:flex;min-height:142px;overflow:hidden;flex-direction:column;justify-content:space-between;padding:18px;border:1px solid var(--line);border-radius:19px;background:linear-gradient(145deg,#122641,#0a172a);box-shadow:0 13px 34px rgba(0,0,0,.2);transition:transform .15s,border-color .15s}
+.menu-tile:hover{transform:translateY(-3px);border-color:rgba(107,218,255,.4)}
+.menu-tile.primary{background:linear-gradient(140deg,rgba(45,133,229,.32),rgba(11,28,49,.97));border-color:rgba(92,197,255,.31)}
+.menu-tile.loot{background:linear-gradient(145deg,rgba(129,89,222,.23),rgba(18,23,48,.98));border-color:rgba(168,132,255,.24)}
+.menu-tile:after{content:"";position:absolute;right:-20px;bottom:-45px;width:135px;height:135px;border-radius:50%;background:var(--tile-glow,#4dbfff);opacity:.12;filter:blur(32px)}
+.tile-top{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1}
+.tile-number{color:#7d9ab9;font-size:9px;font-weight:950;letter-spacing:.16em}
+.tile-icon{font-size:28px;filter:drop-shadow(0 8px 11px rgba(0,0,0,.35))}
+.tile-title{position:relative;z-index:1;margin-top:13px;font-size:17px;font-weight:1000;letter-spacing:-.03em}
+.tile-copy{position:relative;z-index:1;margin-top:4px;color:#91a6c1;font-size:10px;line-height:1.45}
+.tile-arrow{position:absolute;right:17px;bottom:15px;z-index:1;color:#83e5f4;font-size:18px;font-weight:900}
+.home-lower{display:grid;grid-template-columns:1.15fr .85fr;gap:12px;margin-top:12px}
+.lower-card{padding:18px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,rgba(15,31,53,.95),rgba(7,17,31,.96))}
+.lower-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.lower-card h3{margin:0;font-size:13px}
+.lower-kicker{color:#7edff1;font-size:8px;font-weight:950;letter-spacing:.15em}
+.progress-head{display:flex;justify-content:space-between;gap:10px;margin:11px 0 7px;font-size:10px;font-weight:900}
+.progress-head span:last-child{color:#ffd27b}
+.progress-track{height:8px;overflow:hidden;border-radius:99px;background:rgba(153,196,255,.1)}
+.progress-track span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#3b9eff,#45e3cb)}
+.daily-row{display:flex;align-items:center;gap:13px}
+.daily-icon{display:grid;place-items:center;flex:0 0 45px;height:45px;border:1px solid rgba(255,208,112,.25);border-radius:13px;background:rgba(255,198,100,.1);font-size:22px}
+.daily-info{flex:1;min-width:0}.daily-info b{display:block;font-size:12px}.daily-info span{display:block;margin-top:4px;color:#8da2bd;font-size:10px}
+.small-link{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 11px;border:1px solid rgba(126,207,255,.2);border-radius:10px;background:rgba(68,134,212,.13);color:#c9ecff;font-size:9px;font-weight:950;white-space:nowrap}
+.home-footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:20px 2px 8px;color:#71849e;font-size:9px}
+.home-footer a{color:#9fc1e4}
+.website{display:none;margin-top:22px;padding:22px;border:1px solid var(--line);border-radius:22px;background:#0c1729}
+.downloads{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.download{padding:17px;border:1px solid var(--line);border-radius:15px;background:#101e32}
+.download h3{margin:0 0 6px;font-size:15px}.download p{margin:0 0 14px;color:#94a8c2;font-size:11px;line-height:1.55}
+.download-btn{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:11px;background:linear-gradient(110deg,#277fdf,#7d63f6);font-size:10px;font-weight:950}
+.legal{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:15px}
+.legal a{color:#a9c5e0;font-size:10px;font-weight:850}
+.release-link{display:block;margin-top:13px;color:#8fcfea;text-align:center;font-size:10px;font-weight:900}
+.app{display:none}
+.native .website{display:none}
+.native .app{display:block}
+@media(max-width:850px){.hero-runner{right:1%;opacity:.82}.hero-floater{right:3%}.menu-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:620px){body{padding:12px}.home-header{align-items:flex-start}.brand-mark{width:45px;height:45px}.wallet{gap:5px}.wallet-pill{min-height:38px;padding:0 8px;gap:5px}.wallet-label{display:none}.wallet-value{font-size:11px}.home-hero{min-height:370px;border-radius:22px}.hero-inner{min-height:370px;padding:23px}.hero-copy{max-width:75%}.hero-copy h1{font-size:clamp(42px,12vw,62px)}.hero-copy p{font-size:11px}.hero-runner{right:-16%;height:75%;opacity:.55}.hero-floater{top:auto;bottom:14px;right:14px}.home-metrics{grid-template-columns:repeat(2,1fr);gap:8px}.metric{padding:12px}.metric b{font-size:16px}.menu-heading{margin-top:22px}.menu-grid{grid-template-columns:1fr;gap:9px}.menu-tile{min-height:102px;padding:14px}.tile-top{position:absolute;right:13px;top:11px}.tile-icon{font-size:23px}.tile-title{margin-top:0;font-size:16px}.tile-copy{max-width:75%}.tile-arrow{right:13px;bottom:13px}.home-lower{grid-template-columns:1fr}.downloads{grid-template-columns:1fr}}
+@media(max-width:380px){.brand-subtitle{letter-spacing:.12em;font-size:8px}.wallet-pill{padding:0 6px}.hero-copy{max-width:85%}.hero-runner{right:-28%;opacity:.45}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
 </style>
 <script>
 (() => {
@@ -21,9 +99,107 @@ body{padding:20px}.wrap{width:min(900px,100%);margin:auto}.card{background:#0d11
   if (location.hostname.endsWith('.github.io') && 'serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});
 })();
 </script>
-<style>html.native .website{display:none}html.native .app{display:block}html.native .legal{display:none}</style>
 </head>
 <body>
-<main class="wrap"><section class="card"><div class="brand"><img class="logo" src="./icon.svg" alt="DON’T STOP"><div><h1>DON’T STOP</h1><span class="tag">AUSWEICHEN • GRINDEN • FREISCHALTEN</span></div></div><section class="hero"><h2>Wie weit kommst du?</h2><p>Weiche Hindernissen aus, sammle Coins und schalte immer schwierigere Inhalte frei.</p></section><section class="website"><div class="downloads"><div class="download"><h3>🖥️ Windows</h3><p>Aktueller Windows-Installer.</p><a class="btn primary" href="https://github.com/stikerpo-spec/DONT-STOP/releases/download/windows-latest/DONT-STOP-Setup.exe">WINDOWS HERUNTERLADEN</a></div><div class="download"><h3>📱 Android</h3><p>Aktuelle Android-APK.</p><a class="btn primary" href="https://github.com/stikerpo-spec/DONT-STOP/releases/download/android-latest/DONT-STOP.apk">ANDROID HERUNTERLADEN</a></div></div><div class="legal"><a href="./terms.html">Nutzungsbedingungen</a><a href="./privacy.html">Datenschutzerklärung</a></div><div class="note">Direkter Download aus den öffentlichen DON’T STOP Releases.<br><a style="display:inline-block;margin-top:8px;color:#c6baff;font-weight:900;text-decoration:none" href="https://github.com/stikerpo-spec/DONT-STOP/releases">ALLE VERSIONEN &amp; ÄNDERUNGSPROTOKOLLE ↗</a></div></section><section class="app"><div class="appnav"><a class="btn primary" href="./game.html">▶ SPIELEN</a><a class="btn" href="./progress.html">⚡ GARAGE &amp; UPGRADES</a></div><div class="appnote">Dein Spielstand, Level, Coins, Welten und Upgrades werden lokal gespeichert.</div></section></section></main>
-<script src="./save.js"></script><script src="./build-info.js"></script><script src="./update.js"></script>
+<main class="home-shell">
+  <header class="home-header">
+    <div class="brand"><img class="brand-mark" src="./icon.svg" alt="DON’T STOP"><div><div class="brand-title">DON’T STOP</div><span class="brand-subtitle">NEON CITY · ENDLESS RUNNER</span></div></div>
+    <div class="wallet">
+      <div class="wallet-pill"><span class="wallet-icon">🪙</span><span class="wallet-label">COINS</span><b id="homeCoins" class="wallet-value">0</b></div>
+      <div class="wallet-pill"><span class="wallet-icon">💎</span><span class="wallet-label">GEMS</span><b id="homeGems" class="wallet-value">0</b></div>
+    </div>
+  </header>
+
+  <section class="app">
+    <section class="home-hero">
+      <img class="home-hero-bg" src="./assets/world-cyber.svg" alt="">
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <span class="season-pill"><i class="live-dot"></i> SEASON 01 · NEON CITY</span>
+          <h1>RUN THE <span>CITY.</span></h1>
+          <p>Weiche dem Verkehr aus, sammle Coins und entdecke neue Welten. Wie weit kommst du, ohne getroffen zu werden?</p>
+          <a id="homePlayButton" class="hero-button" href="./game.html">RUN STARTEN <span>↗</span></a>
+        </div>
+        <div class="hero-floater"><span>DEIN AKTUELLES LEVEL</span><b id="homeLevelFloat">LEVEL 1 / 20</b></div>
+        <div class="hero-runner"><img src="./assets/avatar-speed.svg" alt=""></div>
+      </div>
+    </section>
+
+    <section class="home-metrics">
+      <div class="metric"><span>BEST SCORE</span><b id="homeBest">0</b></div>
+      <div class="metric"><span>RUNS GESPIELT</span><b id="homeRuns">0</b></div>
+      <div class="metric"><span>HINDERNISSE GEMIEDEN</span><b id="homeDodges">0</b></div>
+      <div class="metric"><span>PRESTIGE</span><b id="homePrestige">0</b></div>
+    </section>
+
+    <div class="menu-heading"><div><h2>DEIN MENÜ</h2><p>Alles Wichtige an einem Ort.</p></div><span class="lower-kicker">CHOOSE YOUR NEXT MOVE</span></div>
+    <nav class="menu-grid" aria-label="Hauptmenü">
+      <a class="menu-tile primary" href="./game.html"><div class="tile-top"><span class="tile-number">01 · PLAY</span><span class="tile-icon">🏁</span></div><div><div class="tile-title">SPIELEN</div><div class="tile-copy">Starte einen neuen Run und knack deinen Rekord.</div></div><span class="tile-arrow">↗</span></a>
+      <a class="menu-tile" href="./progress.html"><div class="tile-top"><span class="tile-number">02 · GARAGE</span><span class="tile-icon">🛠️</span></div><div><div class="tile-title">GARAGE &amp; UPGRADES</div><div class="tile-copy">Verbessere deinen Runner und schalte neue Welten frei.</div></div><span class="tile-arrow">↗</span></a>
+      <a class="menu-tile loot" href="./progress.html#chestsSection"><div class="tile-top"><span class="tile-number">03 · LOOT VAULT</span><span class="tile-icon">🎁</span></div><div><div class="tile-title">TRUHEN ÖFFNEN</div><div class="tile-copy">Dreh den Loot-Roll und sichere dir zufällige Belohnungen.</div></div><span class="tile-arrow">↗</span></a>
+    </nav>
+
+    <section class="home-lower">
+      <div class="lower-card">
+        <div class="lower-card-head"><h3>DEIN FORTSCHRITT</h3><span class="lower-kicker">LEVEL ROAD</span></div>
+        <div class="progress-head"><span id="homeLevelName">LEVEL 1 · NORMAL</span><span id="homeLevelProgress">1 / 20</span></div>
+        <div class="progress-track"><span id="homeProgressBar" style="width:5%"></span></div>
+        <div class="progress-head" style="margin-top:14px"><span>AKTIVE WELT</span><span id="homeWorld">CITY</span></div>
+        <div class="progress-head"><span>BESTZEIT</span><span id="homeBestTime">0:00</span></div>
+        <a class="small-link" href="./progress.html" style="margin-top:8px">FORTSCHRITT ANSEHEN ↗</a>
+      </div>
+      <div class="lower-card">
+        <div class="lower-card-head"><h3>TAGESBELOHNUNG</h3><span class="lower-kicker">DAILY DROP</span></div>
+        <div class="daily-row"><div class="daily-icon">🎁</div><div class="daily-info"><b id="homeDailyTitle">Deine Belohnung wartet</b><span id="homeDailyCopy">Hol dir heute deinen Daily Reward.</span></div></div>
+        <a class="small-link" href="./progress.html#dailyMeta" style="margin-top:13px">REWARD ANSEHEN ↗</a>
+      </div>
+    </section>
+    <footer class="home-footer"><span>DON’T STOP · KEEP MOVING</span><span><a href="./progress.html">GARAGE</a> · <a href="./game.html">SPIEL</a></span></footer>
+  </section>
+
+  <section class="website">
+    <section class="home-hero" style="min-height:270px"><img class="home-hero-bg" src="./assets/world-city.svg" alt=""><div class="hero-inner" style="min-height:270px"><div class="hero-copy"><span class="season-pill"><i class="live-dot"></i> OFFIZIELLER DOWNLOAD</span><h1>RUN THE <span>CITY.</span></h1><p>DON’T STOP für Windows und Android. Weiche Hindernissen aus, sammle Coins und schalte neue Welten frei.</p></div></div></section>
+    <div class="menu-heading"><div><h2>SPIEL HERUNTERLADEN</h2><p>Wähle die Version für dein Gerät.</p></div></div>
+    <div class="downloads">
+      <article class="download"><h3>🖥️ Windows</h3><p>Installiere DON’T STOP auf deinem PC und starte direkt deinen nächsten Run.</p><a class="download-btn" href="https://github.com/stikerpo-spec/DONT-STOP/releases/download/windows-latest/DONT-STOP-Setup.exe">WINDOWS HERUNTERLADEN</a></article>
+      <article class="download"><h3>📱 Android</h3><p>Installiere die Android-App und spiele DON’T STOP auch unterwegs.</p><a class="download-btn" href="https://github.com/stikerpo-spec/DONT-STOP/releases/download/android-latest/DONT-STOP.apk">ANDROID HERUNTERLADEN</a></article>
+    </div>
+    <div class="legal"><a href="./terms.html">Nutzungsbedingungen</a><a href="./privacy.html">Datenschutzerklärung</a></div>
+    <a class="release-link" href="https://github.com/stikerpo-spec/DONT-STOP/releases">ALLE VERSIONEN &amp; ÄNDERUNGSPROTOKOLLE ↗</a>
+  </section>
+</main>
+<script src="./save.js"></script>
+<script>
+(() => {
+  const save = window.DontStopSave?.read?.() || {};
+  const fmt = n => Math.max(0,Math.floor(Number(n)||0)).toLocaleString('de-DE');
+  const $ = id => document.getElementById(id);
+  const high = Math.max(1,Number(save.progression?.highestLevel||Math.max(...(save.unlockedLevels||[1]),1)));
+  const selected = Math.max(1,Number(save.selectedLevel||1));
+  const stats = save.statistics || {};
+  $('homeCoins').textContent=fmt(save.coins||0);
+  $('homeGems').textContent=fmt(save.gems||0);
+  $('homeBest').textContent=fmt(save.bestScore||0);
+  $('homeRuns').textContent=fmt(stats.totalRuns||0);
+  $('homeDodges').textContent=fmt(stats.totalDodges||0);
+  $('homePrestige').textContent=fmt(save.progression?.prestige||0);
+  $('homeLevelFloat').textContent='LEVEL '+high+' / 20';
+  $('homeLevelName').textContent='LEVEL '+selected+' · '+(['NORMAL','SCHNELL','HART','EXTREM','CHAOS','TURBO','NERVEN','RISKANT','BRUTAL','MASTER','APEX','INSANE','NIGHTMARE','OVERLOAD','MERCILESS','GODLIKE','APOCALYPSE','IMPOSSIBLE','LEGEND','ULTIMATE'][selected-1]||'NORMAL');
+  $('homeLevelProgress').textContent=high+' / 20';
+  $('homeProgressBar').style.width=Math.min(100,high/20*100)+'%';
+  $('homeWorld').textContent=(save.progression?.world||'city').replace(/-/g,' ').toUpperCase();
+  const bestTime=Number(save.bestTime||0),mins=Math.floor(bestTime/60),secs=Math.floor(bestTime%60);
+  $('homeBestTime').textContent=mins+':'+String(secs).padStart(2,'0');
+  if(save.progress?.activeRun&&Number(save.progress.activeRun.elapsed)>0){
+    $('homePlayButton').innerHTML='RUN FORTSETZEN <span>↗</span>';
+  }
+  const today=new Date(),date=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+  const claimed=save.progression?.dailyClaimedAt===date;
+  const streak=Number(save.progression?.dailyStreak||0);
+  const reward=Math.min(25000,100+streak*250);
+  $('homeDailyTitle').textContent=claimed?'Heute bereits abgeholt ✓':'+'+fmt(reward)+' Coins warten';
+  $('homeDailyCopy').textContent=claimed?'Morgen gibt es den nächsten Daily Reward.':streak+' Tage Daily-Streak · heute abholen.';
+})();
+</script>
+<script src="./build-info.js"></script><script src="./update.js"></script>
 </body></html>
