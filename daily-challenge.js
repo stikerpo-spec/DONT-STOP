@@ -20,7 +20,8 @@
   }
   function progressFor(challenge, stats = {}) {
     if (!challenge) return 0;
-    const value = Number(stats[challenge.metric] || 0);
+    const rawValue = challenge.metric === 'coins' ? (stats.coins ?? stats.runCoins ?? 0) : stats[challenge.metric];
+    const value = Number(rawValue || 0);
     return Math.min(challenge.target, Math.max(0, challenge.metric === 'elapsed' ? value : Math.floor(value)));
   }
   function summary(save = {}, stats = null, date = new Date()) {

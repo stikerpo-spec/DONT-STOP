@@ -3,10 +3,12 @@
 const $=id=>document.getElementById(id);
 const canvas=$('scene'),overlay=$('overlay'),overlayText=$('overlayText');
 const startBtn=$('startBtn'),resumeBtn=$('resumeBtn'),leftBtn=$('leftBtn'),rightBtn=$('rightBtn'),jumpBtn=$('jumpBtn');
-const scoreEl=$('score'),bestEl=$('best'),coinsEl=$('coins'),levelEl=$('level'),savePill=$('savePill');
+const scoreEl=$('score'),bestEl=$('best'),coinsEl=$('coins'),levelEl=$('level'),savePill=$('savePill'),pauseBtn=$('pauseBtn');
 const guidance=$('laneGuidance'),guidanceText=$('guidanceText'),feedback=$('gameFeedback');
 if(![canvas,overlay,overlayText,startBtn,resumeBtn,leftBtn,rightBtn,jumpBtn,scoreEl,bestEl,coinsEl,levelEl,savePill].every(Boolean)){console.error("DON'T STOP: required game elements are missing.");return;}
 const ctx=canvas.getContext('2d',{alpha:false,desynchronized:true});
+const trailFx=window.DontStopTrailEffects?.create?.();
+let dailyHudTimer=0;
 if(!ctx){overlayText.textContent='Grafik konnte nicht initialisiert werden.';return;}
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 const readSave=()=>{try{return window.DontStopSave?.read?.()||{};}catch{return {};}};
@@ -42,30 +44,35 @@ function setHud(){
 function setFeedback(message,duration=1100){feedbackUntil=performance.now()+duration;if(feedback){feedback.textContent=message;feedback.classList.add('visible');}}
 function hideFeedback(now){if(feedback&&now>=feedbackUntil)feedback.classList.remove('visible');}
 function saveActiveRun(){
- const activeRun={score:Math.floor(score),elapsed,runCoins,dodged,lane,selectedLevel:runLevel,mode,combo};
+ const activeRun={score:Math.floor(score),elapsed,runCoins,dodged,lane,selectedLevel:runLevel,mode,combo,bestCombo};
  const ok=writeSave({selectedLevel:runLevel,progress:{...(state.progress||{}),lane,activeRun}});
  state=readSave();savePill.textContent=ok?'GESPEICHERT':'SAVE FEHLER';return ok;
 }
 function resetRun(){
  elapsed=0;score=0;runCoins=0;dodged=0;combo=0;bestCombo=0;spawnTimer=1.35;saveTimer=0;
  jumpStarted=0;invulnerableUntil=0;flashUntil=0;shakeUntil=0;feedbackUntil=0;
- shieldCharges=Math.max(0,Number(upgrades().shield||0));objects=[];
+ shieldCharges=Math.max(0,Number(upgrades().shield||0));objects=[];trailFx?.reset();dailyHudTimer=0;
 }
 function startRun(resume=false){
  mysterySignalSent=false;
  state=readSave();mode=new URLSearchParams(location.search).get('mode')||'normal';const active=state.progress?.activeRun;
- if(resume&&active&&mode==='normal'){
+ if(resume&&active&&(active.mode==='normal'||active.mode==='daily')){
+  mode=active.mode;
+  history.replaceState(null,'',mode==='daily'?location.pathname+'?mode=daily':location.pathname);
   runLevel=clamp(Number(active.selectedLevel||state.selectedLevel||1),1,20);lane=clamp(Math.round(Number(active.lane??1)),0,2);resetRun();
-  elapsed=Math.max(0,Number(active.elapsed||0));score=Math.max(0,Number(active.score||0));runCoins=Math.max(0,Number(active.runCoins||0));dodged=Math.max(0,Number(active.dodged||0));combo=Math.max(0,Number(active.combo||0));
+  elapsed=Math.max(0,Number(active.elapsed||0));score=Math.max(0,Number(active.score||0));runCoins=Math.max(0,Number(active.runCoins||0));dodged=Math.max(0,Number(active.dodged||0));combo=Math.max(0,Number(active.combo||0));bestCombo=Math.max(combo,Number(active.bestCombo||0));
  }else{
-  runLevel=mode==='daily'?5+(new Date().getDate()%10):clamp(Number(state.selectedLevel||1),1,20);lane=1;resetRun();
+  const challenge=mode==='daily'?window.DontStopDailyChallenge?.summary(state):null;
+  runLevel=challenge?clamp(Number(challenge.level||5),1,20):clamp(Number(state.selectedLevel||1),1,20);lane=1;resetRun();
   const stats=state.statistics||{};
   writeSave({selectedLevel:mode==='normal'?runLevel:Number(state.selectedLevel||1),statistics:{...stats,totalRuns:Number(stats.totalRuns||0)+1},
-   progress:{...(state.progress||{}),lane,activeRun:{score:0,elapsed:0,runCoins:0,dodged:0,lane,selectedLevel:runLevel,mode}}});
+   progress:{...(state.progress||{}),lane,activeRun:{score:0,elapsed:0,runCoins:0,dodged:0,lane,selectedLevel:runLevel,mode,combo:0,bestCombo:0}}});
   state=readSave();
  }
  running=true;overlay.classList.add('hidden');startBtn.hidden=false;startBtn.textContent='PLAY';resumeBtn.hidden=true;
- lastFrame=performance.now();savePill.textContent='GESPEICHERT';setHud();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+ lastFrame=performance.now();savePill.textContent='GESPEICHERT';setHud();
+ window.DontStopDailyChallenge?.renderHud({elapsed,score,coins:runCoins,dodged,combo:bestCombo});
+ cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
 }
 function pauseRun(){
  if(!running)return;running=false;cancelAnimationFrame(raf);saveActiveRun();overlay.classList.remove('hidden');
@@ -81,17 +88,30 @@ function finishRun(reason){
   season:{...season,xp:Number(season.xp||0)+Math.max(0,Math.floor(finalScore/20))},
   progress:{...(state.progress||{}),lane,activeRun:null}
  };
+ let dailyChallengeReward=0;
  if(mode==='hardcore')patch.hardcoreBest=Math.max(Number(state.hardcoreBest||0),finalScore);
- if(mode==='daily')patch.dailyChallengeBest=Math.max(Number(state.dailyChallengeBest||0),finalScore);
+ if(mode==='daily'){
+  patch.dailyChallengeBest=Math.max(Number(state.dailyChallengeBest||0),finalScore);
+  const award=window.DontStopDailyChallenge?.rewardPatch(state,{elapsed,score:finalScore,coins:runCoins,dodged,combo:bestCombo});
+  if(award){
+   dailyChallengeReward=Number(award.reward||0);
+   patch.coins=award.coins;
+   patch.dailyChallengeRewardDate=award.dailyChallengeRewardDate;
+   patch.dailyChallengeCompleted=award.dailyChallengeCompleted;
+  }
+ }
  writeSave(patch);state=readSave();setHud();savePill.textContent='GESPEICHERT';
+ window.DontStopDailyChallenge?.renderHud({elapsed,score:finalScore,coins:runCoins,dodged,combo:bestCombo});
  overlay.classList.remove('hidden');startBtn.hidden=false;startBtn.textContent='NOCHMAL';resumeBtn.hidden=true;
  const modeLabel=mode==='daily'?'DAILY CHALLENGE':mode==='hardcore'?'HARDCORE':'NORMAL';
  overlayText.innerHTML='<strong>'+reason+'</strong><br><br>'+modeLabel+' · Level '+runLevel+' • '+LEVEL_NAMES[runLevel-1]+
   '<br>Score: <strong>'+fmt(finalScore)+'</strong><br>Ausgewichen: <strong>'+fmt(dodged)+'</strong>'+
   '<br>Coins gesammelt: <strong>+'+fmt(runCoins)+'</strong>'+
   '<br>Schilde genutzt: <strong>'+Math.max(0,Number(state.upgrades?.shield||0)-shieldCharges)+'</strong>'+
-  (finalScore>previousBest?'<br><strong>🏆 NEUER REKORD!</strong>':'');
+  (finalScore>previousBest?'<br><strong>🏆 NEUER REKORD!</strong>':'')+
+  (dailyChallengeReward>0?'<br><strong>'+((window.DontStopI18n?.translate?.('TAGESAUFTRAG ERFÜLLT'))||'TAGESAUFTRAG ERFÜLLT')+'</strong><br>+'+fmt(dailyChallengeReward)+' '+((window.DontStopI18n?.translate?.('Coins gesichert'))||'Coins gesichert'):'');
  if(mode!=='normal'){history.replaceState(null,'',location.pathname);mode='normal';}
+ window.DontStopDailyChallenge?.renderHud(null);
  draw(performance.now());
 }
 function move(delta){
@@ -159,7 +179,7 @@ function drawCombo(){
 function draw(now=performance.now()){
  resize();let sx=0,sy=0;
  if(now<shakeUntil){const amount=5*((shakeUntil-now)/420);sx=(Math.random()-0.5)*amount*2;sy=(Math.random()-0.5)*amount*2;}
- ctx.save();ctx.translate(sx,sy);drawBackground();drawRoad();drawObjects(now);drawPlayer(now);drawCombo();
+ ctx.save();ctx.translate(sx,sy);drawBackground();drawRoad();drawObjects(now);trailFx?.draw(ctx);drawPlayer(now);drawCombo();
  if(now<flashUntil){ctx.fillStyle='rgba(255,45,65,'+(0.22*((flashUntil-now)/500))+')';ctx.fillRect(0,0,width,height);}
  ctx.restore();hideFeedback(now);updateGuidance();
 }
@@ -214,7 +234,14 @@ function loop(now){
  elapsed+=dt;score+=dt*(80+runLevel*12+elapsed*1.2);
  if(!mysterySignalSent&&elapsed>=7.07){mysterySignalSent=true;window.dispatchEvent(new CustomEvent('dontstop:mysterysignal'));if(!running)return;}
  if(!updateObjects(dt,now))return;
- setHud();saveTimer+=dt;if(saveTimer>=0.85){saveActiveRun();saveTimer=0;}
+ if(trailFx){
+  const p=project(1),x=width/2+LANE_OFFSETS[lane]*p.spread;
+  const playerHeight=clamp(height*0.135,82,126),lift=jumpLift(now)*Math.min(105,height*0.14);
+  trailFx.emit(x,height*0.91-lift-5,state.progression?.trail||'none',dt);trailFx.update(dt);
+ }
+ setHud();dailyHudTimer+=dt;
+ if(dailyHudTimer>=0.12){window.DontStopDailyChallenge?.renderHud({elapsed,score,coins:runCoins,dodged,combo:bestCombo});dailyHudTimer=0;}
+ saveTimer+=dt;if(saveTimer>=0.85){saveActiveRun();saveTimer=0;}
  draw(now);raf=requestAnimationFrame(loop);
 }
 function detectResume(){
@@ -222,6 +249,7 @@ function detectResume(){
  if(active&&Number(active.elapsed)>0){resumeBtn.hidden=false;overlayText.textContent='Gespeicherter Run: Level '+(active.selectedLevel||1)+' · '+Number(active.elapsed).toFixed(1)+' Sekunden · '+fmt(active.runCoins||0)+' Coins.';}
 }
 startBtn.addEventListener('click',()=>startRun(false));resumeBtn.addEventListener('click',()=>startRun(true));
+pauseBtn?.addEventListener('click',pauseRun);
 leftBtn.addEventListener('click',()=>move(-1));rightBtn.addEventListener('click',()=>move(1));jumpBtn.addEventListener('click',jump);
 window.addEventListener('keydown',event=>{
  const key=event.key.toLowerCase();
@@ -239,5 +267,5 @@ canvas.addEventListener('touchend',event=>{
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&running)saveActiveRun();});
 window.addEventListener('resize',()=>{resize();draw(performance.now());},{passive:true});
 window.addEventListener('orientationchange',()=>setTimeout(()=>{resize();draw(performance.now());},100),{passive:true});
-state=readSave();lane=clamp(Math.round(Number(state.progress?.lane??1)),0,2);setHud();detectResume();resize();draw(performance.now());
+state=readSave();lane=clamp(Math.round(Number(state.progress?.lane??1)),0,2);setHud();detectResume();window.DontStopDailyChallenge?.renderHud();resize();draw(performance.now());
 })();
