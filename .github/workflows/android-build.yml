@@ -48,8 +48,8 @@ jobs:
         shell: bash
         run: |
           test -s www/index.html
-test -s www/settings.html
-test -s www/i18n.js
+          test -s www/settings.html
+          test -s www/i18n.js
           test -s www/game.html
           test -s www/game-stable.js
           test -s www/canvas-quality.js
