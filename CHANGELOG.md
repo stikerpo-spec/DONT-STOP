@@ -1,16 +1,17 @@
-# DON'T STOP — Version 1.3.28
+# DON'T STOP — Version 1.3.29
 
-## LANGUAGES & SETTINGS
-- English is now the default language throughout the game.
-- Added a language settings page with English, German and French.
-- Language preference is saved on the device and stays active across the home screen, gameplay, garage and update dialogs.
+## LANGUAGE SYSTEM FIX
+- Fixed the translation observer so reused text nodes are recognized as new source text instead of being overwritten with stale translations.
+- Fixed switching between English, German and French when the game updates a message or re-renders a panel.
+- Added safe phrase-level translation for mixed and dynamic text.
 
-## FULL GAME LOCALIZATION
-- Translated the home screen, gameplay HUD, lane guidance, feedback messages, garage, chests, worlds, upgrades, missions, achievements and developer testing panel.
-- Localized update progress, installation messages and the “What's New?” dialog.
-- Number formatting now follows the selected language.
+## EXPANDED LOCALIZATION
+- Filled missing translations across the home screen, garage, levels, upgrades, worlds, chests, missions, achievements, daily rewards and profile messages.
+- Localized game feedback, saved-run notices, admin/testing messages and update dialogs.
+- Added language support to Terms of Service, Privacy Policy and Discord Activity fallback screens.
+- Localized page descriptions, accessible labels and document titles where available.
 
 ## SAVE DATA & COMPATIBILITY
 - Existing coins, gems, levels, runners, trails, upgrades and saved runs are preserved.
-- Language preference is stored separately from gameplay progress.
-- Added the settings page and language runtime to both Windows and Android build bundles.
+- Language preference remains stored separately from gameplay progress.
+- Windows and Android builds use the same language runtime and dictionary.

@@ -454,6 +454,9 @@
     ['Windows- und Android-Version enthalten dieselben Spracheinstellungen.', 'Windows and Android builds include the same language settings.', 'Les versions Windows et Android proposent les mêmes paramètres de langue.']
   );
 
+  // Coverage additions for home, game, profile, legal pages and Discord Activity.
+  rows.push(...[["Weiche dem Verkehr aus, sammle Coins und entdecke neue Welten. Wie weit kommst du, ohne getroffen zu werden?","Dodge traffic, collect coins and explore new worlds. How far can you go without getting hit?","Évitez la circulation, ramassez des pièces et découvrez de nouveaux mondes. Jusqu’où irez-vous sans être touché ?"],["RUN STARTEN","START RUN","LANCER UNE PARTIE"],["DEIN AKTUELLES LEVEL","YOUR CURRENT LEVEL","VOTRE NIVEAU ACTUEL"],["DON’T STOP für Windows und Android. Weiche Hindernissen aus, sammle Coins und schalte neue Welten frei.","DON’T STOP for Windows and Android. Dodge obstacles, collect coins and unlock new worlds.","DON’T STOP pour Windows et Android. Évitez les obstacles, ramassez des pièces et débloquez de nouveaux mondes."],["DON’T STOP – Hindernissen ausweichen, Coins sammeln und neue Welten freischalten.","DON’T STOP – dodge obstacles, collect coins and unlock new worlds.","DON’T STOP – esquivez les obstacles, ramassez des pièces et débloquez de nouveaux mondes."],["DEIN SPIELSTAND","YOUR SAVE","VOTRE SAUVEGARDE"],["SPIELSTAND","SAVE DATA","SAUVEGARDE"],["COIN-HUNTER","MÜNZJÄGER","CHASSEUR DE PIÈCES"],["HIGH SCORE","HIGH SCORE","RECORD"],["VOID RUNNER","VOID-RUNNER","COUREUR DU VIDE"],["Coins gutgeschrieben.","coins added.","pièces ajoutées."],["Daily Reward heute bereits abgeholt.","Daily reward already claimed today.","Récompense quotidienne déjà récupérée aujourd’hui."],["Besitzt","Owned","Possédé"],["Aktiv","Active","Actif"],["SPIELERPROFIL","PLAYER PROFILE","PROFIL DU JOUEUR"],["Dein Spielerprofil ist auf diesem Gerät angemeldet.","Your player profile is signed in on this device.","Votre profil de joueur est connecté sur cet appareil."],["NEUES PROFIL","NEW PROFILE","NOUVEAU PROFIL"],["Erstelle dein Spielerprofil auf diesem Gerät.","Create your player profile on this device.","Créez votre profil de joueur sur cet appareil."],["Melde dich mit deinem Spielerprofil an.","Sign in with your player profile.","Connectez-vous avec votre profil de joueur."],["Der Spielername muss 3–20 Zeichen lang sein.","Your player name must be 3–20 characters long.","Votre nom de joueur doit contenir entre 3 et 20 caractères."],["Das Passwort muss mindestens 6 Zeichen haben.","Your password must be at least 6 characters long.","Votre mot de passe doit contenir au moins 6 caractères."],["Dieser Spielername ist bereits vergeben.","This player name is already taken.","Ce nom de joueur est déjà utilisé."],["Die Passwörter stimmen nicht überein.","The passwords do not match.","Les mots de passe ne correspondent pas."],["Das Konto konnte nicht gespeichert werden.","The account could not be saved.","Le compte n’a pas pu être enregistré."],["Spielername oder Passwort ist falsch.","Player name or password is incorrect.","Le nom de joueur ou le mot de passe est incorrect."],["Anmeldung konnte nicht gespeichert werden.","Sign-in could not be saved.","La connexion n’a pas pu être enregistrée."],["Die Anmeldung funktioniert aktuell gerätegebunden. Für echte Konten auf mehreren Geräten braucht DON’T STOP später einen Backend-Dienst.","Sign-in is currently device-specific. True accounts across multiple devices will require a DON’T STOP backend service in the future.","La connexion est actuellement liée à l’appareil. De vrais comptes utilisables sur plusieurs appareils nécessiteront un service backend DON’T STOP."],["Anmelden","Sign in","Se connecter"],["Registrieren","Register","S’inscrire"],["Abmelden","Sign out","Se déconnecter"],["Spielername","Player name","Nom du joueur"],["Passwort","Password","Mot de passe"],["Ausgewogener Runner.","Balanced runner.","Coureur équilibré."],["Sichtbares Schutz-Equipment.","Visible protective gear.","Équipement de protection visible."],["Kaufe mit Coins bessere Ausrüstung. Jede Stufe verändert das Aussehen deines Runners.","Buy better gear with coins. Each tier changes the look of your runner.","Achetez de meilleurs équipements avec des pièces. Chaque niveau change l’apparence de votre coureur."],["Discord Activity wird gestartet…","Starting Discord Activity…","Démarrage de l’activité Discord…"],["Verbunden. DON’T STOP wird geladen…","Connected. Loading DON’T STOP…","Connecté. Chargement de DON’T STOP…"],["Discord konnte die Activity nicht starten. Prüfe URL-Mapping, Activity-Freigabe und rpc.activities.write.","Discord could not start the Activity. Check URL mapping, Activity access and rpc.activities.write.","Discord n’a pas pu démarrer l’activité. Vérifiez le mappage d’URL, l’accès à l’activité et rpc.activities.write."],["DISCORD ACTIVITY WIRD GELADEN…","LOADING DISCORD ACTIVITY…","CHARGEMENT DE L’ACTIVITÉ DISCORD…"],["DISCORD ACTIVITY BEREIT","DISCORD ACTIVITY READY","ACTIVITÉ DISCORD PRÊTE"],["DISCORD ACTIVITY NICHT VERBUNDEN","DISCORD ACTIVITY NOT CONNECTED","ACTIVITÉ DISCORD NON CONNECTÉE"],["Die Discord Activity konnte den Embedded App SDK-Handshake nicht abschließen. Das normale DON’T STOP-Spiel bleibt verfügbar.","The Discord Activity could not complete the Embedded App SDK handshake. The regular DON’T STOP game is still available.","L’activité Discord n’a pas pu terminer la négociation avec l’Embedded App SDK. Le jeu DON’T STOP normal reste disponible."],["SPIEL ÖFFNEN","OPEN GAME","OUVRIR LE JEU"],["DON’T STOP – Nutzungsbedingungen","DON’T STOP – Terms of Service","DON’T STOP – Conditions d’utilisation"],["Stand: 30. August 2026","Last updated: August 30, 2026","Dernière mise à jour : 30 août 2026"],["Diese Nutzungsbedingungen gelten für die Nutzung von DON’T STOP, sofern keine abweichenden Bedingungen ausdrücklich angegeben sind.","These terms apply to the use of DON’T STOP unless different conditions are expressly stated.","Les présentes conditions s’appliquent à l’utilisation de DON’T STOP, sauf indication expresse de conditions différentes."],["1. Nutzung","1. Use","1. Utilisation"],["DON’T STOP ist ein Spiel von stikerpo. Du darfst das Spiel bestimmungsgemäß nutzen. Unzulässige oder missbräuchliche Nutzung ist nicht gestattet.","DON’T STOP is a game by stikerpo. You may use the game as intended. Unauthorized or abusive use is not permitted.","DON’T STOP est un jeu créé par stikerpo. Vous pouvez utiliser le jeu conformément à sa destination. Toute utilisation non autorisée ou abusive est interdite."],["2. Spielstände und Inhalte","2. Saves and content","2. Sauvegardes et contenu"],["Spielstände und Spielfortschritte können lokal auf deinem Gerät gespeichert werden. Das Spiel kann sich weiterentwickeln; Funktionen, Level, Inhalte und technische Anforderungen können geändert werden.","Save data and game progress may be stored locally on your device. The game may evolve; features, levels, content and technical requirements may change.","Les sauvegardes et la progression peuvent être stockées localement sur votre appareil. Le jeu peut évoluer ; ses fonctionnalités, niveaux, contenus et exigences techniques peuvent changer."],["3. Downloads und Updates","3. Downloads and updates","3. Téléchargements et mises à jour"],["DON’T STOP kann über die offizielle Website sowie veröffentlichte Installationsdateien bereitgestellt werden. Für eine sichere und funktionierende Nutzung sollte jeweils die aktuelle offizielle Version verwendet werden.","DON’T STOP may be provided through the official website and published installation files. For safe and proper use, always use the latest official version.","DON’T STOP peut être proposé sur le site officiel ainsi que par des fichiers d’installation publiés. Pour une utilisation sûre et correcte, utilisez toujours la dernière version officielle."],["4. Verfügbarkeit","4. Availability","4. Disponibilité"],["Es wird keine bestimmte dauerhafte Verfügbarkeit oder Fehlerfreiheit garantiert. Bei technischen Problemen können Funktionen vorübergehend eingeschränkt sein.","No guarantee is made of continuous availability or error-free operation. Features may be temporarily limited due to technical issues.","Aucune disponibilité permanente ni absence d’erreurs n’est garantie. En cas de problème technique, certaines fonctionnalités peuvent être temporairement limitées."],["5. Rechte an Inhalten","5. Content rights","5. Droits sur le contenu"],["Alle von stikerpo erstellten Spielbestandteile, Logos, Grafiken, Namen und sonstigen Inhalte bleiben, soweit gesetzlich zulässig, Eigentum ihrer jeweiligen Rechteinhaber.","All game components, logos, graphics, names and other content created by stikerpo remain the property of their respective rights holders to the extent permitted by law.","Tous les éléments de jeu, logos, graphismes, noms et autres contenus créés par stikerpo restent, dans la mesure permise par la loi, la propriété de leurs titulaires respectifs."],["6. Änderungen","6. Changes","6. Modifications"],["Diese Bedingungen können bei technischen oder rechtlichen Änderungen angepasst werden. Maßgeblich ist die jeweils auf dieser Seite veröffentlichte Fassung.","These terms may be adjusted when technical or legal changes occur. The version published on this page is authoritative.","Ces conditions peuvent être adaptées en cas de changements techniques ou juridiques. La version publiée sur cette page fait foi."],["7. Kontakt","7. Contact","7. Contact"],["Für Fragen zu DON’T STOP kannst du die auf der offiziellen DON’T STOP-Seite angegebenen Kontaktmöglichkeiten verwenden.","For questions about DON’T STOP, use the contact options listed on the official DON’T STOP website.","Pour toute question concernant DON’T STOP, utilisez les moyens de contact indiqués sur le site officiel de DON’T STOP."],["← Zur DON’T STOP Website","← Back to the DON’T STOP website","← Retour au site DON’T STOP"],["Datenschutzerklärung →","Privacy Policy →","Politique de confidentialité →"],["DON’T STOP – Datenschutzerklärung","DON’T STOP – Privacy Policy","DON’T STOP – Politique de confidentialité"],["Diese Datenschutzerklärung beschreibt den Umgang mit Informationen bei der Nutzung von DON’T STOP und der offiziellen Website.","This privacy policy describes how information is handled when using DON’T STOP and the official website.","Cette politique de confidentialité décrit le traitement des informations lors de l’utilisation de DON’T STOP et du site officiel."],["1. Verantwortlicher","1. Data controller","1. Responsable du traitement"],["DON’T STOP wird von stikerpo entwickelt und bereitgestellt.","DON’T STOP is developed and provided by stikerpo.","DON’T STOP est développé et fourni par stikerpo."],["2. Welche Daten DON’T STOP verarbeitet","2. Data processed by DON’T STOP","2. Données traitées par DON’T STOP"],["Der Spielstand, zum Beispiel Coins, Level, Bestwerte und Einstellungen, kann lokal auf deinem Gerät gespeichert werden. Diese lokalen Spieldaten werden für den Spielfortschritt verwendet.","Game data such as coins, levels, high scores and settings may be stored locally on your device. This local game data is used to track your progress.","Les données du jeu, comme les pièces, niveaux, meilleurs scores et paramètres, peuvent être stockées localement sur votre appareil. Ces données locales servent à suivre votre progression."],["3. Keine unnötige Datensammlung","3. No unnecessary data collection","3. Pas de collecte inutile de données"],["DON’T STOP ist grundsätzlich so aufgebaut, dass für den normalen Offline-Spielbetrieb keine unnötigen personenbezogenen Daten erhoben werden.","DON’T STOP is generally designed so that no unnecessary personal data is collected during normal offline gameplay.","DON’T STOP est conçu de manière à ne pas collecter de données personnelles inutiles lors d’une utilisation hors ligne normale."],["4. Website und Downloads","4. Website and downloads","4. Site web et téléchargements"],["Beim Aufrufen der Website und beim Herunterladen von Dateien können durch den verwendeten Hosting- oder Download-Dienst technische Verbindungsdaten verarbeitet werden. Diese Verarbeitung erfolgt durch den jeweiligen Dienst nach dessen eigenen Datenschutzbestimmungen.","When visiting the website or downloading files, technical connection data may be processed by the hosting or download service used. Each service handles this data under its own privacy policy.","Lors de la visite du site ou du téléchargement de fichiers, des données techniques de connexion peuvent être traitées par le service d’hébergement ou de téléchargement utilisé. Chaque service traite ces données conformément à sa propre politique de confidentialité."],["5. Discord Rich Presence","5. Discord Rich Presence","5. Présence enrichie Discord"],["Wenn die Discord-Rich-Presence-Funktion aktiviert und technisch eingerichtet ist, kann DON’T STOP deine aktuelle Spielaktivität an Discord übermitteln. Discord verarbeitet diese Informationen nach seiner eigenen Datenschutzerklärung.","If Discord Rich Presence is enabled and technically configured, DON’T STOP may send your current game activity to Discord. Discord processes this information under its own privacy policy.","Si la présence enrichie Discord est activée et configurée, DON’T STOP peut transmettre votre activité de jeu actuelle à Discord. Discord traite ces informations conformément à sa propre politique de confidentialité."],["Discord-Datenschutzerklärung:","Discord Privacy Policy:","Politique de confidentialité de Discord :"],["6. Deine Rechte","6. Your rights","6. Vos droits"],["Im Rahmen der geltenden Datenschutzgesetze können dir Rechte auf Auskunft, Berichtigung, Löschung oder Einschränkung der Verarbeitung zustehen.","Under applicable data protection laws, you may have rights to access, correct, erase or restrict the processing of your data.","En vertu des lois applicables sur la protection des données, vous pouvez disposer de droits d’accès, de rectification, d’effacement ou de limitation du traitement de vos données."],["7. Änderungen","7. Changes","7. Modifications"],["Diese Datenschutzerklärung kann aktualisiert werden, wenn sich das Spiel, technische Dienste oder rechtliche Anforderungen ändern.","This privacy policy may be updated when the game, technical services or legal requirements change.","Cette politique de confidentialité peut être mise à jour si le jeu, les services techniques ou les exigences légales changent."],["8. Kontakt","8. Contact","8. Contact"],["Für Fragen zum Datenschutz kannst du die auf der offiziellen DON’T STOP-Seite angegebenen Kontaktmöglichkeiten verwenden.","For privacy questions, use the contact options listed on the official DON’T STOP website.","Pour toute question relative à la confidentialité, utilisez les moyens de contact indiqués sur le site officiel de DON’T STOP."],["Nutzungsbedingungen →","Terms of Service →","Conditions d’utilisation →"]]);
+
   for (const [de, en, fr] of rows) {
     maps.en.set(de, en);
     maps.de.set(en, de);
@@ -488,8 +491,9 @@
       if ((match = value.match(/^(LINKS|MITTE|RECHTS) · (GEFAHR|FREI)$/i))) return (maps.en.get(match[1]) || match[1]) + ' · ' + (match[2] === 'GEFAHR' ? 'DANGER' : 'CLEAR');
       if ((match = value.match(/^(.+) ausgewählt\.$/i))) return match[1] + ' selected.';
       if ((match = value.match(/^(.+) · Level (\d+) • (.+)$/i))) return (maps.en.get(match[1]) || match[1]) + ' · Level ' + match[2] + ' • ' + (maps.en.get(match[3]) || match[3]);
+      if ((match = value.match(/^Du brauchst (.+) Coins für diese Truhe\.$/i))) return 'You need ' + match[1] + ' coins for this chest.';
       if ((match = value.match(/^Du brauchst (.+) Coins\.$/i))) return 'You need ' + match[1] + ' coins.';
-      if ((match = value.match(/^(.+) ausgerüstet\.$/i))) return match[1] + ' equipped.';
+      if ((match = value.match(/^(.+) ausgerüstet\.?$/i))) return match[1] + ' equipped.';
       if ((match = value.match(/^(\d+) Treffer-Puffer$/i))) return match[1] + ' hit buffers';
       if ((match = value.match(/^(\d+) Tage in Folge · Tagesbelohnung$/i))) return match[1] + '-day streak · daily reward';
       if ((match = value.match(/^(\d+) Tage Daily-Streak · heute abholen\.$/i))) return match[1] + '-day daily streak · claim yours today.';
@@ -515,13 +519,14 @@
       if ((match = value.match(/^Level (\d+) ausgewählt\.$/i))) return 'Niveau ' + match[1] + ' sélectionné.';
       if ((match = value.match(/^Level (\d+) freigeschaltet\.$/i))) return 'Niveau ' + match[1] + ' débloqué.';
       if ((match = value.match(/^Level (\d+) verbessert\.$/i))) return 'Niveau ' + match[1] + ' amélioré.';
+      if ((match = value.match(/^Du brauchst (.+) Coins für diese Truhe\.$/i))) return 'Vous avez besoin de ' + match[1] + ' pièces pour ce coffre.';
       if ((match = value.match(/^Du brauchst (.+) Coins\.$/i))) return 'Vous avez besoin de ' + match[1] + ' pièces.';
       if ((match = value.match(/^LEVEL (\d+)$/i))) return 'NIVEAU ' + match[1];
       if ((match = value.match(/^(\d+) • (.+)$/i))) return match[1] + ' • ' + (maps.fr.get(match[2]) || match[2]);
       if ((match = value.match(/^(LINKS|MITTE|RECHTS) · (GEFAHR|FREI)$/i))) return (maps.fr.get(match[1]) || match[1]) + ' · ' + (match[2] === 'GEFAHR' ? 'DANGER' : 'LIBRE');
       if ((match = value.match(/^(.+) ausgewählt\.$/i))) return match[1] + ' sélectionné.';
       if ((match = value.match(/^(.+) · Level (\d+) • (.+)$/i))) return (maps.fr.get(match[1]) || match[1]) + ' · Niveau ' + match[2] + ' • ' + (maps.fr.get(match[3]) || match[3]);
-      if ((match = value.match(/^(.+) ausgerüstet\.$/i))) return match[1] + ' équipé.';
+      if ((match = value.match(/^(.+) ausgerüstet\.?$/i))) return match[1] + ' équipé.';
       if ((match = value.match(/^(\d+) Treffer-Puffer$/i))) return match[1] + ' protections contre les impacts';
       if ((match = value.match(/^(\d+) Tage in Folge · Tagesbelohnung$/i))) return 'Série de ' + match[1] + ' jours · récompense quotidienne';
       if ((match = value.match(/^(\d+) Tage Daily-Streak · heute abholen\.$/i))) return 'Série quotidienne de ' + match[1] + ' jours · récupérez-la aujourd’hui.';
@@ -547,7 +552,7 @@
       if ((match = value.match(/^LEVEL (\d+) \/ (\d+)$/i))) return 'LEVEL ' + match[1] + ' / ' + match[2];
       if ((match = value.match(/^Prestige (\d+) starten\? Coins, Level und Upgrades werden zurückgesetzt\. Runner und Trails bleiben erhalten\.$/i))) return 'Start Prestige ' + match[1] + '? Coins, levels and upgrades will be reset. Runners and trails will remain unlocked.';
       if ((match = value.match(/^PRESTIGE (\d+) erreicht · \+(\d+) Gems\.$/i))) return 'PRESTIGE ' + match[1] + ' REACHED · +' + match[2] + ' GEMS';
-      if ((match = value.match(/^(.+)\. Diese Welt ist jetzt für deine Runs verfügbar\.$/i))) return (maps.en.get(match[1]) || match[1]) + '. This world is now available for your runs.';
+      if ((match = value.match(/^(.+)\. Diese Welt ist jetzt für deine Runs verfügbar\.$/i))) return (maps.en.get(match[1] + '.') || match[1]) + '. This world is now available for your runs.';
       if ((match = value.match(/^DON’T STOP Version (.+) ist bereit\.$/i))) return 'DON’T STOP version ' + match[1] + ' is ready.';
       if ((match = value.match(/^UPDATE (.+)$/i))) return 'UPDATE ' + match[1];
     }
@@ -555,11 +560,145 @@
       if ((match = value.match(/^LEVEL (\d+) \/ (\d+)$/i))) return 'NIVEAU ' + match[1] + ' / ' + match[2];
       if ((match = value.match(/^Prestige (\d+) starten\? Coins, Level und Upgrades werden zurückgesetzt\. Runner und Trails bleiben erhalten\.$/i))) return 'Lancer le Prestige ' + match[1] + ' ? Les pièces, niveaux et améliorations seront réinitialisés. Les coureurs et les traînées resteront débloqués.';
       if ((match = value.match(/^PRESTIGE (\d+) erreicht · \+(\d+) Gems\.$/i))) return 'PRESTIGE ' + match[1] + ' ATTEINT · +' + match[2] + ' GEMMES';
-      if ((match = value.match(/^(.+)\. Diese Welt ist jetzt für deine Runs verfügbar\.$/i))) return (maps.fr.get(match[1]) || match[1]) + '. Ce monde est désormais disponible pour vos courses.';
+      if ((match = value.match(/^(.+)\. Diese Welt ist jetzt für deine Runs verfügbar\.$/i))) return (maps.fr.get(match[1] + '.') || match[1]) + '. Ce monde est désormais disponible pour vos courses.';
       if ((match = value.match(/^DON’T STOP Version (.+) ist bereit\.$/i))) return 'La version ' + match[1] + ' de DON’T STOP est prête.';
       if ((match = value.match(/^UPDATE (.+)$/i))) return 'MISE À JOUR ' + match[1];
     }
     return value;
+  }
+
+  const phraseMatchers = Object.create(null);
+  function escapeRegExp(value) {
+    const special = new Set(['.', '*', '+', '?', '^', '
+    if (!raw || !raw.trim() || !VALID.has(lang)) return raw;
+    const leading = (raw.match(/^\s*/) || [''])[0];
+    const trailing = (raw.match(/\s*$/) || [''])[0];
+    const core = raw.slice(leading.length, raw.length - trailing.length);
+    const exact = dynamicTranslate(core, lang) ?? maps[lang].get(core);
+    const translated = exact ?? translateKnownPhrases(core, lang);
+    return leading + translated + trailing;
+  }
+
+  function translateNode(node) {
+    if (!node || node.nodeType !== Node.TEXT_NODE) return;
+    const current = node.nodeValue ?? '';
+    const previous = originalText.get(node);
+    const source = !previous ? current : current === previous.rendered ? previous.source : current;
+    const translated = translateValue(source);
+    if (current !== translated) node.nodeValue = translated;
+    originalText.set(node, { source, rendered: translated });
+  }
+
+  function translateAttributes(element) {
+    if (!element || element.nodeType !== Node.ELEMENT_NODE) return;
+    const names = ['aria-label', 'placeholder', 'title', 'alt'];
+    if (element.tagName === 'META' && element.name === 'description') names.push('content');
+    let originals = originalAttributes.get(element);
+    if (!originals) { originals = {}; originalAttributes.set(element, originals); }
+    for (const name of names) {
+      if (!element.hasAttribute(name)) continue;
+      const current = element.getAttribute(name), previous = originals[name];
+      const text = !previous ? current : current === previous.rendered ? previous.source : current;
+      const translated = translateValue(text);
+      if (current !== translated) element.setAttribute(name, translated);
+      originals[name] = { source: text, rendered: translated };
+    }
+  }
+
+  function translateTree(root) {
+    if (!root) return;
+    if (root.nodeType === Node.TEXT_NODE) { translateNode(root); return; }
+    if (root.nodeType === Node.ELEMENT_NODE) translateAttributes(root);
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) translateNode(node);
+    if (root.nodeType === Node.ELEMENT_NODE) {
+      for (const el of root.querySelectorAll('[aria-label],[placeholder],[title],[alt]')) translateAttributes(el);
+    }
+  }
+
+  function updateLanguageButtons() {
+    document.querySelectorAll('[data-language]').forEach(button => {
+      const active = button.getAttribute('data-language') === language;
+      button.classList.toggle('selected', active);
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    const output = document.getElementById('currentLanguage');
+    if (output) output.textContent = language === 'en' ? 'English' : language === 'de' ? 'Deutsch' : 'Français';
+    const note = document.getElementById('languageSavedNote');
+    if (note) note.textContent = translateValue('Your choice is saved automatically on this device.');
+  }
+
+  function setLanguage(next) {
+    if (!VALID.has(next)) return;
+    language = next;
+    try { localStorage.setItem(STORAGE_KEY, next); } catch {}
+    try {
+      const current = window.DontStopSave?.read?.() || {};
+      window.DontStopSave?.set?.({ settings: { ...(current.settings || {}), language: next, languageCustom: true } });
+    } catch {}
+    document.documentElement.lang = LOCALE[next];
+    translateTree(document.documentElement);
+    updateLanguageButtons();
+    window.dispatchEvent(new CustomEvent('dontstop:languagechange', { detail: { language: next } }));
+  }
+
+  function observe() {
+    if (!document.body || window.__dontStopI18nObserver) return;
+    const observer = new MutationObserver(records => {
+      for (const record of records) {
+        if (record.type === 'characterData') translateNode(record.target);
+        else {
+          record.addedNodes.forEach(node => translateTree(node));
+          if (record.type === 'attributes') translateAttributes(record.target);
+        }
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['aria-label','placeholder','title','alt','content'] });
+    window.__dontStopI18nObserver = observer;
+  }
+
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-language]');
+    if (button) setLanguage(button.getAttribute('data-language'));
+  });
+
+  window.DontStopI18n = {
+    get language() { return language; },
+    setLanguage,
+    translate: value => translateValue(String(value ?? '')),
+    formatNumber: value => Math.max(0, Math.floor(Number(value) || 0)).toLocaleString(LOCALE[language]),
+    translateTree
+  };
+
+  document.documentElement.lang = LOCALE[language];
+  observe();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => { translateTree(document.body); updateLanguageButtons(); }, { once: true });
+  } else {
+    translateTree(document.body);
+    updateLanguageButtons();
+  }
+})();, '{', '}', '(', ')', '|', '[', ']', '\\']);
+    return Array.from(value, character => special.has(character) ? '\\' + character : character).join('');
+  }
+  function phraseMatcher(lang) {
+    if (phraseMatchers[lang]) return phraseMatchers[lang];
+    const entries = Array.from(maps[lang].entries()).filter(([s, t]) => s.length >= 4 && s !== t).sort((a,b) => b[0].length-a[0].length);
+    if (!entries.length) return null;
+    const alternatives = entries.map(([s]) => {
+      const left = /^[\p{L}\p{N}]/u.test(s) ? '(?<![\\p{L}\\p{N}])' : '';
+      const right = /[\p{L}\p{N}]$/u.test(s) ? '(?![\\p{L}\\p{N}])' : '';
+      return left + escapeRegExp(s) + right;
+    });
+    phraseMatchers[lang] = new RegExp(alternatives.join('|'), 'gu');
+    return phraseMatchers[lang];
+  }
+  function translateKnownPhrases(value, lang) {
+    const pattern = phraseMatcher(lang);
+    if (!pattern) return value;
+    pattern.lastIndex = 0;
+    return value.replace(pattern, match => maps[lang].get(match) || match);
   }
 
   function translateValue(raw, lang = language) {

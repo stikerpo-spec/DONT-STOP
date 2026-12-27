@@ -1,0 +1,60 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+
+function fakeElement() {
+  return {
+    nodeType: 1, tagName: 'HTML',
+    hasAttribute: () => false, getAttribute: () => null, setAttribute: () => {},
+    querySelectorAll: () => []
+  };
+}
+const document = {
+  readyState: 'complete',
+  documentElement: fakeElement(),
+  body: fakeElement(),
+  addEventListener: () => {},
+  querySelectorAll: () => [],
+  getElementById: () => null,
+  createTreeWalker: () => ({ nextNode: () => null })
+};
+const store = new Map();
+const localStorage = {
+  getItem: key => store.has(key) ? store.get(key) : null,
+  setItem: (key, value) => store.set(key, String(value))
+};
+class MutationObserver { constructor(callback) { this.callback = callback; } observe() {} }
+class CustomEvent { constructor(type, options = {}) { this.type = type; this.detail = options.detail; } }
+const window = { dispatchEvent: () => {}, addEventListener: () => {} };
+const context = vm.createContext({
+  window, document, localStorage, MutationObserver, CustomEvent,
+  Node: { TEXT_NODE: 3, ELEMENT_NODE: 1 },
+  NodeFilter: { SHOW_TEXT: 4 },
+  console
+});
+new vm.Script(fs.readFileSync('i18n.js', 'utf8'), { filename: 'i18n.js' }).runInContext(context);
+const i18n = window.DontStopI18n;
+assert.ok(i18n, 'I18n API must be exposed');
+
+const home = 'Weiche dem Verkehr aus, sammle Coins und entdecke neue Welten. Wie weit kommst du, ohne getroffen zu werden?';
+i18n.setLanguage('en');
+assert.equal(i18n.translate(home), 'Dodge traffic, collect coins and explore new worlds. How far can you go without getting hit?');
+i18n.setLanguage('fr');
+assert.equal(i18n.translate(home), 'Évitez la circulation, ramassez des pièces et découvrez de nouveaux mondes. Jusqu’où irez-vous sans être touché ?');
+i18n.setLanguage('de');
+assert.equal(i18n.translate('Choose language'), 'Sprache auswählen');
+
+const node = { nodeType: 3, nodeValue: 'Die Belohnungen werden durchgemischt …' };
+i18n.setLanguage('en');
+i18n.translateTree(node);
+assert.equal(node.nodeValue, 'Mixing the rewards …');
+// Simulate a game script reusing the very same text node for a new message.
+node.nodeValue = 'Truhe geöffnet: 500 Coins';
+i18n.translateTree(node);
+assert.equal(node.nodeValue, 'Chest opened: 500 Coins');
+i18n.setLanguage('fr');
+i18n.translateTree(node);
+assert.equal(node.nodeValue, 'Coffre ouvert : 500 pièces');
+
+console.log('i18n regression checks passed: EN / DE / FR, dynamic messages and reused text nodes.');
