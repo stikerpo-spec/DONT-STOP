@@ -564,7 +564,7 @@
       if ((match = value.match(/^DON’T STOP Version (.+) ist bereit\.$/i))) return 'La version ' + match[1] + ' de DON’T STOP est prête.';
       if ((match = value.match(/^UPDATE (.+)$/i))) return 'MISE À JOUR ' + match[1];
     }
-    return value;
+    return undefined;
   }
 
   const phraseEntries = Object.create(null);
