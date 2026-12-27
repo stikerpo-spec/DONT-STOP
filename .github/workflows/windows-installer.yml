@@ -51,16 +51,27 @@ jobs:
           path: dist/DONT-STOP-Setup.exe
           if-no-files-found: error
           overwrite: true
-      - name: Publish Windows release
+      - name: Publish versioned Windows release and update current download
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
-          $tag = 'windows-latest'
           $repo = $env:GITHUB_REPOSITORY
-          $versioned = "dist/DONT-STOP-Setup-v$env:APP_VERSION-build${env:GITHUB_RUN_NUMBER}.exe"
+          $versionTag = "windows-v$env:APP_VERSION-build$env:GITHUB_RUN_NUMBER"
+          $stableTag = 'windows-latest'
+          $versioned = "dist/DONT-STOP-Setup-v$env:APP_VERSION-build$env:GITHUB_RUN_NUMBER.exe"
           $stable = 'dist/DONT-STOP-Setup.exe'
-          gh release delete $tag --repo $repo --cleanup-tag --yes 2>$null
-          if ($LASTEXITCODE -ne 0) { $LASTEXITCODE = 0 }
-          gh release create $tag $versioned $stable --repo $repo --title 'DONT STOP Windows' --notes "DONT STOP $env:APP_VERSION" --latest=false
+          $title = "DON'T STOP Windows v$env:APP_VERSION (Build $env:GITHUB_RUN_NUMBER)"
+          gh release view $versionTag --repo $repo *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $versionTag $versioned --repo $repo --clobber
+          } else {
+            gh release create $versionTag $versioned --repo $repo --title $title --notes-file CHANGELOG.md --latest=false
+          }
+          gh release view $stableTag --repo $repo *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $stableTag $versioned $stable --repo $repo --clobber
+          } else {
+            gh release create $stableTag $versioned $stable --repo $repo --title 'DONT STOP Windows (Current)' --notes-file CHANGELOG.md --latest=false
+          }
