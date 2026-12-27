@@ -59,13 +59,13 @@ jobs:
           test -s www/terms.html
           test -s www/privacy.html
           for f in www/*.html; do
-            grep -o 'src="[^"]*\.js[^\"]*"' "$f" | sed -E 's/src="([^\"]+)">/\1/' | while read -r src; do
+            while IFS= read -r src; do
               case "$src" in
                 http*) ;;
                 ./*) test -s "www/${src#./}" ;;
                 *) test -s "www/$src" ;;
               esac
-            done
+            done < <(grep -oE 'src="[^"]+\\.js[^"]*"|src=[^ >]+\\.js[^ >]*' "$f" | sed -E 's/^src=//; s/^"//; s/"$//; s/\\?.*$//' || true)
           done
       - name: Create Android project
         run: npx cap add android
