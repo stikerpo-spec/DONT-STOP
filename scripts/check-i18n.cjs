@@ -56,6 +56,10 @@ assert.equal(i18n.translate('TAGESAUFTRAG'), 'DAILY CONTRACT');
 assert.equal(i18n.translate('COMBO-MASTER'), 'COMBO MASTER');
 i18n.setLanguage('de');
 assert.equal(i18n.translate('SPIEL PAUSIEREN'), 'SPIEL PAUSIEREN');
+assert.equal(i18n.translate('☀️ CLEAR'), '☀️ KLAR');
+assert.equal(i18n.translate('⚡ PERFECT DODGE! +3'), '⚡ PERFEKTES AUSWEICHEN! +3');
+i18n.setLanguage('fr');
+assert.equal(i18n.translate('🌧️ RAIN'), '🌧️ PLUIE');
 
 for (const page of ['index.html', 'game.html']) {
   const html = fs.readFileSync(page, 'utf8');
