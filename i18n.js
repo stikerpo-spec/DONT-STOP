@@ -321,6 +321,62 @@
     ['Deutsch','Deutsch','Deutsch'],
     ['Français','Français','Français']
   ];
+  rows.push(...[
+    ['GAME SETTINGS','Game settings','Spieleinstellungen'],
+    ['Choose how you want to experience DON’T STOP. Your preferences are saved on this device.','Choose how you want to experience DON’T STOP. Your preferences are saved on this device.','Choisissez votre expérience de DON’T STOP. Vos préférences sont enregistrées sur cet appareil.'],
+    ['Choose language','Choose language','Choisir la langue'],
+    ['← BACK TO MAIN MENU','← BACK TO MAIN MENU','← RETOUR AU MENU PRINCIPAL'],
+    ['▶ BACK TO GAME','▶ BACK TO GAME','▶ RETOUR AU JEU'],
+    ['CURRENT LANGUAGE','CURRENT LANGUAGE','LANGUE ACTUELLE'],
+    ['DON’T STOP · PLAYER PREFERENCES','DON’T STOP · PLAYER PREFERENCES','DON’T STOP · PRÉFÉRENCES DU JOUEUR'],
+    ['RUNS PLAYED','RUNS PLAYED','COURSES JOUÉES'],
+    ['BEST','BEST','RECORD'],
+    ['SCORE','SCORE','SCORE'],
+    ['DAILY CHALLENGE','DAILY CHALLENGE','DÉFI QUOTIDIEN'],
+    ['HARDCORE','HARDCORE','HARDCORE'],
+    ['RNG DROP','RNG DROP','BUTIN ALÉATOIRE'],
+    ['STARTER DROP','STARTER DROP','BUTIN DE DÉPART'],
+    ['RARE DROP','RARE DROP','BUTIN RARE'],
+    ['EPIC DROP','EPIC DROP','BUTIN ÉPIQUE'],
+    ['MYTHIC DROP','MYTHIC DROP','BUTIN MYTHIQUE'],
+    ['WOODEN CHEST','WOODEN CHEST','COFFRE EN BOIS'],
+    ['GOLDEN CHEST','GOLDEN CHEST','COFFRE EN OR'],
+    ['DIAMOND CHEST','DIAMOND CHEST','COFFRE EN DIAMANT'],
+    ['MYTHIC CHEST','MYTHIC CHEST','COFFRE MYTHIQUE'],
+    ['SEASON LEVEL','SEASON LEVEL','NIVEAU DE SAISON'],
+    ['XP','XP','XP'],
+    ['COIN-MAGNET','COIN MAGNET','AIMANT À PIÈCES'],
+    ['SLOW-MOTION','SLOW MOTION','RALENTI'],
+    ['JUMP-BOOST','JUMP BOOST','BOOST DE SAUT'],
+    ['FIRST STEPS','FIRST STEPS','PREMIERS PAS'],
+    ['UNTOUCHABLE','UNTOUCHABLE','INTouchable'],
+    ['SPEED DEMON','SPEED DEMON','DÉMON DE VITESSE'],
+    ['PRESTIGE MASTER','PRESTIGE MASTER','MAÎTRE DU PRESTIGE'],
+    ['THE IMPOSSIBLE','THE IMPOSSIBLE','L’IMPOSSIBLE'],
+    ['NEON CITY','NEON CITY','NEON CITY'],
+    ['LANGUAGES & SETTINGS','LANGUAGES & SETTINGS','LANGUES ET PARAMÈTRES'],
+    ['DON’T STOP now supports English, German and French across the game.','DON’T STOP now supports English, German and French across the game.','DON’T STOP prend désormais en charge l’anglais, l’allemand et le français dans tout le jeu.'],
+    ['English is now the default language for new players.','English is now the default language for new players.','L’anglais est désormais la langue par défaut pour les nouveaux joueurs.'],
+    ['Open Settings from the home screen, game HUD or garage to choose English, Deutsch or Français.','Open Settings from the home screen, game HUD or garage to choose English, Deutsch or Français.','Ouvrez les paramètres depuis l’écran d’accueil, l’interface de jeu ou le garage pour choisir English, Deutsch ou Français.'],
+    ['Your selection is saved on this device and stays active when you move between screens or restart the game.','Your selection is saved on this device and stays active when you move between screens or restart the game.','Votre choix est enregistré sur cet appareil et reste actif lorsque vous changez d’écran ou redémarrez le jeu.'],
+    ['FULL GAME LOCALIZATION','FULL GAME LOCALIZATION','LOCALISATION COMPLÈTE DU JEU'],
+    ['The home screen, game HUD, garage, chests, missions, rewards and update dialogs now follow your selected language.','The home screen, game HUD, garage, chests, missions, rewards and update dialogs now follow your selected language.','L’écran d’accueil, l’interface de jeu, le garage, les coffres, les missions, les récompenses et les fenêtres de mise à jour utilisent désormais la langue choisie.'],
+    ['Gameplay feedback, lane warnings, hit messages, chest rolls and unlock animations are localized.','Gameplay feedback, lane warnings, hit messages, chest rolls and unlock animations are localized.','Les retours de jeu, alertes de voie, messages d’impact, tirages de coffres et animations de déblocage sont traduits.'],
+    ['Level, upgrade, mission, achievement and admin testing labels are translated.','Level, upgrade, mission, achievement and admin testing labels are translated.','Les libellés des niveaux, améliorations, missions, succès et outils de test admin sont traduits.'],
+    ['Number formatting follows the selected language.','Number formatting follows the selected language.','Le format des nombres suit la langue sélectionnée.'],
+    ['SAVE DATA & COMPATIBILITY','SAVE DATA & COMPATIBILITY','SAUVEGARDES ET COMPATIBILITÉ'],
+    ['Your existing game progress stays safe while the new language system is added.','Your existing game progress stays safe while the new language system is added.','Votre progression actuelle est préservée avec l’ajout du nouveau système de langues.'],
+    ['Coins, gems, levels, runners, trails, upgrades and saved runs are not reset.','Coins, gems, levels, runners, trails, upgrades and saved runs are not reset.','Les pièces, gemmes, niveaux, coureurs, traînées, améliorations et courses sauvegardées ne sont pas réinitialisés.'],
+    ['Language preference is stored separately from gameplay progress.','Language preference is stored separately from gameplay progress.','La préférence de langue est enregistrée séparément de la progression du jeu.'],
+    ['Windows and Android builds include the same language settings.','Windows and Android builds include the same language settings.','Les versions Windows et Android incluent les mêmes paramètres de langue.'],
+    ['English is now the default language throughout the game.','English is now the default language throughout the game.','L’anglais est désormais la langue par défaut dans tout le jeu.'],
+    ['Choose English, German or French at any time in Settings.','Choose English, German or French at any time in Settings.','Choisissez l’anglais, l’allemand ou le français à tout moment dans les paramètres.'],
+    ['Your language choice is saved on this device and used across the home screen, gameplay, garage and update screens.','Your language choice is saved on this device and used across the home screen, gameplay, garage and update screens.','Votre choix de langue est enregistré sur cet appareil et utilisé dans l’accueil, le jeu, le garage et les écrans de mise à jour.'],
+    ['The selected language is saved on this device and shared across the home screen, garage, gameplay and update dialogs.','The selected language is saved on this device and shared across the home screen, garage, gameplay and update dialogs.','La langue sélectionnée est enregistrée sur cet appareil et utilisée dans l’accueil, le garage, le jeu et les fenêtres de mise à jour.'],
+    ['Existing coins, gems, levels, runners, trails, upgrades and saved runs are preserved.','Existing coins, gems, levels, runners, trails, upgrades and saved runs are preserved.','Les pièces, gemmes, niveaux, coureurs, traînées, améliorations et courses sauvegardées sont conservés.'],
+    ['Language preference is stored separately from gameplay progress.','Language preference is stored separately from gameplay progress.','La préférence de langue est enregistrée séparément de la progression du jeu.'],
+    ['Windows and Android builds include the same language settings.','Windows and Android builds include the same language settings.','Les versions Windows et Android proposent les mêmes paramètres de langue.']
+  ]);
 
   for (const [de, en, fr] of rows) {
     maps.en.set(de, en);
@@ -400,10 +456,10 @@
   }
 
   function translateValue(raw, lang = language) {
-    if (!raw || !VALID.has(lang)) return raw;
+    if (!raw || !raw.trim() || !VALID.has(lang)) return raw;
     const leading = (raw.match(/^\s*/) || [''])[0];
     const trailing = (raw.match(/\s*$/) || [''])[0];
-    const core = raw.slice(leading.length, raw.length - trailing.length || undefined);
+    const core = raw.slice(leading.length, raw.length - trailing.length);
     const translated = dynamicTranslate(core, lang) || maps[lang].get(core) || core;
     return leading + translated + trailing;
   }
