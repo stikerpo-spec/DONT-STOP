@@ -411,6 +411,27 @@
     ['GARAGE & FORTSCHRITT', 'GARAGE & PROGRESSION', 'GARAGE & PROGRESSION']
   );
 
+  rows.push(
+    ['SCHNELL', 'FAST', 'RAPIDE'],
+    ['HART', 'HARD', 'DIFFICILE'],
+    ['EXTREM', 'EXTREME', 'EXTRÊME'],
+    ['NERVEN', 'NERVE-RACKING', 'INTENSE'],
+    ['RISKANT', 'RISKY', 'RISQUÉ'],
+    ['MASTER', 'MASTER', 'MAÎTRE'],
+    ['INSANE', 'INSANE', 'DÉMENT'],
+    ['NIGHTMARE', 'NIGHTMARE', 'CAUCHEMAR'],
+    ['OVERLOAD', 'OVERLOAD', 'SURCHARGE'],
+    ['MERCILESS', 'MERCILESS', 'SANS PITIÉ'],
+    ['GODLIKE', 'GODLIKE', 'DIVIN'],
+    ['LEGEND', 'LEGEND', 'LÉGENDE'],
+    ['ULTIMATE', 'ULTIMATE', 'ULTIME'],
+    ['RICH', 'RICH', 'RICHE'],
+    ['MILLIONAIRE', 'MILLIONAIRE', 'MILLIONNAIRE'],
+    ['FREIGESCHALTET', 'UNLOCKED', 'DÉBLOQUÉ'],
+    ['AKTIVE WELT', 'ACTIVE WORLD', 'MONDE ACTUEL'],
+    ['DEIN MENÜ', 'YOUR MENU', 'VOTRE MENU']
+  );
+
   for (const [de, en, fr] of rows) {
     maps.en.set(de, en);
     maps.de.set(en, de);
