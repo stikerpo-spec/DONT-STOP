@@ -401,8 +401,13 @@
   function currentLanguage() {
     try {
       const value = localStorage.getItem(STORAGE_KEY);
-      return VALID.has(value) ? value : 'en';
-    } catch { return 'en'; }
+      if (VALID.has(value)) return value;
+    } catch {}
+    try {
+      const saved = window.DontStopSave?.read?.();
+      if (saved?.settings?.languageCustom === true && VALID.has(saved.settings.language)) return saved.settings.language;
+    } catch {}
+    return 'en';
   }
   let language = currentLanguage();
   const originalText = new WeakMap();
@@ -551,6 +556,10 @@
     if (!VALID.has(next)) return;
     language = next;
     try { localStorage.setItem(STORAGE_KEY, next); } catch {}
+    try {
+      const current = window.DontStopSave?.read?.() || {};
+      window.DontStopSave?.set?.({ settings: { ...(current.settings || {}), language: next, languageCustom: true } });
+    } catch {}
     document.documentElement.lang = LOCALE[next];
     translateTree(document.documentElement);
     updateLanguageButtons();
