@@ -605,33 +605,39 @@
 
   function translateValue(raw, lang = language) {
     if (!raw || !raw.trim() || !VALID.has(lang)) return raw;
-    const leading = (raw.match(/^\s*/) || [''])[0];
-    const trailing = (raw.match(/\s*$/) || [''])[0];
+    const leading = (raw.match(/^\\s*/) || [''])[0];
+    const trailing = (raw.match(/\\s*$/) || [''])[0];
     const core = raw.slice(leading.length, raw.length - trailing.length);
-    const translated = dynamicTranslate(core, lang) || maps[lang].get(core) || core;
+    const exact = dynamicTranslate(core, lang) ?? maps[lang].get(core);
+    const translated = exact ?? translateKnownPhrases(core, lang);
     return leading + translated + trailing;
   }
-
   function translateNode(node) {
     if (!node || node.nodeType !== Node.TEXT_NODE) return;
-    if (!originalText.has(node)) originalText.set(node, node.nodeValue);
-    const translated = translateValue(originalText.get(node));
-    if (node.nodeValue !== translated) node.nodeValue = translated;
+    const current = node.nodeValue ?? '';
+    const previous = originalText.get(node);
+    // When game code reuses a text node, treat the changed text as fresh source.
+    const source = !previous ? current : current === previous.rendered ? previous.source : current;
+    const translated = translateValue(source);
+    if (current !== translated) node.nodeValue = translated;
+    originalText.set(node, { source, rendered: translated });
   }
-
   function translateAttributes(element) {
     if (!element || element.nodeType !== Node.ELEMENT_NODE) return;
     const names = ['aria-label', 'placeholder', 'title', 'alt'];
+    if (element.tagName === 'META' && element.name === 'description') names.push('content');
     let originals = originalAttributes.get(element);
     if (!originals) { originals = {}; originalAttributes.set(element, originals); }
     for (const name of names) {
       if (!element.hasAttribute(name)) continue;
-      if (!(name in originals)) originals[name] = element.getAttribute(name);
-      const translated = translateValue(originals[name]);
-      if (element.getAttribute(name) !== translated) element.setAttribute(name, translated);
+      const current = element.getAttribute(name);
+      const previous = originals[name];
+      const source = !previous ? current : current === previous.rendered ? previous.source : current;
+      const translated = translateValue(source);
+      if (current !== translated) element.setAttribute(name, translated);
+      originals[name] = { source, rendered: translated };
     }
   }
-
   function translateTree(root) {
     if (!root) return;
     if (root.nodeType === Node.TEXT_NODE) { translateNode(root); return; }
@@ -640,7 +646,7 @@
     let node;
     while ((node = walker.nextNode())) translateNode(node);
     if (root.nodeType === Node.ELEMENT_NODE) {
-      for (const el of root.querySelectorAll('[aria-label],[placeholder],[title],[alt]')) translateAttributes(el);
+      for (const el of root.querySelectorAll('[aria-label],[placeholder],[title],[alt],meta[name="description"]')) translateAttributes(el);
     }
   }
 
@@ -681,7 +687,7 @@
         }
       }
     });
-    observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['aria-label','placeholder','title','alt'] });
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['aria-label','placeholder','title','alt','content'] });
     window.__dontStopI18nObserver = observer;
   }
 
