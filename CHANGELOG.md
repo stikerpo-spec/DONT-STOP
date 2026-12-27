@@ -1,10 +1,13 @@
 # DON’T STOP – Änderungsprotokoll
 
-## Version 1.3.22
+## Version 1.3.23 – Gameplay & Garage überarbeitet
 
-- Windows- und Android-Builds werden jeweils als eigene, versionierte GitHub-Releases veröffentlicht.
-- Frühere versionierte Downloads bleiben erhalten; die bisherigen „latest“-Links werden nur noch als aktuelle Download-Adressen aktualisiert.
-- Nach der Installation zeigt das Spiel beim ersten Start ein Fenster „Was ist neu?“ mit den Änderungen dieser Version.
-- Der bestehende Spielstand wird durch das Update-System nicht verändert.
+- Der Runner ist jetzt deutlich kleiner und steht korrekt auf der Straße; die Zeichnung verwendet ein einheitliches, scharfes Canvas-Koordinatensystem.
+- Spur-Anzeigen markieren freie und gefährliche Spuren und warnen rechtzeitig mit einer geschätzten Zeit bis zum Hindernis.
+- Treffer sind durch roten Bildschirmblitz, kurzes Wackeln und sichtbares Feedback erkennbar. Schild-Upgrades fangen Treffer ab.
+- Hindernisse, Coins, Sprungfenster und Reaktionszeiten wurden neu abgestimmt; höhere Level bleiben anspruchsvoll, aber besser lesbar.
+- Die Garage wurde neu aufgebaut: Level, Runner, Welten, Trails und Upgrades haben eine einheitliche Klick- und Speicherlogik.
+- Magnet, Schild, Slow-Motion, Sprung-Boost und Coin-Multiplikator wirken jetzt tatsächlich im Spiel.
+- Pausierte Runs werden korrekt gespeichert und lassen sich fortsetzen.
 
-Hinweis: Dieses Release verbessert die Update- und Download-Verwaltung. Es enthält keine neuen Spielmechaniken.
+Die vorherigen Versionen bleiben als eigene, versionierte GitHub-Releases verfügbar.
