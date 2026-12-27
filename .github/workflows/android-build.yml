@@ -166,7 +166,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: DONT-STOP-Android-${{ github.run_number }}
-          path: "DONT-STOP-v${{ env.APP_VERSION }}-build${{ env.GITHUB_RUN_NUMBER }}.apk"
+          path: "DONT-STOP-v${{ env.APP_VERSION }}-build${{ github.run_number }}.apk"
           if-no-files-found: error
       - name: Publish versioned Android release and update current download
         env:
