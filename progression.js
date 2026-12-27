@@ -2,7 +2,7 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const ADMIN_CODE = 'STIKELI';
-  const fmt = value => Math.max(0, Math.floor(Number(value) || 0)).toLocaleString('de-DE');
+  const fmt = value => window.DontStopI18n?.formatNumber(value) ?? Math.max(0, Math.floor(Number(value) || 0)).toLocaleString('en-US');
   const save = () => window.DontStopSave.read();
   const write = patch => {
     if (!window.DontStopSave.set(patch)) {

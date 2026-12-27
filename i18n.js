@@ -1,0 +1,501 @@
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'dontstop.language';
+  const VALID = new Set(['en', 'de', 'fr']);
+  const LOCALE = { en: 'en-US', de: 'de-DE', fr: 'fr-FR' };
+  const maps = { en: new Map(), de: new Map(), fr: new Map() };
+
+  // Each row is: original German text, English text, French text.
+  // German text is also the fallback source for older game content.
+  const rows = [
+    ['⚙ SETTINGS','⚙ SETTINGS','⚙ PARAMÈTRES'],
+    ['Hauptmenü','Main menu','Menu principal'],
+    ['← ZURÜCK','← BACK','← RETOUR'],
+    ['▶ SPIEL','▶ PLAY','▶ JOUER'],
+    ['🔐 ADMIN','🔐 ADMIN','🔐 ADMIN'],
+    ['GARAGE & PROGRESSION','GARAGE & PROGRESSION','GARAGE & PROGRESSION'],
+    ['DEIN FORTSCHRITT','YOUR PROGRESS','VOTRE PROGRESSION'],
+    ['Werde schneller. Weiche besser aus.','Get faster. Dodge smarter.','Gagnez en vitesse. Esquivez mieux.'],
+    ['Hier schaltest du Level, Runner und Welten frei. Verbessere deine Ausrüstung und sieh genau, was jedes Upgrade im Spiel bewirkt.','Unlock levels, runners and worlds here. Upgrade your gear and see exactly how each upgrade affects the game.','Débloquez des niveaux, des coureurs et des mondes. Améliorez votre équipement et découvrez les effets de chaque amélioration.'],
+    ['▶ RUN STARTEN','▶ START RUN','▶ LANCER UNE PARTIE'],
+    ['UPGRADES ANSEHEN ↓','VIEW UPGRADES ↓','VOIR LES AMÉLIORATIONS ↓'],
+    ['🎯 LEVEL 1–20','🎯 LEVELS 1–20','🎯 NIVEAUX 1–20'],
+    ['Schalte Level nacheinander frei. Höhere Level bringen mehr Tempo und gelegentliche Doppel-Hindernisse.','Unlock levels one by one. Higher levels bring more speed and occasional double obstacles.','Débloquez les niveaux dans l’ordre. Les niveaux supérieurs accélèrent le jeu et ajoutent parfois des obstacles doubles.'],
+    ['LOOT VAULT','LOOT VAULT','COFFRE À BUTIN'],
+    ['🎁 TRUHEN ÖFFNEN','🎁 OPEN CHESTS','🎁 OUVRIR LES COFFRES'],
+    ['Jede Truhe enthält eine zufällige Belohnung. Beobachte den Roll und finde heraus, was du ziehst.','Every chest contains a random reward. Watch the roll to see what you win.','Chaque coffre contient une récompense aléatoire. Regardez le tirage pour découvrir votre gain.'],
+    ['🧍 AVATAR GARAGE','🧍 AVATAR GARAGE','🧍 GARAGE DES AVATARS'],
+    ['Kaufe neue Runner und rüste deinen Lieblingscharakter aus. Der gewählte Runner erscheint im Spiel.','Buy new runners and equip your favourite character. Your selected runner appears in the game.','Achetez de nouveaux coureurs et équipez votre personnage préféré. Le coureur choisi apparaîtra dans le jeu.'],
+    ['🗺️ WELTEN','🗺️ WORLDS','🗺️ MONDES'],
+    ['Neue Umgebungen werden durch deinen Level-Fortschritt freigeschaltet.','New environments unlock as you progress through the levels.','De nouveaux environnements se débloquent au fil de votre progression.'],
+    ['Optische Effekte für deinen Runner. Ein Trail kann jederzeit gewechselt werden.','Visual effects for your runner. You can change your trail at any time.','Des effets visuels pour votre coureur. Vous pouvez changer de traînée à tout moment.'],
+    ['✨ TRAILS','✨ TRAILS','✨ TRAÎNÉES'],
+    ['🧰 UPGRADES','🧰 UPGRADES','🧰 AMÉLIORATIONS'],
+    ['Jedes Upgrade hat einen sichtbaren Effekt im Run. Der Preis steigt mit jedem Level.','Every upgrade has a visible effect during a run. Prices increase with each level.','Chaque amélioration a un effet visible pendant une course. Le prix augmente à chaque niveau.'],
+    ['🎁 TAGESBELOHNUNG & MISSIONEN','🎁 DAILY REWARDS & MISSIONS','🎁 RÉCOMPENSES QUOTIDIENNES & MISSIONS'],
+    ['Hol dir eine feste Tagesbelohnung und verdiene Coins mit klaren Zielen.','Claim a daily reward and earn coins by completing missions.','Récupérez une récompense quotidienne et gagnez des pièces en accomplissant des missions.'],
+    ['🎮 SPIELMODI','🎮 GAME MODES','🎮 MODES DE JEU'],
+    ['Wähle einen Modus. Jeder Modus startet direkt mit den passenden Regeln.','Choose a mode. Each mode starts with its own rules.','Choisissez un mode. Chaque mode démarre avec ses propres règles.'],
+    ['🏆 ACHIEVEMENTS','🏆 ACHIEVEMENTS','🏆 SUCCÈS'],
+    ['Deine Erfolge werden automatisch erkannt und gespeichert.','Your achievements are tracked and saved automatically.','Vos succès sont suivis et enregistrés automatiquement.'],
+    ['🌟 SEASON 1 · NEON CITY','🌟 SEASON 1 · NEON CITY','🌟 SAISON 1 · NEON CITY'],
+    ['Sammle Season-XP durch deine Runs und arbeite dich bis Level 25 hoch.','Earn season XP by playing runs and work your way up to level 25.','Gagnez de l’XP de saison pendant vos courses et progressez jusqu’au niveau 25.'],
+    ['Setze deinen normalen Fortschritt zurück und erhalte dauerhafte Gems.','Reset your regular progress and receive permanent gems.','Réinitialisez votre progression normale et recevez des gemmes permanentes.'],
+    ['LANGZEIT-FORTSCHRITT','LONG-TERM PROGRESS','PROGRESSION À LONG TERME'],
+    ['Dein Spielstand wird lokal auf diesem Gerät gespeichert. Deine Runner und Trails bleiben auch nach einem Prestige freigeschaltet.','Your save is stored locally on this device. Your runners and trails stay unlocked even after a Prestige reset.','Votre sauvegarde est stockée localement sur cet appareil. Vos coureurs et traînées restent débloqués même après un Prestige.'],
+    ['DEIN MENÜ','YOUR MENU','VOTRE MENU'],
+    ['Alles Wichtige an einem Ort.','Everything you need in one place.','Tout ce dont vous avez besoin au même endroit.'],
+    ['SPIELEN','PLAY','JOUER'],
+    ['Starte einen neuen Run und knack deinen Rekord.','Start a new run and beat your high score.','Lancez une course et battez votre record.'],
+    ['GARAGE & UPGRADES','GARAGE & UPGRADES','GARAGE & AMÉLIORATIONS'],
+    ['Verbessere deinen Runner und schalte neue Welten frei.','Upgrade your runner and unlock new worlds.','Améliorez votre coureur et débloquez de nouveaux mondes.'],
+    ['TRUHEN ÖFFNEN','OPEN CHESTS','OUVRIR LES COFFRES'],
+    ['Dreh den Loot-Roll und sichere dir zufällige Belohnungen.','Spin the loot roll and earn random rewards.','Lancez le tirage et gagnez des récompenses aléatoires.'],
+    ['DEIN FORTSCHRITT','YOUR PROGRESS','VOTRE PROGRESSION'],
+    ['AKTIVE WELT','ACTIVE WORLD','MONDE ACTUEL'],
+    ['BESTZEIT','BEST TIME','MEILLEUR TEMPS'],
+    ['FORTSCHRITT ANSEHEN ↗','VIEW PROGRESS ↗','VOIR LA PROGRESSION ↗'],
+    ['TAGESBELOHNUNG','DAILY REWARD','RÉCOMPENSE QUOTIDIENNE'],
+    ['Deine Belohnung wartet','Your reward is waiting','Votre récompense vous attend'],
+    ['Hol dir heute deinen Daily Reward.','Claim your daily reward today.','Récupérez votre récompense du jour.'],
+    ['REWARD ANSEHEN ↗','VIEW REWARD ↗','VOIR LA RÉCOMPENSE ↗'],
+    ['RUN FORTSETZEN','RESUME RUN','REPRENDRE LA COURSE'],
+    ['Heute bereits abgeholt ✓','Already claimed today ✓','Déjà récupérée aujourd’hui ✓'],
+    ['Morgen gibt es den nächsten Daily Reward.','Your next daily reward will be available tomorrow.','Votre prochaine récompense quotidienne sera disponible demain.'],
+    ['Tage Daily-Streak · heute abholen.','day daily streak · claim yours today.','jours de série quotidienne · récupérez-la aujourd’hui.'],
+    ['OFFIZIELLER DOWNLOAD','OFFICIAL DOWNLOAD','TÉLÉCHARGEMENT OFFICIEL'],
+    ['SPIEL HERUNTERLADEN','DOWNLOAD THE GAME','TÉLÉCHARGER LE JEU'],
+    ['Wähle die Version für dein Gerät.','Choose the version for your device.','Choisissez la version pour votre appareil.'],
+    ['Installiere DON’T STOP auf deinem PC und starte direkt deinen nächsten Run.','Install DON’T STOP on your PC and jump straight into your next run.','Installez DON’T STOP sur votre PC et lancez directement votre prochaine course.'],
+    ['WINDOWS HERUNTERLADEN','DOWNLOAD FOR WINDOWS','TÉLÉCHARGER POUR WINDOWS'],
+    ['Installiere die Android-App und spiele DON’T STOP auch unterwegs.','Install the Android app and play DON’T STOP wherever you go.','Installez l’application Android et jouez à DON’T STOP où que vous soyez.'],
+    ['ANDROID HERUNTERLADEN','DOWNLOAD FOR ANDROID','TÉLÉCHARGER POUR ANDROID'],
+    ['Nutzungsbedingungen','Terms of Service','Conditions d’utilisation'],
+    ['Datenschutzerklärung','Privacy Policy','Politique de confidentialité'],
+    ['ALLE VERSIONEN & ÄNDERUNGSPROTOKOLLE ↗','ALL VERSIONS & CHANGELOGS ↗','TOUTES LES VERSIONS ET NOTES DE VERSION ↗'],
+    ['HAUPTMENÜ','MAIN MENU','MENU PRINCIPAL'],
+    ['DON’T STOP Spielarena',"DON’T STOP game arena","Arène de jeu DON’T STOP"],
+    ['Nach links','Move left','Aller à gauche'],
+    ['Nach rechts','Move right','Aller à droite'],
+    ['Springen','Jump','Sauter'],
+    ['GESPEICHERT','SAVED','ENREGISTRÉ'],
+    ['SAVE FEHLER','SAVE ERROR','ERREUR DE SAUVEGARDE'],
+    ['LINKS','LEFT','GAUCHE'],
+    ['MITTE','MIDDLE','CENTRE'],
+    ['RECHTS','RIGHT','DROITE'],
+    ['FREI','CLEAR','LIBRE'],
+    ['GEFAHR','DANGER','DANGER'],
+    ['SPURÜBERSICHT · GELB = COIN · ROT = HINDERNIS','LANE OVERVIEW · YELLOW = COIN · RED = OBSTACLE','APERÇU DES VOIES · JAUNE = PIÈCE · ROUGE = OBSTACLE'],
+    ['ACHTUNG','WARNING','ATTENTION'],
+    ['BIS ZUM HINDERNIS','UNTIL OBSTACLE','AVANT L’OBSTACLE'],
+    ['WECHSLE NACH','MOVE TO','ALLEZ À'],
+    ['SCHILD AKTIV','SHIELD ACTIVE','BOUCLIER ACTIVÉ'],
+    ['ÜBRIG','REMAINING','RESTANT'],
+    ['GETROFFEN!','HIT!','TOUCHÉ !'],
+    ['DU WURDEST GETROFFEN','YOU WERE HIT','VOUS AVEZ ÉTÉ TOUCHÉ'],
+    ['COIN-MAGNET · COIN GESAMMELT','COIN MAGNET · COIN COLLECTED','AIMANT À PIÈCES · PIÈCE RAMASSÉE'],
+    ['+ COIN','+ COIN','+ PIÈCE'],
+    ['PERFEKT AUSGEWICHEN','PERFECT DODGE','ESQUIVE PARFAITE'],
+    ['NEUER REKORD!','NEW HIGH SCORE!','NOUVEAU RECORD !'],
+    ['Coins gesammelt:','Coins collected:','Pièces collectées :'],
+    ['Ausgewichen:','Dodged:','Esquives :'],
+    ['Schilde genutzt:','Shields used:','Boucliers utilisés :'],
+    ['Run gespeichert. Drücke RUN FORTSETZEN.','Run saved. Press RESUME RUN.','Course sauvegardée. Appuyez sur REPRENDRE LA COURSE.'],
+    ['Gespeicherter Run: Level','Saved run: Level','Course sauvegardée : niveau'],
+    ['Sekunden','seconds','secondes'],
+    ['Weiche echten Straßenhindernissen aus, sammle Coins und werde immer besser.','Dodge realistic traffic obstacles, collect coins and keep improving.','Évitez les obstacles de circulation, ramassez des pièces et progressez.'],
+    ['RUN FORTSETZEN','RESUME RUN','REPRENDRE'],
+    ['PC: ← → / A D · Springen: ↑ / W / Leertaste · Handy: Buttons oder Wischen','PC: ← → / A D · Jump: ↑ / W / Space · Mobile: buttons or swipe','PC : ← → / A D · Saut : ↑ / W / Espace · Mobile : boutons ou balayage'],
+    ['Grafik konnte nicht initialisiert werden.','Graphics could not be initialized.','Impossible d’initialiser les graphismes.'],
+    ['NOCHMAL','PLAY AGAIN','REJOUER'],
+    ['NORMAL','NORMAL','NORMAL'],
+    ['SCHNELL','FAST','RAPIDE'],
+    ['HART','HARD','DIFFICILE'],
+    ['EXTREM','EXTREME','EXTRÊME'],
+    ['NERVEN','NERVE-RACKING','INTENSE'],
+    ['RISKANT','RISKY','RISQUÉ'],
+    ['LEVEL','LEVEL','NIVEAU'],
+    ['PUNKTE','SCORE','SCORE'],
+    ['COIN-MULTIPLIKATOR','COIN MULTIPLIER','MULTIPLICATEUR DE PIÈCES'],
+    ['Mehr Coins für eingesammelte Münzen und erfolgreiche Ausweichmanöver.','Earn more coins from collected coins and successful dodges.','Gagnez plus de pièces grâce aux pièces ramassées et aux esquives réussies.'],
+    ['Bis zu 4× Coin-Belohnung.','Up to 4× coin rewards.','Jusqu’à 4× de récompenses en pièces.'],
+    ['COIN-MAGNET','COIN MAGNET','AIMANT À PIÈCES'],
+    ['Sammelt Coins auch aus einer benachbarten Spur ein.','Collects coins from an adjacent lane too.','Ramasse aussi les pièces dans une voie adjacente.'],
+    ['Sammelt Coins aus Nachbarspuren.','Collects coins from adjacent lanes.','Ramasse les pièces dans les voies voisines.'],
+    ['SCHILD','SHIELD','BOUCLIER'],
+    ['Fängt einen Treffer pro Schild-Level und Run ab.','Blocks one hit per shield level in each run.','Bloque un impact par niveau de bouclier et par course.'],
+    ['Ein zusätzlicher Treffer-Puffer pro Level.','One additional hit buffer per level.','Une protection supplémentaire par niveau.'],
+    ['Bremst das Spiel kurz, wenn ein Hindernis in deiner Spur nahekommt.','Briefly slows the game when an obstacle approaches your lane.','Ralentit brièvement le jeu lorsqu’un obstacle approche de votre voie.'],
+    ['Mehr Zeit bei nahenden Hindernissen.','More time to react to approaching obstacles.','Plus de temps pour réagir aux obstacles qui approchent.'],
+    ['Verlängert deinen Sprung und hilft beim Überwinden von Hindernissen.','Extends your jump to help clear obstacles.','Prolonge votre saut pour franchir les obstacles.'],
+    ['Längeres Sprungfenster.','Longer jump window.','Fenêtre de saut prolongée.'],
+    ['Der klassische Runner.','The classic runner.','Le coureur classique.'],
+    ['Ein schneller Look für deine Runs.','A fast look for your runs.','Un style rapide pour vos courses.'],
+    ['Der Coin-Sammler.','The coin collector.','Le collectionneur de pièces.'],
+    ['Leise und schnell unterwegs.','Quiet and quick on the move.','Silencieux et rapide.'],
+    ['Ein Runner aus der Zukunft.','A runner from the future.','Un coureur venu du futur.'],
+    ['Ein seltener Endgame-Runner.','A rare endgame runner.','Un coureur rare de fin de jeu.'],
+    ['Die klassische Startwelt.','The classic starting world.','Le monde de départ classique.'],
+    ['Neon und Nachtverkehr.','Neon lights and nighttime traffic.','Néons et circulation nocturne.'],
+    ['Sandige Straßen und warme Farben.','Sandy roads and warm colours.','Routes sablonneuses et couleurs chaudes.'],
+    ['Schnee, Kälte und klare Sicht.','Snow, cold and clear visibility.','Neige, froid et visibilité dégagée.'],
+    ['Eine futuristische Stadt.','A futuristic city.','Une ville futuriste.'],
+    ['Die letzte freischaltbare Welt.','The final unlockable world.','Le dernier monde à débloquer.'],
+    ['100 AUSWEICHMANÖVER','100 DODGES','100 ESQUIVES'],
+    ['Weiche insgesamt 100 Hindernissen aus.','Dodge 100 obstacles in total.','Esquivez 100 obstacles au total.'],
+    ['500 AUSWEICHMANÖVER','500 DODGES','500 ESQUIVES'],
+    ['Weiche insgesamt 500 Hindernissen aus.','Dodge 500 obstacles in total.','Esquivez 500 obstacles au total.'],
+    ['Sammle 5.000 Coins.','Collect 5,000 coins.','Ramassez 5 000 pièces.'],
+    ['ZWEI MINUTEN','TWO MINUTES','DEUX MINUTES'],
+    ['Spiele insgesamt 120 Sekunden.','Play for a total of 120 seconds.','Jouez pendant 120 secondes au total.'],
+    ['Erreiche 10.000 Punkte in einem Run.','Reach 10,000 points in a single run.','Atteignez 10 000 points en une seule course.'],
+    ['Schalte Level 10 frei.','Unlock level 10.','Débloquez le niveau 10.'],
+    ['Schalte Level 20 frei.','Unlock level 20.','Débloquez le niveau 20.'],
+    ['Starte deinen ersten Run.','Complete your first run.','Terminez votre première course.'],
+    ['Besitze 100.000 Coins.','Own 100,000 coins.','Possédez 100 000 pièces.'],
+    ['Besitze 1.000.000 Coins.','Own 1,000,000 coins.','Possédez 1 000 000 pièces.'],
+    ['Weiche 100 Hindernissen aus.','Dodge 100 obstacles.','Esquivez 100 obstacles.'],
+    ['Erreiche 10.000 Punkte.','Reach 10,000 points.','Atteignez 10 000 points.'],
+    ['Erreiche Prestige 10.','Reach Prestige 10.','Atteignez le Prestige 10.'],
+    ['Kostenloser Einstieg.','Free starting level.','Niveau de départ gratuit.'],
+    ['Mehr Tempo, aber noch viel Platz zum Reagieren.','More speed, but still plenty of time to react.','Plus de vitesse, mais encore du temps pour réagir.'],
+    ['Schnellere Runs und gelegentliche Doppel-Hindernisse.','Faster runs and occasional double obstacles.','Courses plus rapides et parfois des obstacles doubles.'],
+    ['Für erfahrene Runner: präzise Spurwechsel sind wichtig.','For experienced runners: precise lane changes are essential.','Pour les coureurs expérimentés : les changements de voie précis sont essentiels.'],
+    ['AUSGEWÄHLT','SELECTED','SÉLECTIONNÉ'],
+    ['AUSWÄHLEN','SELECT','SÉLECTIONNER'],
+    ['FREISCHALTEN','UNLOCK','DÉBLOQUER'],
+    ['GESPERRT','LOCKED','VERROUILLÉ'],
+    ['ALS NÄCHSTES','UP NEXT','SUIVANT'],
+    ['FREI','UNLOCKED','DÉBLOQUÉ'],
+    ['KOSTENLOS','FREE','GRATUIT'],
+    ['Freigeschaltet','Unlocked','Débloqué'],
+    ['AUSGERÜSTET','EQUIPPED','ÉQUIPÉ'],
+    ['AUSRÜSTEN','EQUIP','ÉQUIPER'],
+    ['KAUFEN','BUY','ACHETER'],
+    ['WELT AUSWÄHLEN','SELECT WORLD','CHOISIR LE MONDE'],
+    ['🔒 GESPERRT','🔒 LOCKED','🔒 VERROUILLÉ'],
+    ['MAXIMAL AUSGEBAUT','FULLY UPGRADED','AMÉLIORATION MAXIMALE'],
+    ['MAX LEVEL','MAX LEVEL','NIVEAU MAX'],
+    ['UPGRADE KAUFEN','BUY UPGRADE','ACHETER L’AMÉLIORATION'],
+    ['TRUHE ÖFFNEN','OPEN CHEST','OUVRIR LE COFFRE'],
+    ['ZU WENIG COINS','NOT ENOUGH COINS','PAS ASSEZ DE PIÈCES'],
+    ['KOSTEN','COST','COÛT'],
+    ['Coins oder seltene Gems. Jeder Öffnungsvorgang ist zufällig.','Coins or rare gems. Every chest opening is random.','Pièces ou gemmes rares. Chaque ouverture est aléatoire.'],
+    ['+ seltene Gems','+ rare gems','+ gemmes rares'],
+    ['Tage in Folge · Tagesbelohnung','day streak · daily reward','jours de série · récompense quotidienne'],
+    ['HEUTE ABGEHOLT','CLAIMED TODAY','RÉCUPÉRÉE AUJOURD’HUI'],
+    ['REWARD ABHOLEN','CLAIM REWARD','RÉCUPÉRER LA RÉCOMPENSE'],
+    ['ERLEDIGT','COMPLETED','TERMINÉ'],
+    ['BELOHNUNG HOLEN','CLAIM REWARD','RÉCUPÉRER LA RÉCOMPENSE'],
+    ['Eine tägliche Herausforderung mit einem festen Level. Dein Bestwert wird gespeichert.','A daily challenge with a fixed level. Your best score is saved.','Un défi quotidien avec un niveau fixe. Votre meilleur score est enregistré.'],
+    ['Keine Upgrades im Run. Hier zählt deine Reaktion.','No upgrades during the run. Your reflexes are what count.','Aucune amélioration pendant la course. Seuls vos réflexes comptent.'],
+    ['Bester Score:','Best score:','Meilleur score :'],
+    ['STARTEN','START','DÉMARRER'],
+    ['Spiele Runs, sammle XP und arbeite dich bis zum Season-Level 25 hoch.','Play runs, collect XP and work your way up to Season Level 25.','Jouez, gagnez de l’XP et progressez jusqu’au niveau de saison 25.'],
+    ['Ab Level 20 kannst du neu starten und dauerhafte Gems erhalten. Deine freigeschalteten Runner und Trails bleiben erhalten.','At level 20, you can start over and earn permanent gems. Your unlocked runners and trails will remain yours.','Au niveau 20, vous pouvez recommencer et gagner des gemmes permanentes. Vos coureurs et traînées débloqués seront conservés.'],
+    ['Aktuelles Prestige','Current Prestige','Prestige actuel'],
+    ['LEVEL 20 BENÖTIGT','LEVEL 20 REQUIRED','NIVEAU 20 REQUIS'],
+    ['PRESTIGE STARTEN','START PRESTIGE','LANCER LE PRESTIGE'],
+    ['Der Admin-Code ist leider falsch.','The admin code is incorrect.','Le code admin est incorrect.'],
+    ['Admin-Bereich freigeschaltet.','Admin area unlocked.','Espace admin déverrouillé.'],
+    ['Gib einen Betrag von 1 bis 100.000.000 Coins ein.','Enter an amount between 1 and 100,000,000 coins.','Saisissez un montant entre 1 et 100 000 000 pièces.'],
+    ['Der Coin-Stand wäre zu hoch.','That coin balance would be too high.','Le solde de pièces serait trop élevé.'],
+    ['Speichern fehlgeschlagen. Prüfe den freien Speicherplatz deines Geräts.','Could not save. Check the available storage space on your device.','Échec de l’enregistrement. Vérifiez l’espace disponible sur votre appareil.'],
+    ['Mission bereits eingelöst.','Mission already claimed.','Mission déjà récupérée.'],
+    ['Mission ist noch nicht abgeschlossen.','Mission is not complete yet.','La mission n’est pas encore terminée.'],
+    ['Mission geschafft:','Mission completed:','Mission terminée :'],
+    ['Deine Tagesbelohnung hast du bereits abgeholt.','You have already claimed your daily reward.','Vous avez déjà récupéré votre récompense quotidienne.'],
+    ['Dieses Upgrade ist bereits auf MAX.','This upgrade is already at MAX.','Cette amélioration est déjà au MAX.'],
+    ['Level','Level','Niveau'],
+    ['ausgewählt.','selected.','sélectionné.'],
+    ['freigeschaltet.','unlocked.','débloqué.'],
+    ['Schalte zuerst das vorherige Level frei.','Unlock the previous level first.','Débloquez d’abord le niveau précédent.'],
+    ['Diese Welt wird ab Level','This world unlocks at level','Ce monde se débloque au niveau'],
+    ['Du brauchst','You need','Vous avez besoin de'],
+    ['Coins.','coins.','pièces.'],
+    ['verbessert.','upgraded.','amélioré.'],
+    ['ausgerüstet.','equipped.','équipé.'],
+    ['TRUHEN-GEWINN:','CHEST REWARD:','GAIN DU COFFRE :'],
+    ['Truhe geöffnet:','Chest opened:','Coffre ouvert :'],
+    ['Die Belohnungen werden durchgemischt …','Mixing the rewards …','Mélange des récompenses…'],
+    ['DEIN GEWINN WIRD ERMITTELT','DETERMINING YOUR REWARD','DÉTERMINATION DE VOTRE GAIN'],
+    ['DAS IST IN DEINER TRUHE GEWESEN','HERE’S WHAT WAS IN YOUR CHEST','VOICI CE QUE CONTENAIT VOTRE COFFRE'],
+    ['GEWINN GESICHERT','REWARD SECURED','GAIN SÉCURISÉ'],
+    ['DU HAST GEWONNEN','YOU WON','VOUS AVEZ GAGNÉ'],
+    ['Deine Belohnung wurde deinem Konto gutgeschrieben.','Your reward has been added to your account.','Votre récompense a été ajoutée à votre compte.'],
+    ['WEITER','CONTINUE','CONTINUER'],
+    ['Prestige','Prestige','Prestige'],
+    ['starten? Coins, Level und Upgrades werden zurückgesetzt. Runner und Trails bleiben erhalten.','start? Coins, levels and upgrades will be reset. Runners and trails will remain unlocked.','démarrer ? Les pièces, niveaux et améliorations seront réinitialisés. Les coureurs et les traînées resteront débloqués.'],
+    ['PRESTIGE','PRESTIGE','PRESTIGE'],
+    ['erreicht · +','reached · +','atteint · +'],
+    ['Gems.','gems.','gemmes.'],
+    ['NEUES GEBIET FREIGESCHALTET','NEW AREA UNLOCKED','NOUVELLE ZONE DÉBLOQUÉE'],
+    ['LEVEL 5 ERREICHT','LEVEL 5 REACHED','NIVEAU 5 ATTEINT'],
+    ['Eine neue Welt wartet auf dich.','A new world is waiting for you.','Un nouveau monde vous attend.'],
+    ['WELT ENTDECKEN','EXPLORE WORLD','DÉCOUVRIR LE MONDE'],
+    ['Schließen','Close','Fermer'],
+    ['DON’T STOP · DEVELOPER TOOLS','DON’T STOP · DEVELOPER TOOLS','DON’T STOP · OUTILS DE DÉVELOPPEMENT'],
+    ['ADMIN CODE','ADMIN CODE','CODE ADMIN'],
+    ['Admin-Code','Admin code','Code admin'],
+    ['FREISCHALTEN','UNLOCK','DÉBLOQUER'],
+    ['Gib deinen Admin-Code ein, um den Testbereich freizuschalten.','Enter your admin code to unlock the testing area.','Saisissez votre code admin pour déverrouiller la zone de test.'],
+    ['🪙 COINS VERGEBEN','🪙 GIVE COINS','🪙 AJOUTER DES PIÈCES'],
+    ['Gib dir Coins, um Runner, Upgrades und Truhen schneller zu testen.','Add coins to test runners, upgrades and chests faster.','Ajoutez des pièces pour tester plus rapidement les coureurs, améliorations et coffres.'],
+    ['COIN-BETRAG','COIN AMOUNT','MONTANT DE PIÈCES'],
+    ['z. B. 100000','e.g. 100000','ex. 100000'],
+    ['COINS GUTSCHREIBEN','ADD COINS','AJOUTER DES PIÈCES'],
+    ['Nur für lokale Tests. Die Freischaltung gilt bis zum Neuladen dieser Seite.','For local testing only. Access remains unlocked until this page is reloaded.','Pour les tests locaux uniquement. L’accès reste déverrouillé jusqu’au rechargement de cette page.'],
+    ['Grafik konnte nicht initialisiert werden.','Graphics could not be initialized.','Impossible d’initialiser les graphismes.'],
+    ['WAS IST NEU?','WHAT’S NEW?','QUOI DE NEUF ?'],
+    ['UPDATE INSTALLIERT','UPDATE INSTALLED','MISE À JOUR INSTALLÉE'],
+    ['ist bereit.','is ready.','est prête.'],
+    ['ÄNDERUNGEN','CHANGES','MODIFICATIONS'],
+    ['Fehlerbehebungen und Verbesserungen.','Bug fixes and improvements.','Corrections de bugs et améliorations.'],
+    ['MEHR INFOS  +','MORE DETAILS  +','PLUS DE DÉTAILS  +'],
+    ['WENIGER INFOS  −','FEWER DETAILS  −','MOINS DE DÉTAILS  −'],
+    ['Weitere Informationen zu diesem Update.','More information about this update.','Plus d’informations sur cette mise à jour.'],
+    ['ALLES KLAR · WEITER','GOT IT · CONTINUE','COMPRIS · CONTINUER'],
+    ['UPDATE WIRD INSTALLIERT','INSTALLING UPDATE','INSTALLATION DE LA MISE À JOUR'],
+    ['Neue Version','New version','Nouvelle version'],
+    ['Update wird vorbereitet …','Preparing update …','Préparation de la mise à jour…'],
+    ['Bitte schließe das Spiel nicht.','Please do not close the game.','Ne fermez pas le jeu.'],
+    ['Update-Fortschritt','Update progress','Progression de la mise à jour'],
+    ['Dein Spielstand bleibt erhalten · Bitte warte, bis der Balken voll ist.','Your save will be kept · Please wait until the bar is full.','Votre sauvegarde sera conservée · Attendez que la barre soit pleine.'],
+    ['Update wird geladen …','Downloading update …','Téléchargement de la mise à jour…'],
+    ['UPDATE FEHLGESCHLAGEN','UPDATE FAILED','ÉCHEC DE LA MISE À JOUR'],
+    ['Das Spiel wurde nicht aktualisiert. Prüfe deine Verbindung und versuche es erneut.','The game was not updated. Check your connection and try again.','Le jeu n’a pas été mis à jour. Vérifiez votre connexion et réessayez.'],
+    ['FEHLER','ERROR','ERREUR'],
+    ['Unbekannter Fehler','Unknown error','Erreur inconnue'],
+    ['UPDATE ERNEUT VERSUCHEN','TRY UPDATE AGAIN','RÉESSAYER LA MISE À JOUR'],
+    ['Dein bisheriger Spielstand bleibt erhalten.','Your existing save will be kept.','Votre sauvegarde actuelle sera conservée.'],
+    ['UPDATE LÄDT…','DOWNLOADING UPDATE…','TÉLÉCHARGEMENT…'],
+    ['Update wird vorbereitet …','Preparing update …','Préparation de la mise à jour…'],
+    [' von ',' of ',' sur '],
+    [' geladen',' downloaded',' téléchargés'],
+    ['Update-Datei wird heruntergeladen …','Downloading update file …','Téléchargement du fichier de mise à jour…'],
+    ['UPDATE WIRD GELADEN','DOWNLOADING UPDATE','TÉLÉCHARGEMENT DE LA MISE À JOUR'],
+    ['Die neue Android-Version wird heruntergeladen …','The new Android version is downloading …','La nouvelle version Android est en cours de téléchargement…'],
+    ['DOWNLOAD ABGESCHLOSSEN','DOWNLOAD COMPLETE','TÉLÉCHARGEMENT TERMINÉ'],
+    ['Android öffnet jetzt den System-Installer. Bitte bestätige dort die Installation.','Android will now open the system installer. Please confirm the installation there.','Android va ouvrir l’installateur système. Confirmez l’installation.'],
+    ['Nach der Installation kannst du DON’T STOP über „Öffnen“ starten.','After installation, you can launch DON’T STOP by tapping “Open”.','Après l’installation, vous pourrez lancer DON’T STOP en appuyant sur « Ouvrir ».'],
+    ['INSTALLATION WIRD GESTARTET','STARTING INSTALLATION','DÉMARRAGE DE L’INSTALLATION'],
+    ['Die neue Version wird eingerichtet. DON’T STOP startet danach automatisch neu.','The new version is being installed. DON’T STOP will restart automatically afterwards.','La nouvelle version est en cours d’installation. DON’T STOP redémarrera automatiquement ensuite.'],
+    ['Die neue Windows-Version wird heruntergeladen …','The new Windows version is downloading …','La nouvelle version Windows est en cours de téléchargement…'],
+    ['UPDATE WIRD GEÖFFNET','OPENING UPDATE','OUVERTURE DE LA MISE À JOUR'],
+    ['Der Download wird im Browser gestartet.','The download is starting in your browser.','Le téléchargement démarre dans votre navigateur.'],
+    ['DOWNLOAD GEÖFFNET','DOWNLOAD OPENED','TÉLÉCHARGEMENT OUVERT'],
+    ['Bitte installiere die heruntergeladene Version.','Please install the downloaded version.','Installez la version téléchargée.'],
+    ['Der automatische Neustart ist nur in der installierten App verfügbar.','Automatic restart is only available in the installed app.','Le redémarrage automatique est uniquement disponible dans l’application installée.'],
+    ['Zu viele Weiterleitungen beim Update.','Too many redirects during the update.','Trop de redirections pendant la mise à jour.'],
+    ['Ungültige Update-URL.','Invalid update URL.','URL de mise à jour invalide.'],
+    ['Update-Quelle wurde aus Sicherheitsgründen abgelehnt.','The update source was rejected for security reasons.','La source de mise à jour a été refusée pour des raisons de sécurité.'],
+    ['Update-Download fehlgeschlagen (HTTP','Update download failed (HTTP','Échec du téléchargement (HTTP'],
+    ['Windows-Updater ist nur unter Windows verfügbar.','The Windows updater is only available on Windows.','Le programme de mise à jour Windows est uniquement disponible sous Windows.'],
+    ['UPDATE','UPDATE','MISE À JOUR'],
+    ['RUN THE CITY.','RUN THE CITY.','PARCOUREZ LA VILLE.'],
+    ['COINS','COINS','PIÈCES'],
+    ['GEMS','GEMS','GEMMES'],
+    ['BEST SCORE','BEST SCORE','MEILLEUR SCORE'],
+    ['RUNS GESPIELT','RUNS PLAYED','COURSES JOUÉES'],
+    ['HINDERNISSE GEMIEDEN','OBSTACLES DODGED','OBSTACLES ÉVITÉS'],
+    ['PRESTIGE','PRESTIGE','PRESTIGE'],
+    ['LEVEL ROAD','LEVEL ROAD','PARCOURS DES NIVEAUX'],
+    ['DAILY DROP','DAILY DROP','RÉCOMPENSE DU JOUR'],
+    ['CHOOSE YOUR NEXT MOVE','CHOOSE YOUR NEXT MOVE','CHOISISSEZ VOTRE PROCHAIN MOUVEMENT'],
+    ['NEON CITY · ENDLESS RUNNER','NEON CITY · ENDLESS RUNNER','NEON CITY · RUNNER SANS FIN'],
+    ['SEASON 01 · NEON CITY','SEASON 01 · NEON CITY','SAISON 01 · NEON CITY'],
+    ['OFFICIAL RELEASE FEED','OFFICIAL RELEASE FEED','FIL DES MISES À JOUR OFFICIELLES'],
+    ['A new language selector is now available in Settings.','A new language selector is now available in Settings.','Un sélecteur de langue est désormais disponible dans les paramètres.'],
+    ['English is the default language; German and French can be selected at any time.','English is the default language; German and French can be selected at any time.','L’anglais est la langue par défaut ; l’allemand et le français peuvent être choisis à tout moment.'],
+    ['Your selected language is saved on this device and shared across the home screen, garage, gameplay and update dialogs.','Your selected language is saved on this device and shared across the home screen, garage, gameplay and update dialogs.','La langue choisie est enregistrée sur cet appareil et utilisée dans l’accueil, le garage, le jeu et les fenêtres de mise à jour.'],
+    ['LANGUAGES & SETTINGS','LANGUAGES & SETTINGS','LANGUES ET PARAMÈTRES'],
+    ['LANGUAGE','LANGUAGE','LANGUE'],
+    ['Choose the language used throughout the game.','Choose the language used throughout the game.','Choisissez la langue utilisée dans tout le jeu.'],
+    ['Your choice is saved automatically on this device.','Your choice is saved automatically on this device.','Votre choix est automatiquement enregistré sur cet appareil.'],
+    ['CURRENT LANGUAGE','CURRENT LANGUAGE','LANGUE ACTUELLE'],
+    ['Language updated successfully.','Language updated successfully.','Langue mise à jour.'],
+    ['Back to main menu','Back to main menu','Retour au menu principal'],
+    ['Back to game','Back to game','Retour au jeu'],
+    ['English','English','English'],
+    ['Deutsch','Deutsch','Deutsch'],
+    ['Français','Français','Français']
+  ];
+
+  for (const [de, en, fr] of rows) {
+    maps.en.set(de, en);
+    maps.de.set(en, de);
+    maps.fr.set(de, fr);
+    maps.fr.set(en, fr);
+  }
+
+  function currentLanguage() {
+    try {
+      const value = localStorage.getItem(STORAGE_KEY);
+      return VALID.has(value) ? value : 'en';
+    } catch { return 'en'; }
+  }
+  let language = currentLanguage();
+  const originalText = new WeakMap();
+  const originalAttributes = new WeakMap();
+
+  function dynamicTranslate(value, lang) {
+    let match;
+    if (lang === 'en') {
+      if ((match = value.match(/^Level (\d+) ausgewählt\.$/i))) return 'Level ' + match[1] + ' selected.';
+      if ((match = value.match(/^Level (\d+) freigeschaltet\.$/i))) return 'Level ' + match[1] + ' unlocked.';
+      if ((match = value.match(/^Level (\d+) verbessert\.$/i))) return 'Level ' + match[1] + ' upgraded.';
+      if ((match = value.match(/^Level (\d+)$/i))) return 'Level ' + match[1];
+      if ((match = value.match(/^Du brauchst (.+) Coins\.$/i))) return 'You need ' + match[1] + ' coins.';
+      if ((match = value.match(/^(.+) ausgerüstet\.$/i))) return match[1] + ' equipped.';
+      if ((match = value.match(/^(\d+) Treffer-Puffer$/i))) return match[1] + ' hit buffers';
+      if ((match = value.match(/^(\d+) Tage in Folge · Tagesbelohnung$/i))) return match[1] + '-day streak · daily reward';
+      if ((match = value.match(/^(\d+) Tage Daily-Streak · heute abholen\.$/i))) return match[1] + '-day daily streak · claim yours today.';
+      if ((match = value.match(/^\+([\d.,]+) Coins warten$/i))) return '+' + match[1] + ' coins waiting';
+      if ((match = value.match(/^ADMIN: \+(.+) Coins gutgeschrieben\.$/i))) return 'ADMIN: +' + match[1] + ' coins added.';
+      if ((match = value.match(/^🎁 \+(.+) Coins\.$/i))) return '🎁 +' + match[1] + ' coins.';
+      if ((match = value.match(/^Mission geschafft: \+(.+) Coins\.$/i))) return 'Mission completed: +' + match[1] + ' coins.';
+      if ((match = value.match(/^TRUHEN-GEWINN: (.+)$/i))) return 'CHEST REWARD: ' + match[1];
+      if ((match = value.match(/^Truhe geöffnet: (.+)$/i))) return 'Chest opened: ' + match[1];
+      if ((match = value.match(/^(.+) auf Level (\d+) verbessert\.$/i))) return match[1] + ' upgraded to level ' + match[2] + '.';
+      if ((match = value.match(/^Diese Welt wird ab Level (\d+) freigeschaltet\.$/i))) return 'This world unlocks at level ' + match[1] + '.';
+      if ((match = value.match(/^LEVEL (\d+) ERREICHT$/i))) return 'LEVEL ' + match[1] + ' REACHED';
+      if ((match = value.match(/^LEVEL (\d+) · (.+)$/i))) return 'LEVEL ' + match[1] + ' · ' + (maps.en.get(match[2]) || match[2]);
+      if ((match = value.match(/^Gespeicherter Run: Level (\d+) · (.+) Sekunden · (.+) Coins\.$/i))) return 'Saved run: Level ' + match[1] + ' · ' + match[2] + ' seconds · ' + match[3] + ' coins.';
+      if ((match = value.match(/^ACHTUNG · (.+) s BIS ZUM HINDERNIS$/i))) return 'WARNING · ' + match[1] + ' s UNTIL OBSTACLE';
+      if ((match = value.match(/^ACHTUNG · (.+) s · WECHSLE NACH (.+)$/i))) return 'WARNING · ' + match[1] + ' s · MOVE TO ' + (maps.en.get(match[2]) || match[2]);
+      if ((match = value.match(/^PERFEKT AUSGEWICHEN · COMBO (\d+)$/i))) return 'PERFECT DODGE · COMBO ' + match[1];
+      if ((match = value.match(/^SCHILD AKTIV · (\d+) ÜBRIG$/i))) return 'SHIELD ACTIVE · ' + match[1] + ' REMAINING';
+      if ((match = value.match(/^([\d.,]+) von ([\d.,]+) geladen$/i))) return match[1] + ' of ' + match[2] + ' downloaded';
+      if ((match = value.match(/^Neue Version (.+) ist bereit\.$/i))) return 'New version ' + match[1] + ' is ready.';
+    }
+    if (lang === 'fr') {
+      if ((match = value.match(/^Level (\d+) ausgewählt\.$/i))) return 'Niveau ' + match[1] + ' sélectionné.';
+      if ((match = value.match(/^Level (\d+) freigeschaltet\.$/i))) return 'Niveau ' + match[1] + ' débloqué.';
+      if ((match = value.match(/^Level (\d+) verbessert\.$/i))) return 'Niveau ' + match[1] + ' amélioré.';
+      if ((match = value.match(/^Du brauchst (.+) Coins\.$/i))) return 'Vous avez besoin de ' + match[1] + ' pièces.';
+      if ((match = value.match(/^(.+) ausgerüstet\.$/i))) return match[1] + ' équipé.';
+      if ((match = value.match(/^(\d+) Treffer-Puffer$/i))) return match[1] + ' protections contre les impacts';
+      if ((match = value.match(/^(\d+) Tage in Folge · Tagesbelohnung$/i))) return 'Série de ' + match[1] + ' jours · récompense quotidienne';
+      if ((match = value.match(/^(\d+) Tage Daily-Streak · heute abholen\.$/i))) return 'Série quotidienne de ' + match[1] + ' jours · récupérez-la aujourd’hui.';
+      if ((match = value.match(/^\+([\d.,]+) Coins warten$/i))) return '+' + match[1] + ' pièces en attente';
+      if ((match = value.match(/^ADMIN: \+(.+) Coins gutgeschrieben\.$/i))) return 'ADMIN : +' + match[1] + ' pièces ajoutées.';
+      if ((match = value.match(/^🎁 \+(.+) Coins\.$/i))) return '🎁 +' + match[1] + ' pièces.';
+      if ((match = value.match(/^Mission geschafft: \+(.+) Coins\.$/i))) return 'Mission terminée : +' + match[1] + ' pièces.';
+      if ((match = value.match(/^TRUHEN-GEWINN: (.+)$/i))) return 'GAIN DU COFFRE : ' + match[1];
+      if ((match = value.match(/^Truhe geöffnet: (.+)$/i))) return 'Coffre ouvert : ' + match[1];
+      if ((match = value.match(/^(.+) auf Level (\d+) verbessert\.$/i))) return match[1] + ' amélioré au niveau ' + match[2] + '.';
+      if ((match = value.match(/^Diese Welt wird ab Level (\d+) freigeschaltet\.$/i))) return 'Ce monde se débloque au niveau ' + match[1] + '.';
+      if ((match = value.match(/^LEVEL (\d+) ERREICHT$/i))) return 'NIVEAU ' + match[1] + ' ATTEINT';
+      if ((match = value.match(/^LEVEL (\d+) · (.+)$/i))) return 'NIVEAU ' + match[1] + ' · ' + (maps.fr.get(match[2]) || match[2]);
+      if ((match = value.match(/^Gespeicherter Run: Level (\d+) · (.+) Sekunden · (.+) Coins\.$/i))) return 'Course sauvegardée : niveau ' + match[1] + ' · ' + match[2] + ' secondes · ' + match[3] + ' pièces.';
+      if ((match = value.match(/^ACHTUNG · (.+) s BIS ZUM HINDERNIS$/i))) return 'ATTENTION · ' + match[1] + ' s AVANT L’OBSTACLE';
+      if ((match = value.match(/^ACHTUNG · (.+) s · WECHSLE NACH (.+)$/i))) return 'ATTENTION · ' + match[1] + ' s · ALLEZ À ' + (maps.fr.get(match[2]) || match[2]);
+      if ((match = value.match(/^PERFEKT AUSGEWICHEN · COMBO (\d+)$/i))) return 'ESQUIVE PARFAITE · COMBO ' + match[1];
+      if ((match = value.match(/^SCHILD AKTIV · (\d+) ÜBRIG$/i))) return 'BOUCLIER ACTIVÉ · ' + match[1] + ' RESTANT';
+      if ((match = value.match(/^([\d.,]+) von ([\d.,]+) geladen$/i))) return match[1] + ' sur ' + match[2] + ' téléchargés';
+      if ((match = value.match(/^Neue Version (.+) ist bereit\.$/i))) return 'La nouvelle version ' + match[1] + ' est prête.';
+    }
+    return value;
+  }
+
+  function translateValue(raw, lang = language) {
+    if (!raw || !VALID.has(lang)) return raw;
+    const leading = (raw.match(/^\s*/) || [''])[0];
+    const trailing = (raw.match(/\s*$/) || [''])[0];
+    const core = raw.slice(leading.length, raw.length - trailing.length || undefined);
+    const translated = dynamicTranslate(core, lang) || maps[lang].get(core) || core;
+    return leading + translated + trailing;
+  }
+
+  function translateNode(node) {
+    if (!node || node.nodeType !== Node.TEXT_NODE) return;
+    if (!originalText.has(node)) originalText.set(node, node.nodeValue);
+    const translated = translateValue(originalText.get(node));
+    if (node.nodeValue !== translated) node.nodeValue = translated;
+  }
+
+  function translateAttributes(element) {
+    if (!element || element.nodeType !== Node.ELEMENT_NODE) return;
+    const names = ['aria-label', 'placeholder', 'title', 'alt'];
+    let originals = originalAttributes.get(element);
+    if (!originals) { originals = {}; originalAttributes.set(element, originals); }
+    for (const name of names) {
+      if (!element.hasAttribute(name)) continue;
+      if (!(name in originals)) originals[name] = element.getAttribute(name);
+      const translated = translateValue(originals[name]);
+      if (element.getAttribute(name) !== translated) element.setAttribute(name, translated);
+    }
+  }
+
+  function translateTree(root) {
+    if (!root) return;
+    if (root.nodeType === Node.TEXT_NODE) { translateNode(root); return; }
+    if (root.nodeType === Node.ELEMENT_NODE) translateAttributes(root);
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) translateNode(node);
+    if (root.nodeType === Node.ELEMENT_NODE) {
+      for (const el of root.querySelectorAll('[aria-label],[placeholder],[title],[alt]')) translateAttributes(el);
+    }
+  }
+
+  function updateLanguageButtons() {
+    document.querySelectorAll('[data-language]').forEach(button => {
+      const active = button.getAttribute('data-language') === language;
+      button.classList.toggle('selected', active);
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    const output = document.getElementById('currentLanguage');
+    if (output) output.textContent = language === 'en' ? 'English' : language === 'de' ? 'Deutsch' : 'Français';
+    const note = document.getElementById('languageSavedNote');
+    if (note) note.textContent = translateValue('Your choice is saved automatically on this device.');
+  }
+
+  function setLanguage(next) {
+    if (!VALID.has(next)) return;
+    language = next;
+    try { localStorage.setItem(STORAGE_KEY, next); } catch {}
+    document.documentElement.lang = LOCALE[next];
+    translateTree(document.documentElement);
+    updateLanguageButtons();
+    window.dispatchEvent(new CustomEvent('dontstop:languagechange', { detail: { language: next } }));
+  }
+
+  function observe() {
+    if (!document.body || window.__dontStopI18nObserver) return;
+    const observer = new MutationObserver(records => {
+      for (const record of records) {
+        if (record.type === 'characterData') translateNode(record.target);
+        else {
+          record.addedNodes.forEach(node => translateTree(node));
+          if (record.type === 'attributes') translateAttributes(record.target);
+        }
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['aria-label','placeholder','title','alt'] });
+    window.__dontStopI18nObserver = observer;
+  }
+
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-language]');
+    if (button) setLanguage(button.getAttribute('data-language'));
+  });
+
+  window.DontStopI18n = {
+    get language() { return language; },
+    setLanguage,
+    translate: value => translateValue(String(value ?? '')),
+    formatNumber: value => Math.max(0, Math.floor(Number(value) || 0)).toLocaleString(LOCALE[language]),
+    translateTree
+  };
+
+  document.documentElement.lang = LOCALE[language];
+  observe();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => { translateTree(document.body); updateLanguageButtons(); }, { once: true });
+  } else {
+    translateTree(document.body);
+    updateLanguageButtons();
+  }
+})();

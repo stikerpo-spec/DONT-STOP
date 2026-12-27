@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#07101d">
+  <meta name="description" content="DON'T STOP game settings and language preferences.">
+  <title>DON'T STOP · Settings</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <style>
+    :root{color-scheme:dark;--bg:#060b16;--panel:#101d31;--line:rgba(160,207,255,.15);--text:#f4f8ff;--muted:#9db0ca;--cyan:#5be3ef;--blue:#55bfff;--purple:#8d72ff}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;padding:clamp(16px,4vw,36px);background:radial-gradient(ellipse at 12% 0%,rgba(53,128,208,.2),transparent 40%),radial-gradient(ellipse at 95% 22%,rgba(108,70,223,.16),transparent 38%),linear-gradient(180deg,#071120,#050914 75%);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+    .shell{width:min(760px,100%);margin:0 auto}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:26px}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:1000;letter-spacing:-.05em;font-size:21px}
+    .brand img{width:48px;height:48px;border-radius:14px}
+    .brand small{display:block;color:#86a1bd;font-size:9px;letter-spacing:.18em;margin-top:3px}
+    a{color:inherit;text-decoration:none}
+    .back{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:rgba(11,25,44,.85);font-size:10px;font-weight:950;letter-spacing:.08em}
+    .hero{padding:clamp(24px,5vw,40px);border:1px solid rgba(100,199,255,.23);border-radius:25px;background:linear-gradient(145deg,rgba(18,42,69,.96),rgba(8,18,34,.98));box-shadow:0 25px 65px rgba(0,0,0,.3)}
+    .kicker{color:#7ee5f5;font-size:10px;font-weight:950;letter-spacing:.2em}
+    h1{margin:12px 0 8px;font-size:clamp(28px,6vw,42px);letter-spacing:-.06em}
+    .intro{margin:0;color:#a8bdd5;font-size:13px;line-height:1.6}
+    .section{margin-top:24px;padding:22px;border:1px solid var(--line);border-radius:18px;background:rgba(7,17,31,.72)}
+    .section h2{margin:0 0 6px;font-size:17px}
+    .section p{margin:0;color:var(--muted);font-size:12px;line-height:1.55}
+    .languages{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+    .language{min-height:74px;padding:13px;border:1px solid rgba(150,198,245,.18);border-radius:14px;background:linear-gradient(145deg,#132944,#0a1729);color:var(--text);font:900 13px Inter,system-ui,sans-serif;cursor:pointer;transition:transform .15s,border-color .15s,background .15s}
+    .language:hover{transform:translateY(-2px);border-color:rgba(91,227,239,.5)}
+    .language.selected{border-color:rgba(91,227,239,.75);background:linear-gradient(145deg,rgba(36,120,151,.36),rgba(28,38,77,.95));box-shadow:0 0 0 1px rgba(91,227,239,.16),0 12px 28px rgba(25,142,180,.12)}
+    .language span{display:block;margin-bottom:7px;font-size:20px}
+    .current{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding:13px 15px;border:1px solid rgba(91,227,239,.18);border-radius:12px;background:rgba(29,125,155,.1);font-size:10px;font-weight:950;letter-spacing:.1em}
+    .current strong{color:var(--cyan);font-size:13px;letter-spacing:0}
+    .saved{min-height:18px;margin-top:10px!important;color:#79e3bc!important;font-size:11px!important}
+    .footer{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+    @media(max-width:520px){.top{align-items:flex-start}.languages{grid-template-columns:1fr}.language{display:flex;align-items:center;gap:12px;min-height:60px;text-align:left}.language span{margin:0}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="top">
+      <div class="brand"><img src="./icon.svg" alt="DON'T STOP"><div>DON'T STOP<small>LANGUAGES & SETTINGS</small></div></div>
+      <a class="back" href="./index.html">← BACK</a>
+    </header>
+    <section class="hero">
+      <div class="kicker">DON'T STOP · PLAYER PREFERENCES</div>
+      <h1>GAME SETTINGS</h1>
+      <p class="intro">Choose how you want to experience DON'T STOP. Your preferences are saved on this device.</p>
+      <section class="section" aria-labelledby="languageHeading">
+        <h2 id="languageHeading">LANGUAGE</h2>
+        <p>Choose the language used throughout the game. Your choice is saved automatically on this device.</p>
+        <div class="languages" role="group" aria-label="Choose language">
+          <button class="language" type="button" data-language="en"><span>🇬🇧</span>English</button>
+          <button class="language" type="button" data-language="de"><span>🇩🇪</span>Deutsch</button>
+          <button class="language" type="button" data-language="fr"><span>🇫🇷</span>Français</button>
+        </div>
+        <div class="current"><span>CURRENT LANGUAGE</span><strong id="currentLanguage">English</strong></div>
+        <p id="languageSavedNote" class="saved" aria-live="polite">Your choice is saved automatically on this device.</p>
+      </section>
+      <div class="footer"><a class="back" href="./index.html">← BACK TO MAIN MENU</a><a class="back" href="./game.html">▶ BACK TO GAME</a></div>
+    </section>
+  </main>
+  <script src="./i18n.js"></script>
+</body>
+</html>

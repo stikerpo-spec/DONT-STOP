@@ -1,14 +1,16 @@
-# DON’T STOP – Änderungsprotokoll
+# DON'T STOP — Version 1.3.28
 
-## Version 1.3.27 – Update-Fortschritt
+## LANGUAGES & SETTINGS
+- English is now the default language throughout the game.
+- Added a language settings page with English, German and French.
+- Language preference is saved on the device and stays active across the home screen, gameplay, garage and update dialogs.
 
-### UPDATE-SCREEN
-- Neuer Vollbild-Updatebildschirm mit Statusmeldungen und Fortschrittsbalken.
-- Prozentanzeige und geladene Dateigröße basieren auf dem echten Downloadfortschritt.
-- Windows startet nach erfolgreicher Installation automatisch mit der neuen Version neu.
-- Android öffnet nach abgeschlossenem Download den System-Installer und erfordert dessen Installationsbestätigung.
+## FULL GAME LOCALIZATION
+- Translated the home screen, gameplay HUD, lane guidance, feedback messages, garage, chests, worlds, upgrades, missions, achievements and developer testing panel.
+- Localized update progress, installation messages and the “What's New?” dialog.
+- Number formatting now follows the selected language.
 
-### VORHERIGE VERSION
-- Automatischer Neustart nach Windows-Updates.
-- Admin-Testbereich zum Gutschreiben von Coins.
-- Animierte Truhen-Rolls und Welt-Freischaltungen.
+## SAVE DATA & COMPATIBILITY
+- Existing coins, gems, levels, runners, trails, upgrades and saved runs are preserved.
+- Language preference is stored separately from gameplay progress.
+- Added the settings page and language runtime to both Windows and Android build bundles.

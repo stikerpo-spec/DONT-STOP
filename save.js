@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const BASE_KEY='dont-stop-save-v2', LEGACY_KEYS=['dont-stop-save-v1'];
-  const defaults={version:2,playerName:'Player',level:1,unlockedLevels:[1],selectedLevel:1,xp:0,coins:0,gems:0,bestScore:0,bestTime:0,bestCombo:0,inventory:[],equipped:{},achievements:[],missions:{},missionClaimed:{},upgrades:{},ownedCharacters:['starter'],ownedTrails:['none'],progression:{world:'city',prestige:0,dailyStreak:0,dailyClaimedAt:'',highestLevel:1,character:'starter',trail:'none'},season:{},settings:{music:true,sfx:true,haptics:true,graphics:'high',language:'de'},progress:{},updatedAt:Date.now()};
+  const defaults={version:2,playerName:'Player',level:1,unlockedLevels:[1],selectedLevel:1,xp:0,coins:0,gems:0,bestScore:0,bestTime:0,bestCombo:0,inventory:[],equipped:{},achievements:[],missions:{},missionClaimed:{},upgrades:{},ownedCharacters:['starter'],ownedTrails:['none'],progression:{world:'city',prestige:0,dailyStreak:0,dailyClaimedAt:'',highestLevel:1,character:'starter',trail:'none'},season:{},settings:{music:true,sfx:true,haptics:true,graphics:'high',language:'en'},progress:{},updatedAt:Date.now()};
   const activeUser=()=>{try{return(localStorage.getItem('dontStopSessionV1')||'').trim()||'guest'}catch{return'guest'}};
   const storageKey=(u=activeUser())=>`${BASE_KEY}:${String(u||'guest').trim().toLowerCase().replace(/[^a-z0-9_-]/gi,'_').slice(0,40)||'guest'}`;
   const clone=v=>JSON.parse(JSON.stringify(v));

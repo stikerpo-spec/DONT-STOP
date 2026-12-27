@@ -11,7 +11,7 @@ if(!ctx){overlayText.textContent='Grafik konnte nicht initialisiert werden.';ret
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 const readSave=()=>{try{return window.DontStopSave?.read?.()||{};}catch{return {};}};
 const writeSave=patch=>{try{return Boolean(window.DontStopSave?.set?.(patch));}catch{return false;}};
-const fmt=n=>Math.max(0,Math.floor(Number(n)||0)).toLocaleString('de-DE');
+const fmt=n=>window.DontStopI18n?.formatNumber(n) ?? Math.max(0,Math.floor(Number(n)||0)).toLocaleString('en-US');
 const LEVEL_NAMES=['NORMAL','SCHNELL','HART','EXTREM','CHAOS','TURBO','NERVEN','RISKANT','BRUTAL','MASTER','APEX','INSANE','NIGHTMARE','OVERLOAD','MERCILESS','GODLIKE','APOCALYPSE','IMPOSSIBLE','LEGEND','ULTIMATE'];
 const WORLD_IMAGES={city:'./assets/world-city.svg',night:'./assets/world-night.svg',desert:'./assets/world-desert.svg',snow:'./assets/world-snow.svg',cyber:'./assets/world-cyber.svg',volcano:'./assets/world-volcano.svg'};
 const AVATARS={starter:'./assets/avatar-starter.svg',speedster:'./assets/avatar-speed.svg',collector:'./assets/avatar-starter.svg',ninja:'./assets/avatar-elite.svg',robot:'./assets/avatar-armor.svg',void:'./assets/avatar-elite.svg'};
