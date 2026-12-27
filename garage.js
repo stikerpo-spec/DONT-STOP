@@ -33,6 +33,22 @@
     {id:'plasma',name:'PLASMA',emoji:'💜',cost:50000},{id:'rainbow',name:'RAINBOW',emoji:'🌈',cost:150000},
     {id:'galaxy',name:'GALAXY',emoji:'🌌',cost:500000},{id:'void',name:'VOID',emoji:'🌀',cost:2500000}
   ];
+
+  const CHESTS = [
+    {id:'wood',name:'WOODEN CHEST',emoji:'🪵',tier:'STARTER DROP',cost:1200,accent:'#b98553',rewards:[
+      {type:'coins',amount:750,weight:24},{type:'coins',amount:1100,weight:30},{type:'coins',amount:1600,weight:26},{type:'coins',amount:2800,weight:15},{type:'gems',amount:5,weight:5}
+    ]},
+    {id:'gold',name:'GOLDEN CHEST',emoji:'🥇',tier:'RARE DROP',cost:12000,accent:'#f2bb51',rewards:[
+      {type:'coins',amount:7200,weight:22},{type:'coins',amount:12000,weight:32},{type:'coins',amount:18000,weight:26},{type:'coins',amount:32000,weight:15},{type:'gems',amount:15,weight:5}
+    ]},
+    {id:'diamond',name:'DIAMOND CHEST',emoji:'💎',tier:'EPIC DROP',cost:120000,accent:'#56dfff',rewards:[
+      {type:'coins',amount:76000,weight:22},{type:'coins',amount:120000,weight:30},{type:'coins',amount:185000,weight:27},{type:'coins',amount:320000,weight:16},{type:'gems',amount:40,weight:5}
+    ]},
+    {id:'mythic',name:'MYTHIC CHEST',emoji:'🔮',tier:'MYTHIC DROP',cost:1200000,accent:'#ba83ff',rewards:[
+      {type:'coins',amount:780000,weight:20},{type:'coins',amount:1200000,weight:30},{type:'coins',amount:1800000,weight:27},{type:'coins',amount:3200000,weight:18},{type:'gems',amount:125,weight:5}
+    ]}
+  ];
+
   const UPGRADES = [
     {id:'multiplier',name:'COIN-MULTIPLIKATOR',emoji:'💰',desc:'Mehr Coins für eingesammelte Münzen und erfolgreiche Ausweichmanöver.',base:250,factor:2.15,max:10,effect:'Bis zu 4× Coin-Belohnung.'},
     {id:'magnet',name:'COIN-MAGNET',emoji:'🧲',desc:'Sammelt Coins auch aus einer benachbarten Spur ein.',base:400,factor:2.05,max:8,effect:'Sammelt Coins aus Nachbarspuren.'},
@@ -82,6 +98,8 @@
       ownedCharacters:Array.from(new Set(['starter',...(s.ownedCharacters||[])])),
       ownedTrails:Array.from(new Set(['none',...(s.ownedTrails||[])])),
       missionClaimed:s.missionClaimed||{},season:{xp:0,...(s.season||{})},
+      worldUnlocksSeen:Array.isArray(s.worldUnlocksSeen)?s.worldUnlocksSeen:['city'],
+      pendingChest:s.pendingChest||null,
       statistics:{totalRuns:0,totalTime:0,totalDodges:0,...(s.statistics||{})}
     };
     write(patch);
@@ -136,6 +154,32 @@
         '<button class="action-button primary" data-action="upgrade" data-id="'+d.id+'" '+(max?'disabled':'')+'>'+(max?'MAX LEVEL':'UPGRADE KAUFEN')+'</button></article>';
     }).join('');
   }
+
+  function rewardLabel(reward) {
+    return reward.type==='gems' ? '💎 '+fmt(reward.amount)+' GEMS' : '🪙 '+fmt(reward.amount)+' COINS';
+  }
+  function randomChestReward(chest) {
+    const total=chest.rewards.reduce((sum,reward)=>sum+reward.weight,0);
+    let roll=Math.random()*total;
+    for(const reward of chest.rewards){roll-=reward.weight;if(roll<0)return {...reward};}
+    return {...chest.rewards[chest.rewards.length-1]};
+  }
+  function renderChests(s) {
+    const root=$('chests');
+    if(!root)return;
+    root.innerHTML=CHESTS.map(chest=>{
+      const canAfford=Number(s.coins||0)>=chest.cost;
+      return '<article class="chest-card chest-'+chest.id+'">'+
+        '<div class="chest-card-top"><span>'+chest.tier+'</span><span class="chest-chance">RNG DROP</span></div>'+
+        '<div class="chest-art-wrap"><div class="chest-glow"></div><div class="chest-art">'+chest.emoji+'</div><div class="chest-spark chest-spark-a"></div><div class="chest-spark chest-spark-b"></div></div>'+
+        '<h3>'+chest.name+'</h3><p>Coins oder seltene Gems. Jeder Öffnungsvorgang ist zufällig.</p>'+
+        '<div class="chest-price"><span>KOSTEN</span><strong>🪙 '+fmt(chest.cost)+'</strong></div>'+
+        '<div class="chest-reward-hint">'+chest.rewards.filter(r=>r.type==='coins').map(r=>fmt(r.amount)).join(' · ')+' Coins <span>+ seltene Gems</span></div>'+
+        '<button class="action-button chest-open-button" data-action="chest" data-id="'+chest.id+'" '+(!canAfford?'disabled':'')+'>'+(canAfford?'TRUHE ÖFFNEN':'ZU WENIG COINS')+'</button>'+
+        '</article>';
+    }).join('');
+  }
+
   function renderDaily(s) {
     const daily=dailyInfo(s),missions=$('missions');
     $('dailyMeta').innerHTML='<div class="daily-reward"><span class="shop-emoji">🎁</span><div><b>'+fmt(daily.reward)+' Coins</b><p>'+daily.streak+' Tage in Folge · Tagesbelohnung</p></div><button class="action-button primary" data-action="daily" '+(daily.claimed?'disabled':'')+'>'+(daily.claimed?'HEUTE ABGEHOLT':'REWARD ABHOLEN')+'</button></div>';
@@ -169,7 +213,7 @@
     $('gemBalance').textContent=fmt(s.gems||0);
     $('levelBalance').textContent=highestLevel(s)+' / 20';
     $('prestigeBalance').textContent=Number(s.progression?.prestige||0);
-    renderLevels(s);renderCharacters(s);renderWorlds(s);renderTrails(s);renderUpgrades(s);
+    renderLevels(s);renderCharacters(s);renderWorlds(s);renderTrails(s);renderUpgrades(s);renderChests(s);
     renderDaily(s);renderAchievements(s);renderSeason(s);renderPrestige(s);
   }
 
@@ -230,6 +274,105 @@
     claimed[id]=true;write({coins:Number(s.coins||0)+m.reward,missionClaimed:claimed});
     toast('Mission geschafft: +'+fmt(m.reward)+' Coins.');render();
   }
+
+  let chestRolling=false;
+  function showLootModal() {
+    const modal=$('lootModal');
+    if(!modal)return;
+    modal.hidden=false;
+    requestAnimationFrame(()=>modal.classList.add('visible'));
+    document.body.classList.add('modal-open');
+  }
+  function closeLootModal() {
+    const modal=$('lootModal');
+    if(!modal||chestRolling)return;
+    modal.classList.remove('visible');
+    window.setTimeout(()=>{modal.hidden=true;},220);
+    document.body.classList.remove('modal-open');
+    render();
+  }
+  function completePendingChest(silent=false) {
+    const s=save(),pending=s.pendingChest;
+    if(!pending||!pending.reward)return;
+    const reward=pending.reward;
+    const patch={pendingChest:null};
+    if(reward.type==='gems')patch.gems=Number(s.gems||0)+Number(reward.amount||0);
+    else patch.coins=Number(s.coins||0)+Number(reward.amount||0);
+    write(patch);
+    if(!silent)toast('TRUHEN-GEWINN: '+rewardLabel(reward));
+  }
+  function animateChest(chest,reward) {
+    const modal=$('lootModal'),reel=$('lootReel'),windowEl=$('lootReelWindow');
+    const title=$('lootTitle'),subtitle=$('lootSubtitle'),result=$('lootResult'),status=$('lootStatus');
+    const chestArt=$('lootChestArt'),reelWrap=$('lootReelWindow');
+    if(!modal||!reel||!windowEl){completePendingChest(true);chestRolling=false;toast('Truhe geöffnet: '+rewardLabel(reward));render();return;}
+    modal.classList.remove('result-mode');
+    modal.querySelector('.loot-dialog')?.classList.add('rolling');
+    title.textContent=chest.name;
+    subtitle.textContent='Die Belohnungen werden durchgemischt …';
+    result.hidden=true;
+    status.textContent='DEIN GEWINN WIRD ERMITTELT';
+    chestArt.textContent=chest.emoji;
+    const winnerIndex=22;
+    const sequence=Array.from({length:28},()=>randomChestReward(chest));
+    sequence[winnerIndex]=reward;
+    reel.innerHTML=sequence.map((item,index)=>
+      '<div class="loot-tile '+(item.type==='gems'?'gem-tile':'coin-tile')+'" data-index="'+index+'"><span>'+(item.type==='gems'?'💎':'🪙')+'</span><b>'+fmt(item.amount)+'</b><small>'+(item.type==='gems'?'GEMS':'COINS')+'</small></div>'
+    ).join('');
+    const close=$('lootClose');
+    if(close)close.hidden=true;
+    showLootModal();
+    const winner=reel.children[winnerIndex];
+    let completed=false;
+    const settle=()=>{
+      if(completed)return;
+      completed=true;
+      reel.removeEventListener('transitionend',onEnd);
+      modal.querySelector('.loot-dialog')?.classList.remove('rolling');
+      completePendingChest(false);
+      chestRolling=false;
+      const latest=save();
+      $('coinBalance').textContent=fmt(latest.coins||0);
+      $('gemBalance').textContent=fmt(latest.gems||0);
+      subtitle.textContent='DAS IST IN DEINER TRUHE GEWESEN';
+      status.textContent='GEWINN GESICHERT';
+      result.hidden=false;
+      result.innerHTML='<div class="loot-result-label">DU HAST GEWONNEN</div><div class="loot-result-prize">'+(reward.type==='gems'?'💎':'🪙')+'</div><strong class="loot-result-amount">'+fmt(reward.amount)+' '+(reward.type==='gems'?'GEMS':'COINS')+'</strong><p>Deine Belohnung wurde deinem Konto gutgeschrieben.</p><button id="lootContinue" class="action-button primary">WEITER</button>';
+      modal.classList.add('result-mode');
+      const continueBtn=$('lootContinue');if(continueBtn)continueBtn.addEventListener('click',closeLootModal,{once:true});
+      if(close)close.hidden=false;
+      render();
+    };
+    const onEnd=event=>{if(event.target===reel&&event.propertyName==='transform')settle();};
+    reel.addEventListener('transitionend',onEnd);
+    requestAnimationFrame(()=>{
+      const tileStep=winner.offsetWidth+12;
+      const target=winner.offsetLeft+winner.offsetWidth/2-windowEl.clientWidth/2;
+      reel.style.transition='none';
+      reel.style.transform='translateX(0)';
+      void reel.offsetWidth;
+      requestAnimationFrame(()=>{
+        reel.style.transition='transform 4.5s cubic-bezier(.08,.72,.08,1)';
+        reel.style.transform='translateX(-'+Math.max(0,target)+'px)';
+      });
+    });
+    window.setTimeout(settle,5100);
+  }
+  function openChest(id) {
+    if(chestRolling)return;
+    const chest=CHESTS.find(item=>item.id===id);
+    if(!chest)return;
+    const s=save();
+    if(Number(s.coins||0)<chest.cost){toast('Du brauchst '+fmt(chest.cost)+' Coins für diese Truhe.');return;}
+    const reward=randomChestReward(chest);
+    chestRolling=true;
+    if(!write({coins:Number(s.coins||0)-chest.cost,pendingChest:{chestId:id,reward,createdAt:Date.now()}})){
+      chestRolling=false;return;
+    }
+    animateChest(chest,reward);
+    render();
+  }
+
   function prestige() {
     const s=save();if(highestLevel(s)<20){toast('Schalte zuerst Level 20 frei.');return;}
     const next=Number(s.progression?.prestige||0)+1,reward=Math.min(100,next*2);
@@ -239,6 +382,39 @@
       progression:{...(s.progression||{}),prestige:next,highestLevel:1,world:'city',character:'starter',trail:'none'}});
     toast('PRESTIGE '+next+' erreicht · +'+reward+' Gems.');render();
   }
+
+  let worldUnlockOpen=false;
+  function showWorldUnlock(world) {
+    const modal=$('worldUnlockModal');
+    if(!modal)return;
+    $('worldUnlockName').textContent=world.name;
+    $('worldUnlockLevel').textContent='LEVEL '+world.level+' ERREICHT';
+    $('worldUnlockArt').src=world.image;
+    $('worldUnlockArt').alt=world.name;
+    $('worldUnlockCopy').textContent=world.desc+' Diese Welt ist jetzt für deine Runs verfügbar.';
+    modal.hidden=false;
+    requestAnimationFrame(()=>modal.classList.add('visible'));
+    document.body.classList.add('modal-open');
+    worldUnlockOpen=true;
+  }
+  function closeWorldUnlock() {
+    const modal=$('worldUnlockModal');
+    if(!modal)return;
+    modal.classList.remove('visible');
+    window.setTimeout(()=>{modal.hidden=true;},220);
+    document.body.classList.remove('modal-open');
+    worldUnlockOpen=false;
+    $('worlds')?.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+  function checkWorldUnlocks() {
+    if(worldUnlockOpen)return;
+    const s=save(),seen=new Set(s.worldUnlocksSeen||['city']),unlocked=WORLDS.filter(w=>highestLevel(s)>=w.level&&!seen.has(w.id));
+    if(!unlocked.length)return;
+    const latest=unlocked[unlocked.length-1];
+    write({worldUnlocksSeen:[...seen,...unlocked.map(w=>w.id)]});
+    showWorldUnlock(latest);
+  }
+
   function startMode(mode) {
     location.href='./game.html?mode='+encodeURIComponent(mode);
   }
@@ -250,6 +426,7 @@
     else if(action==='character')buyCharacter(id);
     else if(action==='trail')buyTrail(id);
     else if(action==='upgrade')buyUpgrade(id);
+    else if(action==='chest')openChest(id);
     else if(action==='world')selectWorld(id);
     else if(action==='daily')claimDaily();
     else if(action==='mission')claimMission(id);
@@ -257,7 +434,18 @@
     else if(action==='mode')startMode(id);
   });
 
+  document.addEventListener('click',event=>{
+    if(event.target.id==='lootClose'||event.target.id==='lootContinue')closeLootModal();
+    if(event.target.id==='unlockClose'||event.target.id==='unlockContinue')closeWorldUnlock();
+    if(event.target.id==='lootModal'&&!chestRolling&&event.target.classList.contains('visible'))closeLootModal();
+    if(event.target.id==='worldUnlockModal')closeWorldUnlock();
+  });
   ensureState();
+  const recovered=save().pendingChest;
+  if(recovered?.reward)completePendingChest(true);
   render();
-  window.addEventListener('dontstop:saved',()=>{try{render();}catch(error){console.error('Garage refresh failed:',error);}});
+  window.addEventListener('dontstop:saved',()=>{
+    try{render();checkWorldUnlocks();}catch(error){console.error('Garage refresh failed:',error);}
+  });
+  checkWorldUnlocks();
 })();
