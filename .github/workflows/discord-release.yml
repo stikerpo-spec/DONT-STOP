@@ -1,0 +1,55 @@
+name: Post DON’T STOP release to Discord
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  announce:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post release announcement
+        shell: bash
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_CHANGELOG_WEBHOOK }}
+          RELEASE_NAME: ${{ github.event.release.name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_URL: ${{ github.event.release.html_url }}
+          RELEASE_BODY: ${{ github.event.release.body }}
+        run: |
+          if [ -z "$DISCORD_WEBHOOK" ]; then
+            echo "DISCORD_CHANGELOG_WEBHOOK is not configured; skipping Discord announcement."
+            exit 0
+          fi
+          node <<'NODE'
+          const platform = process.env.RELEASE_TAG.startsWith('windows-') ? 'Windows' :
+            process.env.RELEASE_TAG.startsWith('android-') ? 'Android' : 'DON’T STOP';
+          const body = (process.env.RELEASE_BODY || 'Ein neues DON’T STOP Release wurde veröffentlicht.').slice(0, 3900);
+          const title = process.env.RELEASE_NAME || `DON’T STOP – ${process.env.RELEASE_TAG}`;
+          const payload = {
+            username: "DON’T STOP Updates",
+            embeds: [{
+              title: `🚀 Neues ${platform}-Update verfügbar!`,
+              description: `**${title}**\n\n${body}`,
+              url: process.env.RELEASE_URL,
+              color: 0x45baf1,
+              fields: [
+                { name: 'Version / Build', value: `\u0060${process.env.RELEASE_TAG}\u0060`, inline: true },
+                { name: 'Plattform', value: platform, inline: true }
+              ],
+              footer: { text: 'DON’T STOP · Offizielle Release-News' },
+              timestamp: new Date().toISOString()
+            }]
+          };
+          fetch(process.env.DISCORD_WEBHOOK, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify(payload)
+          }).then(async response => {
+            if (!response.ok) throw new Error(`Discord webhook failed: HTTP ${response.status} ${await response.text()}`);
+            console.log('Discord release announcement sent.');
+          }).catch(error => { console.error(error); process.exitCode = 1; });
+          NODE
