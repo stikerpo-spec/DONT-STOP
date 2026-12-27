@@ -307,6 +307,7 @@
     const chestArt=$('lootChestArt'),reelWrap=$('lootReelWindow');
     if(!modal||!reel||!windowEl){completePendingChest(true);chestRolling=false;toast('Truhe geöffnet: '+rewardLabel(reward));render();return;}
     modal.classList.remove('result-mode');
+    modal.querySelector('.loot-dialog')?.classList.add('rolling');
     title.textContent=chest.name;
     subtitle.textContent='Die Belohnungen werden durchgemischt …';
     result.hidden=true;
@@ -327,6 +328,7 @@
       if(completed)return;
       completed=true;
       reel.removeEventListener('transitionend',onEnd);
+      modal.querySelector('.loot-dialog')?.classList.remove('rolling');
       completePendingChest(false);
       chestRolling=false;
       const latest=save();
