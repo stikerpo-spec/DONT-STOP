@@ -1,214 +1,263 @@
 (() => {
   'use strict';
-
-  const SAVE = () => window.DontStopSave?.read?.() || {};
-  const set = patch => window.DontStopSave?.set?.(patch) || false;
-  const fmt = n => Math.max(0, Math.floor(Number(n) || 0)).toLocaleString('de-DE');
-
-  const WORLDS = [
-    { id: 'city', name: 'CITY', level: 1, color: '#6d5cff', desc: 'Die klassische Strecke für den Einstieg.' },
-    { id: 'night', name: 'NIGHT CITY', level: 5, color: '#20e3b2', desc: 'Neon, dichterer Verkehr und höhere Geschwindigkeiten.' },
-    { id: 'desert', name: 'DESERT', level: 9, color: '#ffd166', desc: 'Heiße Straßen und aggressive Hindernisse.' },
-    { id: 'snow', name: 'SNOW', level: 13, color: '#9ed8ff', desc: 'Rutschige Strecke mit wenig Reaktionszeit.' },
-    { id: 'cyber', name: 'CYBER', level: 17, color: '#b46cff', desc: 'Futuristische Hochgeschwindigkeitsstrecke.' },
-    { id: 'volcano', name: 'VOLCANO', level: 20, color: '#ff6b4a', desc: 'Die letzte Welt. Nur für absolute Profis.' }
-  ];
-
-  const UPGRADE_DEFS = {
-    multiplier: { name: 'COIN-MULTIPLIKATOR', desc: 'Erhöht deine Coin-Belohnung pro Ausweichen.', base: 250, factor: 2.15, max: 10 },
-    magnet: { name: 'COIN-MAGNET', desc: 'Sammelt Coins aus größerer Entfernung.', base: 400, factor: 2.05, max: 8 },
-    shield: { name: 'SCHILD', desc: 'Gibt dir einen zusätzlichen Fehler-Puffer pro Run.', base: 750, factor: 2.3, max: 5 },
-    slowmo: { name: 'SLOW-MOTION', desc: 'Verbessert kurze Reaktionsfenster bei hohem Tempo.', base: 1000, factor: 2.25, max: 5 },
-    jump: { name: 'JUMP BOOST', desc: 'Macht hohe Sprünge leichter.', base: 600, factor: 2.1, max: 8 }
-  };
-
-  const MISSION_DEFS = [
-    { id: 'dodges100', name: '100 AUSWEICHER', desc: 'Weiche insgesamt 100 Hindernissen aus.', key: 'totalDodges', target: 100, reward: 500 },
-    { id: 'dodges500', name: '500 AUSWEICHER', desc: 'Weiche insgesamt 500 Hindernissen aus.', key: 'totalDodges', target: 500, reward: 2500 },
-    { id: 'coins5000', name: 'COIN-HUNTER', desc: 'Sammle insgesamt 5.000 Coins.', key: 'coins', target: 5000, reward: 1000 },
-    { id: 'time120', name: '2 MINUTEN', desc: 'Erreiche insgesamt 120 Sekunden Spielzeit.', key: 'totalTime', target: 120, reward: 1200 },
-    { id: 'score10000', name: 'HIGH SCORE', desc: 'Erreiche einen Score von 10.000.', key: 'bestScore', target: 10000, reward: 2000 },
-    { id: 'level10', name: 'MASTER', desc: 'Schalte Level 10 frei.', key: 'highestLevel', target: 10, reward: 3000 },
-    { id: 'level20', name: 'ULTIMATE', desc: 'Schalte Level 20 frei.', key: 'highestLevel', target: 20, reward: 15000 }
-  ];
-
-  function ensure() {
-    const s = SAVE();
-    const upgrades = { multiplier: 0, magnet: 0, shield: 0, slowmo: 0, jump: 0, ...(s.upgrades || {}) };
-    const progression = {
-      world: s.progression?.world || 'city',
-      prestige: Math.max(0, Number(s.progression?.prestige || 0)),
-      dailyStreak: Math.max(0, Number(s.progression?.dailyStreak || 0)),
-      dailyClaimedAt: s.progression?.dailyClaimedAt || '',
-      highestLevel: Math.max(1, Number(s.progression?.highestLevel || Math.max(...(s.unlockedLevels || [1]), 1))),
-      ...(s.progression || {})
-    };
-    if (s.upgrades && s.progression && s.profile) return s;
-    set({
-      upgrades,
-      progression,
-      profile: { ...(s.profile || {}), playerName: s.playerName || 'Player' },
-      missionClaimed: { ...(s.missionClaimed || {}) }
-    });
-    return SAVE();
-  }
-
-  function upgradeCost(id, level) {
-    const d = UPGRADE_DEFS[id];
-    return Math.round(d.base * Math.pow(d.factor, level));
-  }
-
-  function canAfford(cost) { return Number(SAVE().coins || 0) >= cost; }
-
-  function buyUpgrade(id) {
-    const s = ensure(), def = UPGRADE_DEFS[id];
-    if (!def) return { ok: false, message: 'Upgrade nicht gefunden.' };
-    const current = Math.max(0, Number(s.upgrades?.[id] || 0));
-    if (current >= def.max) return { ok: false, message: 'MAX LEVEL' };
-    const cost = upgradeCost(id, current);
-    if (!canAfford(cost)) return { ok: false, message: `Du brauchst ${fmt(cost)} Coins.` };
-    const upgrades = { ...(s.upgrades || {}), [id]: current + 1 };
-    set({ coins: Number(s.coins || 0) - cost, upgrades });
-    return { ok: true, message: `${def.name} auf Level ${current + 1}` };
-  }
-
-  function worldUnlocked(world) {
-    const s = ensure();
-    return Number(s.progression?.highestLevel || 1) >= world.level;
-  }
-
-  function selectWorld(id) {
-    const world = WORLDS.find(w => w.id === id);
-    if (!world || !worldUnlocked(world)) return false;
-    return set({ progression: { ...(SAVE().progression || {}), world: id } });
-  }
-
-  function refreshHighestLevel() {
-    const s = ensure();
-    const highest = Math.max(1, ...(s.unlockedLevels || [1]).map(Number));
-    if (highest > Number(s.progression?.highestLevel || 1)) set({ progression: { ...(s.progression || {}), highestLevel: highest } });
-  }
-
-  function dailyInfo() {
-    const s = ensure();
-    const now = new Date();
-    const key = now.toISOString().slice(0, 10);
-    const claimed = s.progression?.dailyClaimedAt === key;
-    const streak = Math.max(0, Number(s.progression?.dailyStreak || 0));
-    const reward = Math.min(25000, 100 + streak * 250);
-    return { key, claimed, streak, reward };
-  }
-
-  function claimDaily() {
-    const s = ensure();
-    const d = dailyInfo();
-    if (d.claimed) return { ok: false, message: 'Heute bereits abgeholt.' };
-    const reward = d.reward;
-    set({ coins: Number(s.coins || 0) + reward, progression: { ...(s.progression || {}), dailyClaimedAt: d.key, dailyStreak: d.streak + 1 } });
-    return { ok: true, reward };
-  }
-
-  function missionProgress(mission) {
-    const s = ensure();
-    const st = s.statistics || {};
-    let value = 0;
-    if (mission.key === 'coins') value = Number(s.coins || 0);
-    else if (mission.key === 'highestLevel') value = Number(s.progression?.highestLevel || 1);
-    else value = Number(st[mission.key] || s[mission.key] || 0);
-    return Math.min(mission.target, value);
-  }
-
-  function claimMission(id) {
-    const mission = MISSION_DEFS.find(m => m.id === id);
-    if (!mission) return { ok: false, message: 'Mission nicht gefunden.' };
-    const s = ensure();
-    if (s.missionClaimed?.[id]) return { ok: false, message: 'Bereits eingelöst.' };
-    if (missionProgress(mission) < mission.target) return { ok: false, message: 'Noch nicht abgeschlossen.' };
-    const missionClaimed = { ...(s.missionClaimed || {}), [id]: true };
-    set({ coins: Number(s.coins || 0) + mission.reward, missionClaimed });
-    return { ok: true, reward: mission.reward };
-  }
-
-  function prestige() {
-    const s = ensure();
-    const highest = Number(s.progression?.highestLevel || 1);
-    if (highest < 20) return { ok: false, message: 'Erreiche zuerst Level 20.' };
-    const next = Number(s.progression?.prestige || 0) + 1;
-    set({
-      coins: 0,
-      unlockedLevels: [1],
-      selectedLevel: 1,
-      upgrades: { multiplier: 0, magnet: 0, shield: 0, slowmo: 0, jump: 0 },
-      progression: { ...(s.progression || {}), prestige: next, highestLevel: 1, world: 'city' }
-    });
-    return { ok: true, prestige: next };
-  }
-
-  function multiplier() {
-    const s = ensure();
-    const level = Number(s.upgrades?.multiplier || 0);
-    const prestige = Number(s.progression?.prestige || 0);
-    return Math.min(10, 1 + level * 0.5 + prestige * 0.1);
-  }
-
-  function syncFromGame() {
-    refreshHighestLevel();
-  }
-
-  function panel() {
-    if (location.pathname.endsWith('/game.html')) return;
-    const s = ensure();
-    const root = document.createElement('section');
-    root.id = 'dontStopProgressionPanel';
-    root.innerHTML = `<style>
-      #dontStopProgressionPanel{margin-top:18px;padding:22px;border:1px solid rgba(109,92,255,.28);border-radius:24px;background:linear-gradient(145deg,rgba(109,92,255,.09),rgba(255,255,255,.025));color:#fff;font-family:Inter,system-ui,sans-serif}
-      #dontStopProgressionPanel h2{margin:0 0 6px;font-size:1.5rem}.ds-p-sub{color:#9da7c0;font-size:.88rem;margin-bottom:18px}.ds-p-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.ds-p-card{border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:16px;background:rgba(0,0,0,.12)}.ds-p-card h3{margin:0 0 8px;font-size:1rem}.ds-p-row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06)}.ds-p-row:last-child{border-bottom:0}.ds-p-muted{color:#9da7c0;font-size:.78rem}.ds-p-btn{border:1px solid rgba(255,255,255,.12);border-radius:11px;padding:8px 10px;background:rgba(255,255,255,.05);color:#fff;font-weight:800;cursor:pointer}.ds-p-btn.primary{background:linear-gradient(135deg,#6d5cff,#a04dff);border-color:transparent}.ds-p-btn:disabled{opacity:.45;cursor:not-allowed}.ds-p-progress{height:6px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;margin-top:8px}.ds-p-bar{height:100%;background:linear-gradient(90deg,#6d5cff,#20e3b2)}.ds-p-toast{margin-top:12px;min-height:18px;color:#9cf5dd;font-size:.82rem}.ds-p-world{display:flex;justify-content:space-between;gap:8px;align-items:center}.ds-p-tag{font-size:.68rem;font-weight:900;padding:5px 7px;border-radius:999px;background:rgba(255,255,255,.06)}
-      @media(max-width:800px){.ds-p-grid{grid-template-columns:1fr}}
-    </style>
-    <h2>⚡ DEIN PROGRESS</h2><div class="ds-p-sub">Grinden, verbessern, neue Welten freischalten und prestigieren.</div>
-    <div class="ds-p-grid">
-      <div class="ds-p-card"><h3>👤 Profil</h3><div class="ds-p-row"><span>Spieler</span><b id="dsProfileName"></b></div><div class="ds-p-row"><span>Prestige</span><b id="dsPrestige"></b></div><div class="ds-p-row"><span>Coin-Multiplikator</span><b id="dsMultiplier"></b></div><div class="ds-p-row"><span>Best Score</span><b id="dsBestScore"></b></div></div>
-      <div class="ds-p-card"><h3>🎁 Daily Reward</h3><div class="ds-p-row"><span>Streak</span><b id="dsDailyStreak"></b></div><div class="ds-p-row"><span>Belohnung</span><b id="dsDailyReward"></b></div><button class="ds-p-btn primary" id="dsDailyBtn"></button></div>
-      <div class="ds-p-card"><h3>🚀 Upgrades</h3><div id="dsUpgrades"></div></div>
-      <div class="ds-p-card"><h3>🌎 Welten</h3><div id="dsWorlds"></div></div>
-      <div class="ds-p-card" style="grid-column:1/-1"><h3>🎯 Missionen</h3><div id="dsMissions"></div></div>
-      <div class="ds-p-card" style="grid-column:1/-1"><h3>👑 Prestige</h3><div class="ds-p-muted">Level 20 erreichen, Fortschritt zurücksetzen und einen dauerhaften Prestige-Bonus erhalten.</div><div class="ds-p-row"><span>Aktuelles Prestige</span><b id="dsPrestige2"></b></div><button class="ds-p-btn" id="dsPrestigeBtn">PRESTIGE</button></div>
-    </div><div class="ds-p-toast" id="dsToast"></div>`;
-
-    function render() {
-      const state = ensure();
-      const daily = dailyInfo();
-      refreshHighestLevel();
-      document.getElementById('dsProfileName').textContent = state.playerName || 'Player';
-      document.getElementById('dsPrestige').textContent = fmt(state.progression?.prestige || 0);
-      document.getElementById('dsPrestige2').textContent = fmt(state.progression?.prestige || 0);
-      document.getElementById('dsMultiplier').textContent = `x${multiplier().toFixed(1)}`;
-      document.getElementById('dsBestScore').textContent = fmt(state.bestScore || 0);
-      document.getElementById('dsDailyStreak').textContent = fmt(daily.streak);
-      document.getElementById('dsDailyReward').textContent = `${fmt(daily.reward)} 🪙`;
-      const db = document.getElementById('dsDailyBtn'); db.textContent = daily.claimed ? 'HEUTE ERLEDIGT ✓' : 'REWARD ABHOLEN'; db.disabled = daily.claimed;
-
-      const up = document.getElementById('dsUpgrades'); up.innerHTML = Object.entries(UPGRADE_DEFS).map(([id,d]) => { const lv=Number(state.upgrades?.[id]||0); const cost=upgradeCost(id,lv); return `<div class="ds-p-row"><div><b>${d.name}</b><div class="ds-p-muted">Level ${lv}/${d.max} · ${d.desc}</div><div class="ds-p-progress"><div class="ds-p-bar" style="width:${lv/d.max*100}%"></div></div></div><button class="ds-p-btn" data-up="${id}" ${lv>=d.max?'disabled':''}>${lv>=d.max?'MAX':fmt(cost)+' 🪙'}</button></div>`; }).join('');
-      up.querySelectorAll('[data-up]').forEach(btn => btn.onclick = () => { const r=buyUpgrade(btn.dataset.up); toast(r.message); render(); });
-
-      const ww = document.getElementById('dsWorlds'); ww.innerHTML = WORLDS.map(w => { const unlocked=worldUnlocked(w); const selected=(state.progression?.world||'city')===w.id; return `<div class="ds-p-row"><div class="ds-p-world"><div><b>${w.name}</b><div class="ds-p-muted">${w.desc}</div></div><span class="ds-p-tag">LEVEL ${w.level}</span></div><button class="ds-p-btn ${selected?'primary':''}" data-world="${w.id}" ${unlocked?'':'disabled'}>${selected?'AUSGEWÄHLT':unlocked?'AUSWÄHLEN':'🔒'}</button></div>`; }).join('');
-      ww.querySelectorAll('[data-world]').forEach(btn => btn.onclick = () => { selectWorld(btn.dataset.world); toast('Welt ausgewählt.'); render(); });
-
-      const mm = document.getElementById('dsMissions'); mm.innerHTML = MISSION_DEFS.map(m => { const p=missionProgress(m), claimed=Boolean(state.missionClaimed?.[m.id]), done=p>=m.target; return `<div class="ds-p-row"><div style="flex:1"><b>${m.name}</b><div class="ds-p-muted">${m.desc} · ${fmt(p)} / ${fmt(m.target)}</div><div class="ds-p-progress"><div class="ds-p-bar" style="width:${Math.min(100,p/m.target*100)}%"></div></div></div><button class="ds-p-btn ${done&&!claimed?'primary':''}" data-mission="${m.id}" ${!done||claimed?'disabled':''}>${claimed?'ERLEDIGT':`+${fmt(m.reward)} 🪙`}</button></div>`; }).join('');
-      mm.querySelectorAll('[data-mission]').forEach(btn => btn.onclick = () => { const r=claimMission(btn.dataset.mission); toast(r.ok?`+${fmt(r.reward)} Coins`:r.message); render(); });
-
-      const pb=document.getElementById('dsPrestigeBtn'); pb.disabled=(Number(state.progression?.highestLevel||1)<20); pb.textContent=Number(state.progression?.highestLevel||1)>=20?'PRESTIGE STARTEN':'LEVEL 20 BENÖTIGT';
+  const $ = id => document.getElementById(id);
+  const fmt = value => Math.max(0, Math.floor(Number(value) || 0)).toLocaleString('de-DE');
+  const save = () => window.DontStopSave.read();
+  const write = patch => {
+    if (!window.DontStopSave.set(patch)) {
+      toast('Speichern fehlgeschlagen. Prüfe den freien Speicherplatz deines Geräts.');
+      return false;
     }
-    function toast(text){document.getElementById('dsToast').textContent=text;}
-    root.querySelector('#dsDailyBtn').onclick=()=>{const r=claimDaily();toast(r.ok?`+${fmt(r.reward)} Coins`:r.message);render();};
-    root.querySelector('#dsPrestigeBtn').onclick=()=>{const r=prestige();toast(r.ok?`PRESTIGE ${r.prestige} erreicht!`:`${r.message}`);render();};
-    root._render=render;
-    document.querySelector('.shell .card')?.appendChild(root);
-    render();
+    return true;
+  };
+  const LEVEL_COSTS = [0,15,40,90,180,350,650,1100,1800,3000,5000,8000,12500,20000,32000,50000,80000,125000,200000,325000];
+  const LEVEL_NAMES = ['NORMAL','SCHNELL','HART','EXTREM','CHAOS','TURBO','NERVEN','RISKANT','BRUTAL','MASTER','APEX','INSANE','NIGHTMARE','OVERLOAD','MERCILESS','GODLIKE','APOCALYPSE','IMPOSSIBLE','LEGEND','ULTIMATE'];
+  const CHARACTERS = [
+    {id:'starter',name:'STARTER',cost:0,emoji:'🏃',image:'./assets/avatar-starter.svg',desc:'Der klassische Runner.'},
+    {id:'speedster',name:'SPEEDSTER',cost:15000,emoji:'⚡',image:'./assets/avatar-speed.svg',desc:'Ein schneller Look für deine Runs.'},
+    {id:'collector',name:'COLLECTOR',cost:50000,emoji:'🪙',image:'./assets/avatar-starter.svg',desc:'Der Coin-Sammler.'},
+    {id:'ninja',name:'NINJA',cost:150000,emoji:'🥷',image:'./assets/avatar-elite.svg',desc:'Leise und schnell unterwegs.'},
+    {id:'robot',name:'ROBOT',cost:500000,emoji:'🤖',image:'./assets/avatar-armor.svg',desc:'Ein Runner aus der Zukunft.'},
+    {id:'void',name:'VOID RUNNER',cost:2500000,emoji:'🌀',image:'./assets/avatar-elite.svg',desc:'Ein seltener Endgame-Runner.'}
+  ];
+  const WORLDS = [
+    {id:'city',name:'CITY',level:1,image:'./assets/world-city.svg',desc:'Die klassische Startwelt.'},
+    {id:'night',name:'NIGHT CITY',level:5,image:'./assets/world-night.svg',desc:'Neon und Nachtverkehr.'},
+    {id:'desert',name:'DESERT',level:9,image:'./assets/world-desert.svg',desc:'Sandige Straßen und warme Farben.'},
+    {id:'snow',name:'SNOW',level:13,image:'./assets/world-snow.svg',desc:'Schnee, Kälte und klare Sicht.'},
+    {id:'cyber',name:'CYBER',level:17,image:'./assets/world-cyber.svg',desc:'Eine futuristische Stadt.'},
+    {id:'volcano',name:'VOLCANO',level:20,image:'./assets/world-volcano.svg',desc:'Die letzte freischaltbare Welt.'}
+  ];
+  const TRAILS = [
+    {id:'fire',name:'FIRE',emoji:'🔥',cost:5000},{id:'lightning',name:'LIGHTNING',emoji:'⚡',cost:15000},
+    {id:'plasma',name:'PLASMA',emoji:'💜',cost:50000},{id:'rainbow',name:'RAINBOW',emoji:'🌈',cost:150000},
+    {id:'galaxy',name:'GALAXY',emoji:'🌌',cost:500000},{id:'void',name:'VOID',emoji:'🌀',cost:2500000}
+  ];
+  const UPGRADES = [
+    {id:'multiplier',name:'COIN-MULTIPLIKATOR',emoji:'💰',desc:'Mehr Coins für eingesammelte Münzen und erfolgreiche Ausweichmanöver.',base:250,factor:2.15,max:10,effect:'Bis zu 4× Coin-Belohnung.'},
+    {id:'magnet',name:'COIN-MAGNET',emoji:'🧲',desc:'Sammelt Coins auch aus einer benachbarten Spur ein.',base:400,factor:2.05,max:8,effect:'Sammelt Coins aus Nachbarspuren.'},
+    {id:'shield',name:'SCHILD',emoji:'🛡️',desc:'Fängt einen Treffer pro Schild-Level und Run ab.',base:750,factor:2.3,max:5,effect:'Ein zusätzlicher Treffer-Puffer pro Level.'},
+    {id:'slowmo',name:'SLOW-MOTION',emoji:'⏱️',desc:'Bremst das Spiel kurz, wenn ein Hindernis in deiner Spur nahekommt.',base:1000,factor:2.25,max:5,effect:'Mehr Zeit bei nahenden Hindernissen.'},
+    {id:'jump',name:'JUMP-BOOST',emoji:'🦘',desc:'Verlängert deinen Sprung und hilft beim Überwinden von Hindernissen.',base:600,factor:2.1,max:8,effect:'Längeres Sprungfenster.'}
+  ];
+  const MISSIONS = [
+    {id:'dodges100',name:'100 AUSWEICHMANÖVER',desc:'Weiche insgesamt 100 Hindernissen aus.',target:100,reward:500,value:s=>Number(s.statistics?.totalDodges||0)},
+    {id:'dodges500',name:'500 AUSWEICHMANÖVER',desc:'Weiche insgesamt 500 Hindernissen aus.',target:500,reward:2500,value:s=>Number(s.statistics?.totalDodges||0)},
+    {id:'coins5000',name:'COIN-HUNTER',desc:'Sammle 5.000 Coins.',target:5000,reward:1000,value:s=>Number(s.coins||0)},
+    {id:'time120',name:'ZWEI MINUTEN',desc:'Spiele insgesamt 120 Sekunden.',target:120,reward:1200,value:s=>Number(s.statistics?.totalTime||0)},
+    {id:'score10000',name:'HIGH SCORE',desc:'Erreiche 10.000 Punkte in einem Run.',target:10000,reward:2000,value:s=>Number(s.bestScore||0)},
+    {id:'level10',name:'MASTER',desc:'Schalte Level 10 frei.',target:10,reward:3000,value:s=>highestLevel(s)},
+    {id:'level20',name:'ULTIMATE',desc:'Schalte Level 20 frei.',target:20,reward:15000,value:s=>highestLevel(s)}
+  ];
+  const ACHIEVEMENTS = [
+    {id:'first',name:'FIRST STEPS',desc:'Starte deinen ersten Run.',done:s=>Number(s.statistics?.totalRuns||0)>=1},
+    {id:'rich',name:'RICH',desc:'Besitze 100.000 Coins.',done:s=>Number(s.coins||0)>=100000},
+    {id:'millionaire',name:'MILLIONAIRE',desc:'Besitze 1.000.000 Coins.',done:s=>Number(s.coins||0)>=1000000},
+    {id:'dodge100',name:'UNTOUCHABLE',desc:'Weiche 100 Hindernissen aus.',done:s=>Number(s.statistics?.totalDodges||0)>=100},
+    {id:'score10k',name:'SPEED DEMON',desc:'Erreiche 10.000 Punkte.',done:s=>Number(s.bestScore||0)>=10000},
+    {id:'prestige10',name:'PRESTIGE MASTER',desc:'Erreiche Prestige 10.',done:s=>Number(s.progression?.prestige||0)>=10},
+    {id:'level20',name:'THE IMPOSSIBLE',desc:'Schalte Level 20 frei.',done:s=>highestLevel(s)>=20}
+  ];
+  let toastTimer = 0;
+  function toast(message) {
+    const el=$('garageToast');
+    if(!el)return;
+    el.textContent=message;el.classList.add('visible');
+    window.clearTimeout(toastTimer);
+    toastTimer=window.setTimeout(()=>el.classList.remove('visible'),2400);
+  }
+  function highestLevel(s=save()) {
+    return Math.max(1,...(s.unlockedLevels||[1]).map(Number).filter(Number.isFinite));
+  }
+  function localDateKey() {
+    const d=new Date(),y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');
+    return y+'-'+m+'-'+day;
+  }
+  function ensureState() {
+    const s=save();
+    const upgraded={multiplier:0,magnet:0,shield:0,slowmo:0,jump:0,...(s.upgrades||{})};
+    const progression={world:'city',prestige:0,dailyStreak:0,dailyClaimedAt:'',highestLevel:highestLevel(s),character:'starter',trail:'none',...(s.progression||{})};
+    const patch={
+      upgrades:upgraded,progression,
+      ownedCharacters:Array.from(new Set(['starter',...(s.ownedCharacters||[])])),
+      ownedTrails:Array.from(new Set(['none',...(s.ownedTrails||[])])),
+      missionClaimed:s.missionClaimed||{},season:{xp:0,...(s.season||{})},
+      statistics:{totalRuns:0,totalTime:0,totalDodges:0,...(s.statistics||{})}
+    };
+    write(patch);
+  }
+  function upgradeCost(def,level){return Math.round(def.base*Math.pow(def.factor,level));}
+  function dailyInfo(s=save()) {
+    const date=localDateKey(),claimed=s.progression?.dailyClaimedAt===date,streak=Number(s.progression?.dailyStreak||0);
+    return {date,claimed,streak,reward:Math.min(25000,100+streak*250)};
+  }
+  function missionValue(m,s) {return Math.min(m.target,Math.max(0,Number(m.value(s)||0)));}
+  function renderLevels(s) {
+    const max=highestLevel(s),selected=Number(s.selectedLevel||1);
+    $('levels').innerHTML=LEVEL_NAMES.map((name,i)=>{
+      const level=i+1,cost=LEVEL_COSTS[i],unlocked=(s.unlockedLevels||[1]).map(Number).includes(level),next=level===max+1;
+      const buttonText=unlocked?(selected===level?'AUSGEWÄHLT':'AUSWÄHLEN'):next?'FREISCHALTEN':'GESPERRT';
+      return '<article class="level-card '+(selected===level?'selected':'')+'">'+
+        '<div class="card-topline"><span>LEVEL '+level+'</span><span class="level-state">'+(unlocked?'FREI':next?'ALS NÄCHSTES':'LOCKED')+'</span></div>'+
+        '<h3>'+name+'</h3><p>'+(level===1?'Kostenloser Einstieg.':level<6?'Mehr Tempo, aber noch viel Platz zum Reagieren.':level<13?'Schnellere Runs und gelegentliche Doppel-Hindernisse.':'Für erfahrene Runner: präzise Spurwechsel sind wichtig.')+'</p>'+
+        '<div class="price">'+(cost===0?'KOSTENLOS':fmt(cost)+' 🪙')+'</div>'+
+        '<button class="action-button '+(unlocked?'primary':'')+'" data-action="level" data-id="'+level+'" '+(!unlocked&&!next?'disabled':'')+' '+(unlocked&&selected===level?'disabled':'')+'>'+buttonText+'</button></article>';
+    }).join('');
+  }
+  function renderCharacters(s) {
+    const owned=new Set(s.ownedCharacters||['starter']),active=s.progression?.character||'starter';
+    $('characters').innerHTML=CHARACTERS.map(c=>{
+      const has=owned.has(c.id),equipped=active===c.id;
+      return '<article class="item-card '+(equipped?'selected':'')+'"><img class="avatar-preview" src="'+c.image+'" alt="'+c.name+'"><div class="item-info"><h3>'+c.emoji+' '+c.name+'</h3><p>'+c.desc+'</p><div class="price">'+(has?'Freigeschaltet':fmt(c.cost)+' 🪙')+'</div><button class="action-button '+(equipped?'primary':'')+'" data-action="character" data-id="'+c.id+'" '+(equipped?'disabled':'')+'>'+(equipped?'AUSGERÜSTET':has?'AUSRÜSTEN':'KAUFEN')+'</button></div></article>';
+    }).join('');
+  }
+  function renderWorlds(s) {
+    const current=s.progression?.world||'city',max=highestLevel(s);
+    $('worlds').innerHTML=WORLDS.map(w=>{
+      const unlocked=max>=w.level,active=current===w.id;
+      return '<article class="world-card '+(active?'selected':'')+'"><img src="'+w.image+'" alt="'+w.name+'"><div class="world-info"><div class="card-topline"><h3>'+w.name+'</h3><span class="level-state">LEVEL '+w.level+'</span></div><p>'+w.desc+'</p><button class="action-button '+(active?'primary':'')+'" data-action="world" data-id="'+w.id+'" '+(!unlocked||active?'disabled':'')+'>'+(active?'AUSGEWÄHLT':unlocked?'WELT AUSWÄHLEN':'🔒 GESPERRT')+'</button></div></article>';
+    }).join('');
+  }
+  function renderTrails(s) {
+    const owned=new Set(s.ownedTrails||['none']),active=s.progression?.trail||'none';
+    $('trails').innerHTML=TRAILS.map(t=>{
+      const has=owned.has(t.id),equipped=active===t.id;
+      return '<article class="shop-card '+(equipped?'selected':'')+'"><div class="shop-emoji">'+t.emoji+'</div><h3>'+t.name+'</h3><p class="price">'+(has?'Freigeschaltet':fmt(t.cost)+' 🪙')+'</p><button class="action-button '+(equipped?'primary':'')+'" data-action="trail" data-id="'+t.id+'" '+(equipped?'disabled':'')+'>'+(equipped?'AUSGERÜSTET':has?'AUSRÜSTEN':'KAUFEN')+'</button></article>';
+    }).join('');
+  }
+  function renderUpgrades(s) {
+    $('upgrades').innerHTML=UPGRADES.map(d=>{
+      const level=Math.max(0,Number(s.upgrades?.[d.id]||0)),cost=upgradeCost(d,level),max=level>=d.max;
+      const effect=d.id==='shield'?level+' Treffer-Puffer':d.id==='multiplier'?'x'+(1+level*.25+Number(s.progression?.prestige||0)*.05).toFixed(2)+' Coin-Faktor':level+'/'+d.max+' Level';
+      return '<article class="upgrade-card"><div class="upgrade-heading"><span class="upgrade-emoji">'+d.emoji+'</span><div><h3>'+d.name+'</h3><p>'+d.desc+'</p></div></div>'+
+        '<div class="upgrade-meta"><span>LEVEL '+level+'/'+d.max+'</span><strong>'+(max?'MAX':fmt(cost)+' 🪙')+'</strong></div>'+
+        '<div class="progress-track"><span style="width:'+(level/d.max*100)+'%"></span></div>'+
+        '<div class="upgrade-effect">'+(max?'MAXIMAL AUSGEBAUT':d.effect)+' · '+effect+'</div>'+
+        '<button class="action-button primary" data-action="upgrade" data-id="'+d.id+'" '+(max?'disabled':'')+'>'+(max?'MAX LEVEL':'UPGRADE KAUFEN')+'</button></article>';
+    }).join('');
+  }
+  function renderDaily(s) {
+    const daily=dailyInfo(s),missions=$('missions');
+    $('dailyMeta').innerHTML='<div class="daily-reward"><span class="shop-emoji">🎁</span><div><b>'+fmt(daily.reward)+' Coins</b><p>'+daily.streak+' Tage in Folge · Tagesbelohnung</p></div><button class="action-button primary" data-action="daily" '+(daily.claimed?'disabled':'')+'>'+(daily.claimed?'HEUTE ABGEHOLT':'REWARD ABHOLEN')+'</button></div>';
+    missions.innerHTML=MISSIONS.map(m=>{
+      const progress=missionValue(m,s),claimed=Boolean(s.missionClaimed?.[m.id]),done=progress>=m.target;
+      return '<div class="mission-row"><div class="mission-copy"><b>'+m.name+'</b><p>'+m.desc+'</p><div class="progress-track"><span style="width:'+(progress/m.target*100)+'%"></span></div><small>'+fmt(progress)+' / '+fmt(m.target)+'</small></div><button class="action-button '+(done&&!claimed?'primary':'')+'" data-action="mission" data-id="'+m.id+'" '+(!done||claimed?'disabled':'')+'>'+(claimed?'ERLEDIGT':done?'BELOHNUNG HOLEN':'+'+fmt(m.reward)+' 🪙')+'</button></div>';
+    }).join('');
+    $('modes').innerHTML='<article class="mode-card"><span class="mode-icon">🎯</span><div><h3>DAILY CHALLENGE</h3><p>Eine tägliche Herausforderung mit einem festen Level. Dein Bestwert wird gespeichert.</p><small>Bester Score: '+fmt(s.dailyChallengeBest||0)+'</small></div><button class="action-button primary" data-action="mode" data-id="daily">STARTEN</button></article>'+
+      '<article class="mode-card"><span class="mode-icon">🔥</span><div><h3>HARDCORE</h3><p>Keine Upgrades im Run. Hier zählt deine Reaktion.</p><small>Bester Score: '+fmt(s.hardcoreBest||0)+'</small></div><button class="action-button" data-action="mode" data-id="hardcore">STARTEN</button></article>';
+  }
+  function renderAchievements(s) {
+    const earned=new Set(s.achievements||[]),eligible=ACHIEVEMENTS.filter(a=>a.done(s)).map(a=>a.id);
+    const all=new Set([...earned,...eligible]);
+    if(eligible.some(id=>!earned.has(id)))write({achievements:[...all]});
+    $('achievements').innerHTML=ACHIEVEMENTS.map(a=>{
+      const done=all.has(a.id);
+      return '<article class="achievement-card '+(done?'done':'')+'"><span>'+(done?'🏆':'🔒')+'</span><div><b>'+a.name+'</b><p>'+a.desc+'</p></div></article>';
+    }).join('');
+  }
+  function renderSeason(s) {
+    const xp=Number(s.season?.xp||0),level=Math.min(25,Math.floor(xp/100)+1),progress=xp%100;
+    $('season').innerHTML='<div class="season-summary"><span>SEASON LEVEL</span><strong>'+level+' / 25</strong><span>'+fmt(xp)+' XP</span></div><div class="progress-track season-track"><span style="width:'+progress+'%"></span></div><p>Spiele Runs, sammle XP und arbeite dich bis zum Season-Level 25 hoch.</p>';
+  }
+  function renderPrestige(s) {
+    const p=Number(s.progression?.prestige||0),max=highestLevel(s),gems=Number(s.gems||0);
+    $('prestige').innerHTML='<div class="prestige-box"><div><span class="eyebrow">LANGZEIT-FORTSCHRITT</span><h3>PRESTIGE '+(p+1)+'</h3><p>Ab Level 20 kannst du neu starten und dauerhafte Gems erhalten. Deine freigeschalteten Runner und Trails bleiben erhalten.</p><div class="prestige-stats"><span>Aktuelles Prestige <b>'+p+'</b></span><span>Gems <b>'+fmt(gems)+'</b></span></div></div><button class="action-button primary" data-action="prestige" '+(max<20?'disabled':'')+'>'+(max<20?'LEVEL 20 BENÖTIGT':'PRESTIGE STARTEN')+'</button></div>';
+  }
+  function render() {
+    const s=save();
+    $('coinBalance').textContent=fmt(s.coins||0);
+    $('gemBalance').textContent=fmt(s.gems||0);
+    $('levelBalance').textContent=highestLevel(s)+' / 20';
+    $('prestigeBalance').textContent=Number(s.progression?.prestige||0);
+    renderLevels(s);renderCharacters(s);renderWorlds(s);renderTrails(s);renderUpgrades(s);
+    renderDaily(s);renderAchievements(s);renderSeason(s);renderPrestige(s);
   }
 
-  window.DontStopProgression = { ensure, buyUpgrade, selectWorld, claimDaily, claimMission, prestige, multiplier, refreshHighestLevel, syncFromGame, WORLDS, UPGRADE_DEFS, MISSION_DEFS };
-  ensure();
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', panel, { once: true }); else panel();
-  window.addEventListener('dontstop:saved', () => { refreshHighestLevel(); document.getElementById('dontStopProgressionPanel')?._render?.(); });
+  function buyCharacter(id) {
+    const def=CHARACTERS.find(c=>c.id===id);if(!def)return;
+    const s=save(),owned=new Set(s.ownedCharacters||['starter']);
+    if(!owned.has(id)){
+      if(Number(s.coins||0)<def.cost){toast('Du brauchst '+fmt(def.cost)+' Coins.');return;}
+      if(!write({coins:Number(s.coins||0)-def.cost,ownedCharacters:[...owned,id]}))return;
+    }
+    const now=save();write({progression:{...(now.progression||{}),character:id}});
+    toast(def.name+' ausgerüstet.');render();
+  }
+  function buyTrail(id) {
+    const def=TRAILS.find(t=>t.id===id);if(!def)return;
+    const s=save(),owned=new Set(s.ownedTrails||['none']);
+    if(!owned.has(id)){
+      if(Number(s.coins||0)<def.cost){toast('Du brauchst '+fmt(def.cost)+' Coins.');return;}
+      if(!write({coins:Number(s.coins||0)-def.cost,ownedTrails:[...owned,id]}))return;
+    }
+    const now=save();write({progression:{...(now.progression||{}),trail:id}});
+    toast(def.name+' ausgerüstet.');render();
+  }
+  function buyUpgrade(id) {
+    const def=UPGRADES.find(d=>d.id===id);if(!def)return;
+    const s=save(),level=Number(s.upgrades?.[id]||0);
+    if(level>=def.max){toast('Dieses Upgrade ist bereits auf MAX.');return;}
+    const cost=upgradeCost(def,level);
+    if(Number(s.coins||0)<cost){toast('Du brauchst '+fmt(cost)+' Coins.');return;}
+    if(!write({coins:Number(s.coins||0)-cost,upgrades:{...(s.upgrades||{}),[id]:level+1}}))return;
+    toast(def.name+' auf Level '+(level+1)+' verbessert.');render();
+  }
+  function selectLevel(id) {
+    const level=Number(id),s=save(),unlocked=new Set((s.unlockedLevels||[1]).map(Number)),max=highestLevel(s);
+    if(unlocked.has(level)){write({selectedLevel:level});toast('Level '+level+' ausgewählt.');render();return;}
+    if(level!==max+1){toast('Schalte zuerst das vorherige Level frei.');return;}
+    const cost=LEVEL_COSTS[level-1];
+    if(Number(s.coins||0)<cost){toast('Du brauchst '+fmt(cost)+' Coins.');return;}
+    const next=[...unlocked,level].sort((a,b)=>a-b);
+    write({coins:Number(s.coins||0)-cost,unlockedLevels:next,selectedLevel:level,progression:{...(s.progression||{}),highestLevel:level}});
+    toast('Level '+level+' freigeschaltet.');render();
+  }
+  function selectWorld(id) {
+    const world=WORLDS.find(w=>w.id===id);if(!world)return;
+    if(highestLevel(save())<world.level){toast('Diese Welt wird ab Level '+world.level+' freigeschaltet.');return;}
+    const s=save();write({progression:{...(s.progression||{}),world:id}});toast(world.name+' ausgewählt.');render();
+  }
+  function claimDaily() {
+    const s=save(),daily=dailyInfo(s);if(daily.claimed){toast('Deine Tagesbelohnung hast du bereits abgeholt.');return;}
+    write({coins:Number(s.coins||0)+daily.reward,progression:{...(s.progression||{}),dailyClaimedAt:daily.date,dailyStreak:daily.streak+1}});
+    toast('🎁 +'+fmt(daily.reward)+' Coins.');render();
+  }
+  function claimMission(id) {
+    const m=MISSIONS.find(x=>x.id===id);if(!m)return;
+    const s=save(),claimed={...(s.missionClaimed||{})};
+    if(claimed[id]){toast('Mission bereits eingelöst.');return;}
+    const progress=missionValue(m,s);if(progress<m.target){toast('Mission ist noch nicht abgeschlossen.');return;}
+    claimed[id]=true;write({coins:Number(s.coins||0)+m.reward,missionClaimed:claimed});
+    toast('Mission geschafft: +'+fmt(m.reward)+' Coins.');render();
+  }
+  function prestige() {
+    const s=save();if(highestLevel(s)<20){toast('Schalte zuerst Level 20 frei.');return;}
+    const next=Number(s.progression?.prestige||0)+1,reward=Math.min(100,next*2);
+    if(!window.confirm('Prestige '+next+' starten? Coins, Level und Upgrades werden zurückgesetzt. Runner und Trails bleiben erhalten.'))return;
+    write({coins:0,gems:Number(s.gems||0)+reward,unlockedLevels:[1],selectedLevel:1,
+      upgrades:{multiplier:0,magnet:0,shield:0,slowmo:0,jump:0},
+      progression:{...(s.progression||{}),prestige:next,highestLevel:1,world:'city',character:'starter',trail:'none'}});
+    toast('PRESTIGE '+next+' erreicht · +'+reward+' Gems.');render();
+  }
+  function startMode(mode) {
+    location.href='./game.html?mode='+encodeURIComponent(mode);
+  }
+  document.addEventListener('click',event=>{
+    const button=event.target.closest('button[data-action]');
+    if(!button||button.disabled)return;
+    const action=button.dataset.action,id=button.dataset.id;
+    if(action==='level')selectLevel(id);
+    else if(action==='character')buyCharacter(id);
+    else if(action==='trail')buyTrail(id);
+    else if(action==='upgrade')buyUpgrade(id);
+    else if(action==='world')selectWorld(id);
+    else if(action==='daily')claimDaily();
+    else if(action==='mission')claimMission(id);
+    else if(action==='prestige')prestige();
+    else if(action==='mode')startMode(id);
+  });
+
+  ensureState();
+  render();
+  window.addEventListener('dontstop:saved',()=>{try{render();}catch(error){console.error('Garage refresh failed:',error);}});
 })();
