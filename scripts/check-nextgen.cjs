@@ -15,6 +15,12 @@ const api = read('global-api.js');
 const i18n = read('i18n.js');
 const pkg = require('../package.json');
 const androidWorkflow = read('.github/workflows/android-build.yml');
+const windowsWorkflow = read('.github/workflows/windows-installer.yml');
+assert.ok(windowsWorkflow.includes('branches: [main, feature/next-gen-3d-online-game]'), 'Windows preview workflow must run on the next-gen branch.');
+assert.ok(windowsWorkflow.includes("if: github.ref == 'refs/heads/feature/next-gen-3d-online-game'"), 'Windows preview artifact must be isolated to the feature branch.');
+assert.ok(windowsWorkflow.includes('DONT-STOP-Windows-Preview-'), 'Windows feature branch must upload a separate preview artifact.');
+assert.ok(windowsWorkflow.includes("if: github.ref == 'refs/heads/main'"), 'Windows production release must remain main-only.');
+
 const androidBundleFiles = ['game-3d.html','game-3d-renderer.js','game-3d.js','story.html','story.js','online.html','online.js','online-realtime.js'];
 for (const file of androidBundleFiles) {
   assert.ok(androidWorkflow.includes(file), 'Android workflow must include '+file);
