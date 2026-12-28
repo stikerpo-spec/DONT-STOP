@@ -68,6 +68,12 @@ assert.ok(game.includes("mode==='story'") && game.includes('storyCampaign'), 'St
 assert.ok(game.includes("socialRequest('submit_score'"), 'Normal runs should submit community scores for signed-in accounts.');
 assert.ok(game.includes("realtime.sendState"), 'Multiplayer should broadcast player movement.');
 assert.ok(game.includes('function handleAccountChange(event)'), 'Multiplayer must respond to player account changes.');
+assert.ok(game.includes('async function leaveRaceRoom()') && game.includes("socialRequest('room_leave')"), 'Players must be able to leave a multiplayer race from the 3D game.');
+assert.ok(game.includes("socialRequest('room_leave',{}, {keepalive:true})"), 'Closing the game page must attempt best-effort lobby cleanup.');
+assert.ok(api.includes('keepalive: Boolean(options.keepalive)'), 'Social requests must support keepalive cleanup on page exit.');
+assert.ok(read('game-3d.html').includes('id="leaveRaceBtn"'), 'The 3D multiplayer overlay must show a leave-race action.');
+assert.ok(i18n.includes('["LEAVE RACE","LEAVE RACE","QUITTER LA COURSE"]') && i18n.includes('["LEAVE RACE","RENNEN VERLASSEN"]'), 'Leave-race action must be translated in DE/EN/FR.');
+
 assert.ok(game.includes("addEventListener('dontstop:account',handleAccountChange)"), 'Multiplayer must reconnect after the user signs in.');
 assert.ok(game.includes('if(!realtime)startRealtime()'), 'Starting a multiplayer run must retry a missing room connection.');
 assert.ok(game.includes('realtime?.close()') && game.includes("raceStatus.textContent='SIGN IN REQUIRED'"), 'Multiplayer must close its connection and reset the HUD on logout.');
