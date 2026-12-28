@@ -12,6 +12,7 @@ const story = read('story.js');
 const onlineHtml = read('online.html');
 const online = read('online.js');
 const api = read('global-api.js');
+const update = read('update.js');
 const i18n = read('i18n.js');
 const pkg = require('../package.json');
 const androidWorkflow = read('.github/workflows/android-build.yml');
@@ -26,6 +27,11 @@ for (const workflow of [androidWorkflow,windowsWorkflow]) {
 }
 assert.ok(androidWorkflow.includes("if: github.ref == 'refs/heads/feature/next-gen-3d-online-game'"), 'Android preview signing must be restricted to the feature branch.');
 assert.ok(androidWorkflow.includes("config.appId = config.appId + '.preview'") && androidWorkflow.includes("config.appId !== 'com.stikerpo.dontstop'"), 'Android preview must append an isolated suffix to the existing production package ID.');
+assert.ok(pkg.build.appId === 'com.stikerpo.dontstop.desktop', 'The committed Windows app ID must remain the production identity.');
+assert.ok(windowsWorkflow.includes("$package.build.appId = $package.build.appId + '.preview'") && windowsWorkflow.includes('DON\'T STOP Preview'), 'Windows preview must use an isolated app ID and product name.');
+assert.ok(androidWorkflow.includes("channel: '${channel}'") && windowsWorkflow.includes("channel: '$channel'"), 'Both workflows must mark preview builds in build metadata.');
+assert.ok(update.includes("build.channel === 'preview'") && update.includes("if (!isNative() || build.channel === 'preview') return;"), 'Preview builds must not offer production-app updates.');
+
 
 
 const androidBundleFiles = ['game-3d.html','game-3d-renderer.js','game-3d.js','story.html','story.js','online.html','online.js','online-realtime.js'];
