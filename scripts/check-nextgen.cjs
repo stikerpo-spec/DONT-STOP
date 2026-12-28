@@ -84,7 +84,7 @@ assert.ok(read('game-3d.html').includes('id="leaveRaceBtn"'), 'The 3D multiplaye
 assert.ok(i18n.includes('["LEAVE RACE","LEAVE RACE","QUITTER LA COURSE"]') && i18n.includes('["LEAVE RACE","RENNEN VERLASSEN"]'), 'Leave-race action must be translated in DE/EN/FR.');
 
 assert.ok(game.includes("addEventListener('dontstop:account',handleAccountChange)"), 'Multiplayer must reconnect after the user signs in.');
-assert.ok(game.includes('if(!realtime)startRealtime()'), 'Starting a multiplayer run must retry a missing room connection.');
+assert.ok(game.includes('if(!realtime||realtime.closed)startRealtime()'), 'Starting or replaying a multiplayer run must reconnect a closed room connection.');
 assert.ok(game.includes('realtime?.close()') && game.includes("raceStatus.textContent='SIGN IN REQUIRED'"), 'Multiplayer must close its connection and reset the HUD on logout.');
 
 assert.ok(game.includes("storyChapter>unlocked"), 'Locked story chapters must be enforced by gameplay, not just the UI.');
