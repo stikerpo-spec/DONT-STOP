@@ -36,7 +36,20 @@ jobs:
       - name: Create build metadata
         shell: pwsh
         run: |
-          Set-Content -Path build-info.js -Value "window.DontStopBuild = { version: '$env:APP_VERSION', commit: '${env:GITHUB_SHA}', run: ${env:GITHUB_RUN_NUMBER} };"
+          $channel = if ($env:GITHUB_REF -eq 'refs/heads/feature/next-gen-3d-online-game') { 'preview' } else { 'production' }
+          Set-Content -Path build-info.js -Value "window.DontStopBuild = { version: '$env:APP_VERSION', channel: '$channel', commit: '${env:GITHUB_SHA}', run: ${env:GITHUB_RUN_NUMBER} };"
+      - name: Configure isolated Windows preview app identity
+        if: github.ref == 'refs/heads/feature/next-gen-3d-online-game'
+        shell: pwsh
+        run: |
+          $package = Get-Content -Raw package.json | ConvertFrom-Json
+          if ($package.build.appId -ne 'com.stikerpo.dontstop.desktop') { throw "Unexpected production Windows app ID: $($package.build.appId)" }
+          $package.build.appId = $package.build.appId + '.preview'
+          $package.build.productName = "DON'T STOP Preview"
+          $package.build.nsis.shortcutName = "DON'T STOP Preview"
+          $package.build.nsis.uninstallDisplayName = "DON'T STOP Preview"
+          $package.build.artifactName = 'DONT-STOP-Setup.exe'
+          $package | ConvertTo-Json -Depth 100 | Set-Content -Path package.json -NoNewline
       - name: Build Windows installer
         run: npm run desktop:build
       - name: Verify installer
