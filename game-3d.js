@@ -4,7 +4,7 @@
   const $ = id => document.getElementById(id);
   const canvas = $('world3d'), fxCanvas = $('trailFx');
   const overlay = $('overlay'), overlayText = $('overlayText');
-  const startBtn = $('startBtn'), resumeBtn = $('resumeBtn'), pauseBtn = $('pauseBtn');
+  const startBtn = $('startBtn'), resumeBtn = $('resumeBtn'), pauseBtn = $('pauseBtn'), leaveRaceBtn = $('leaveRaceBtn');
   const leftBtn = $('leftBtn'), rightBtn = $('rightBtn'), jumpBtn = $('jumpBtn');
   const scoreEl = $('score'), bestEl = $('best'), coinsEl = $('coins'), levelEl = $('level'), savePill = $('savePill');
   const feedback = $('gameFeedback'), laneGuidance = $('laneGuidance'), guidanceText = $('guidanceText');
@@ -203,7 +203,8 @@
     let storyReward=0,dailyReward=0;
     if(mode==='multiplayer'){
       overlayText.innerHTML='<strong>RACE FINISHED</strong><br><br>Score: <strong>'+fmt(finalScore)+'</strong><br>Dodges: <strong>'+fmt(dodged)+'</strong><br>Players stay in the room results while the session is open.';
-    }else{
+    }
+    if(mode==='multiplayer'&&leaveRaceBtn)leaveRaceBtn.hidden=false;else{
       const patch={
         bestScore:Math.max(previousBest,finalScore),
         bestTime:Math.max(Number(state.bestTime||0),elapsed),
@@ -261,6 +262,7 @@
     if(mode!=='multiplayer')saveActiveRun();
     running=false;cancelAnimationFrame(raf);overlay.classList.remove('hidden');
     startBtn.hidden=true;resumeBtn.hidden=mode==='multiplayer';
+    if(leaveRaceBtn)leaveRaceBtn.hidden=mode!=='multiplayer';
     overlayText.textContent=mode==='multiplayer'?'Race paused. Resume when you are ready.':'Run saved. Press RESUME RUN to continue.';
     renderer.render({world:currentWorld(),time:elapsed,speed:gameSpeed(),lane,jump:jumpLift(performance.now()),objects,remotePlayers,runnerColor:currentRunnerColor()});
   }
@@ -393,6 +395,7 @@
       startBtn.textContent='START CHAPTER';
     }
     if(mode==='multiplayer'){
+      if(leaveRaceBtn)leaveRaceBtn.hidden=false;
       startBtn.textContent='START RACE';
       startBtn.disabled=true;
       resumeBtn.hidden=true;
@@ -409,6 +412,17 @@
   });
   resumeBtn.addEventListener('click',()=>startRun(true));
   pauseBtn?.addEventListener('click',pauseRun);
+  async function leaveRaceRoom() {
+    if(mode!=='multiplayer')return;
+    if(leaveRaceBtn)leaveRaceBtn.disabled=true;
+    try{
+      if(window.DontStopGlobal?.hasSession?.())await window.DontStopGlobal.socialRequest('room_leave');
+    }catch(error){console.warn('Race room leave request failed:',error);}
+    realtime?.close();
+    realtime=null;
+    location.href='./online.html';
+  }
+  leaveRaceBtn?.addEventListener('click',leaveRaceRoom);
   leftBtn.addEventListener('click',()=>move(-1));rightBtn.addEventListener('click',()=>move(1));jumpBtn.addEventListener('click',jump);
   window.addEventListener('keydown',event=>{
     if(event.target instanceof HTMLInputElement||event.target instanceof HTMLTextAreaElement)return;
@@ -426,7 +440,13 @@
     if(Math.abs(dx)>Math.abs(dy))move(dx>0?1:-1);else if(dy<0)jump();
   },{passive:true});
   window.addEventListener('resize',resizeFx);
-  window.addEventListener('pagehide',()=>{if(mode!=='multiplayer')saveActiveRun();realtime?.close();});
+  window.addEventListener('pagehide',()=>{
+    if(mode!=='multiplayer')saveActiveRun();
+    else if(roomId&&window.DontStopGlobal?.hasSession?.()){
+      window.DontStopGlobal.socialRequest('room_leave',{}, {keepalive:true}).catch(()=>{});
+    }
+    realtime?.close();
+  });
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&mode!=='multiplayer')saveActiveRun();});
   document.addEventListener('click',event=>{const link=event.target.closest?.('[data-discord-invite]');if(!link)return;if(window.Capacitor?.isNativePlatform?.()&&window.Capacitor?.Plugins?.App?.openUrl){event.preventDefault();window.Capacitor.Plugins.App.openUrl({url:link.href}).catch(()=>{window.location.href=link.href;});}});
   detectResume();
