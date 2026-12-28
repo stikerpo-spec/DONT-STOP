@@ -327,6 +327,14 @@
       if(window.DontStopGlobal?.hasSession?.())await window.DontStopGlobal.loadPlayer();
     }catch(error){console.warn('Online account refresh skipped:',error);}
     state=readSave();
+    if(mode==='story'){
+      const unlocked=clamp(Number(state.storyCampaign?.current||1),1,STORY.length);
+      if(storyChapter>unlocked){
+        storyChapter=unlocked;
+        history.replaceState(null,'',location.pathname+'?mode=story&chapter='+storyChapter);
+        showFeedback('THIS STORY CHAPTER IS LOCKED',1500);
+      }
+    }
     if(mode==='multiplayer'){
       if(!roomId){showFeedback('NO RACE ROOM SELECTED');return;}
       if(!realtime?.connected){showFeedback('CONNECTING TO RACE ROOM',1300);return;}
