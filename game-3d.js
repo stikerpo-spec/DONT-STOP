@@ -343,7 +343,7 @@
     }
     if(mode==='multiplayer'){
       if(!roomId){showFeedback('NO RACE ROOM SELECTED');return;}
-      if(!realtime)startRealtime();
+      if(!realtime||realtime.closed)startRealtime();
       if(!realtime?.connected){showFeedback('CONNECTING TO RACE ROOM',1300);return;}
     }
     resetRun(resume);
