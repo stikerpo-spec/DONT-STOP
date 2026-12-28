@@ -14,6 +14,18 @@ const online = read('online.js');
 const api = read('global-api.js');
 const i18n = read('i18n.js');
 const pkg = require('../package.json');
+const androidWorkflow = read('.github/workflows/android-build.yml');
+const androidBundleFiles = ['game-3d.html','game-3d-renderer.js','game-3d.js','story.html','story.js','online.html','online.js','online-realtime.js'];
+for (const file of androidBundleFiles) {
+  assert.ok(androidWorkflow.includes(file), 'Android workflow must include '+file);
+  assert.ok(androidWorkflow.includes('test -s www/'+file), 'Android workflow must validate '+file);
+}
+for (const secret of ['ANDROID_SIGNING_KEYSTORE_BASE64','ANDROID_SIGNING_STORE_PASSWORD','ANDROID_SIGNING_KEY_ALIAS','ANDROID_SIGNING_KEY_PASSWORD']) {
+  assert.ok(androidWorkflow.includes(secret), 'Android workflow must obtain '+secret+' from GitHub Actions secrets.');
+}
+assert.ok(!androidWorkflow.includes('dontstop-dev-2026'), 'No Android signing password may be hard-coded in the workflow.');
+assert.ok(!fs.existsSync('native/android/dontstop-release.jks.b64'), 'The Android signing keystore must not be stored in the repository working tree.');
+
 
 assert.equal(pkg.version, '1.4.0', 'The next-gen package version must be 1.4.0.');
 for (const file of ['game-3d.html','game-3d.js','game-3d-renderer.js','online-realtime.js','story.html','story.js','online.html','online.js']) {
