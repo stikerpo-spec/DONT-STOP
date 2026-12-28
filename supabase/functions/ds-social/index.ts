@@ -182,57 +182,50 @@ async function handleAction(userId: string, body: any): Promise<Response> {
     const name = cleanText(body?.name, 28);
     const tag = cleanText(body?.tag, 5).toUpperCase().replace(/[^A-Z0-9]/g, "");
     const description = cleanText(body?.description, 180);
-    if (name.length < 3 || !/^[A-Z0-9]{2,5}$/.test(tag)) return response(400, { error: "invalid_clan", message: "Clan name needs 3–28 characters and tag needs 2–5 letters or numbers." });
-    const existingMembership = await db("ds_clan_members?select=clan_id&user_id=eq." + encodeURIComponent(userId) + "&limit=1");
-    if (existingMembership?.length) return response(409, { error: "already_in_clan" });
-    const existingClan = await db("ds_clans?select=id&name=ilike." + encodeURIComponent(name) + "&limit=1");
-    if (existingClan?.length) return response(409, { error: "clan_name_taken" });
-    const created = await db("ds_clans", "POST", { name, tag, description, owner_id: userId }, "return=representation");
-    const clan = created?.[0];
-    if (!clan?.id) return response(500, { error: "clan_create_failed" });
-    try {
-      await db("ds_clan_members", "POST", { clan_id: clan.id, user_id: userId, role: "owner" }, "return=minimal");
-    } catch (error) {
-      await db("ds_clans?id=eq." + encodeURIComponent(clan.id), "DELETE");
-      throw error;
+    if (name.length < 3 || !/^[A-Z0-9]{2,5}$/.test(tag)) {
+      return response(400, { error: "invalid_clan", message: "Clan name needs 3–28 characters and tag needs 2–5 letters or numbers." });
     }
-    return response(200, { ok: true, clan });
+    const result = await requestJson(URL + "/rest/v1/rpc/ds_create_clan", SERVICE_KEY, "POST", {
+      p_user_id: userId,
+      p_name: name,
+      p_tag: tag,
+      p_description: description,
+    });
+    const status = String(result?.status ?? "");
+    if (status === "already_in_clan") return response(409, { error: "already_in_clan" });
+    if (status === "clan_name_or_tag_taken") return response(409, { error: "clan_name_taken" });
+    if (status !== "created") return response(400, { error: "clan_create_failed", reason: status || "unknown" });
+    return response(200, { ok: true, clan: result.clan });
   }
 
   if (action === "clan_join") {
     const clanId = uuid(body?.clan_id);
     if (!clanId) return response(400, { error: "invalid_clan" });
-    const [clanRows, current] = await Promise.all([
-      db("ds_clans?select=id,name,tag,is_public,member_limit&id=eq." + encodeURIComponent(clanId) + "&limit=1"),
-      db("ds_clan_members?select=clan_id&user_id=eq." + encodeURIComponent(userId) + "&limit=1"),
-    ]);
-    const clan = clanRows?.[0];
-    if (!clan || !clan.is_public) return response(404, { error: "clan_not_found_or_private" });
-    if (current?.length) return response(409, { error: "already_in_clan" });
-    const members = await db("ds_clan_members?select=user_id&clan_id=eq." + encodeURIComponent(clanId));
-    if ((members ?? []).length >= Number(clan.member_limit || 50)) return response(409, { error: "clan_full" });
-    await db("ds_clan_members", "POST", { clan_id: clanId, user_id: userId, role: "member" }, "return=minimal");
-    return response(200, { ok: true, clan });
+    const result = await requestJson(URL + "/rest/v1/rpc/ds_join_clan", SERVICE_KEY, "POST", {
+      p_clan_id: clanId,
+      p_user_id: userId,
+    });
+    const status = String(result?.status ?? "");
+    if (status === "clan_full") return response(409, { error: "clan_full" });
+    if (status === "already_in_clan") return response(409, { error: "already_in_clan" });
+    if (status === "clan_not_found") return response(404, { error: "clan_not_found_or_private" });
+    if (status !== "joined") return response(400, { error: "clan_join_failed", reason: status || "unknown" });
+    return response(200, { ok: true, clan_id: clanId });
   }
 
   if (action === "clan_leave") {
-    const membership = await db("ds_clan_members?select=clan_id,role,joined_at&user_id=eq." + encodeURIComponent(userId) + "&limit=1");
-    const mine = membership?.[0];
-    if (!mine) return response(404, { error: "not_in_clan" });
-    if (mine.role === "owner") {
-      const others = await db("ds_clan_members?select=user_id,role,joined_at&clan_id=eq." + encodeURIComponent(mine.clan_id) + "&user_id=neq." + encodeURIComponent(userId) + "&order=joined_at.asc&limit=1");
-      if (others?.length) {
-        const nextOwner = others[0];
-        await db("ds_clans?id=eq." + encodeURIComponent(mine.clan_id), "PATCH", { owner_id: nextOwner.user_id, updated_at: new Date().toISOString() }, "return=minimal");
-        await db("ds_clan_members?clan_id=eq." + encodeURIComponent(mine.clan_id) + "&user_id=eq." + encodeURIComponent(nextOwner.user_id), "PATCH", { role: "owner" }, "return=minimal");
-        await db("ds_clan_members?clan_id=eq." + encodeURIComponent(mine.clan_id) + "&user_id=eq." + encodeURIComponent(userId), "DELETE");
-        return response(200, { ok: true, transferred_to: nextOwner.user_id });
-      }
-      await db("ds_clans?id=eq." + encodeURIComponent(mine.clan_id) + "&owner_id=eq." + encodeURIComponent(userId), "DELETE");
-    } else {
-      await db("ds_clan_members?clan_id=eq." + encodeURIComponent(mine.clan_id) + "&user_id=eq." + encodeURIComponent(userId), "DELETE");
-    }
-    return response(200, { ok: true });
+    const result = await requestJson(URL + "/rest/v1/rpc/ds_leave_clan", SERVICE_KEY, "POST", {
+      p_user_id: userId,
+    });
+    const status = String(result?.status ?? "");
+    if (status === "not_in_clan") return response(404, { error: "not_in_clan" });
+    if (status !== "left") return response(400, { error: "clan_leave_failed", reason: status || "unknown" });
+    return response(200, {
+      ok: true,
+      transferred_to: result.transferred_to ?? null,
+      clan_deleted: result.clan_deleted === true,
+      clan_id: result.clan_id ?? null,
+    });
   }
 
   if (action === "clan_details") {
