@@ -42,7 +42,7 @@ jobs:
         run: |
           rm -rf www
           mkdir -p www/assets
-          cp index.html progress.html settings.html game.html admin.html i18n.js daily-challenge.js trail-effects.js game-stable.js mystery.js canvas-quality.js discord-native.js interaction-fix.js save.js auth.js update.js admin.js global-api.js account-ui.js progression.js levels20.js features.js build-info.js manifest.webmanifest icon.svg terms.html privacy.html www/
+          cp index.html progress.html settings.html game.html game-3d.html story.html online.html admin.html i18n.js daily-challenge.js trail-effects.js game-stable.js mystery.js canvas-quality.js discord-native.js interaction-fix.js save.js auth.js update.js admin.js global-api.js account-ui.js progression.js levels20.js features.js build-info.js manifest.webmanifest icon.svg terms.html privacy.html game-3d-renderer.js game-3d.js online-realtime.js story.js online.js www/
           cp assets/*.svg www/assets/
       - name: Validate web bundle
         shell: bash
@@ -56,6 +56,14 @@ jobs:
           test -s www/i18n.js
           test -s www/game.html
           test -s www/game-stable.js
+          test -s www/game-3d.html
+          test -s www/game-3d-renderer.js
+          test -s www/game-3d.js
+          test -s www/story.html
+          test -s www/story.js
+          test -s www/online.html
+          test -s www/online.js
+          test -s www/online-realtime.js
           test -s www/daily-challenge.js
           test -s www/trail-effects.js
           test -s www/mystery.js
@@ -67,15 +75,21 @@ jobs:
           test -s www/progress.html
           test -s www/terms.html
           test -s www/privacy.html
-          for f in www/*.html; do
-            while IFS= read -r src; do
-              case "$src" in
-                http*) ;;
-                ./*) test -s "www/${src#./}" ;;
-                *) test -s "www/$src" ;;
-              esac
-            done < <(grep -oE 'src="[^"]+\\.js[^"]*"|src=[^ >]+\\.js[^ >]*' "$f" | sed -E 's/^src=//; s/^"//; s/"$//; s/\\?.*$//' || true)
-          done
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          for (const file of fs.readdirSync('www').filter(name => name.endsWith('.html'))) {
+            const html = fs.readFileSync(path.join('www', file), 'utf8');
+            for (const match of html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)) {
+              const src = match[1];
+              if (/^(https?:)?\/\//i.test(src) || src.startsWith('data:')) continue;
+              const local = src.split(/[?#]/, 1)[0].replace(/^\.\//, '');
+              if (!fs.existsSync(path.join('www', local))) {
+                throw new Error(\`Missing local script \${src} referenced by \${file}\`);
+              }
+            }
+          }
+          NODE
       - name: Create Android project
         run: npx cap add android
       - name: Add updater and release signing
@@ -83,6 +97,7 @@ jobs:
         env:
           SIGNING_STORE_FILE: ${{ runner.temp }}/dontstop-release.jks
           APP_VERSION: ${{ steps.version.outputs.version }}
+          ANDROID_SIGNING_KEYSTORE_BASE64: ${{ secrets.ANDROID_SIGNING_KEYSTORE_BASE64 }}
         run: |
           MAIN_ACTIVITY=$(find android/app/src/main/java -name MainActivity.java | head -n 1)
           test -n "$MAIN_ACTIVITY"
@@ -90,7 +105,11 @@ jobs:
           cp native/android/DontStopUpdater.java "$JAVA_DIR/DontStopUpdater.java"
           mkdir -p android/app/src/main/res/xml
           cp native/android/file_paths.xml android/app/src/main/res/xml/file_paths.xml
-          base64 -d native/android/dontstop-release.jks.b64 > "$SIGNING_STORE_FILE"
+          if [ -z "\${ANDROID_SIGNING_KEYSTORE_BASE64:-}" ]; then
+            echo "::error::Set the ANDROID_SIGNING_KEYSTORE_BASE64 GitHub Actions secret before building a release APK."
+            exit 1
+          fi
+          printf '%s' "$ANDROID_SIGNING_KEYSTORE_BASE64" | base64 --decode > "$SIGNING_STORE_FILE"
           test -s "$SIGNING_STORE_FILE"
           python3 - <<'PY'
           from pathlib import Path
@@ -155,10 +174,18 @@ jobs:
         shell: bash
         env:
           SIGNING_STORE_FILE: ${{ runner.temp }}/dontstop-release.jks
-          SIGNING_STORE_PASSWORD: dontstop-dev-2026
-          SIGNING_KEY_ALIAS: dontstop
-          SIGNING_KEY_PASSWORD: dontstop-dev-2026
-        run: ./gradlew assembleRelease --no-daemon --stacktrace
+          SIGNING_STORE_PASSWORD: \${{ secrets.ANDROID_SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: \${{ secrets.ANDROID_SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: \${{ secrets.ANDROID_SIGNING_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in SIGNING_STORE_PASSWORD SIGNING_KEY_ALIAS SIGNING_KEY_PASSWORD; do
+            if [ -z "\${!name:-}" ]; then
+              echo "::error::Missing GitHub Actions secret for \${name}."
+              exit 1
+            fi
+          done
+          ./gradlew assembleRelease --no-daemon --stacktrace
       - name: Verify APK
         shell: bash
         run: |
