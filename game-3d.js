@@ -337,14 +337,20 @@
     }
     if(mode==='multiplayer'){
       if(!roomId){showFeedback('NO RACE ROOM SELECTED');return;}
+      if(!realtime)startRealtime();
       if(!realtime?.connected){showFeedback('CONNECTING TO RACE ROOM',1300);return;}
     }
     resetRun(resume);
   }
   function startRealtime() {
     if(mode!=='multiplayer'||!roomId)return;
+    if(realtime&&!realtime.closed)return;
     const user=window.DontStopGlobal?.getUser?.();
-    if(!user?.id){raceStatus.textContent='SIGN IN REQUIRED';return;}
+    if(!user?.id){
+      if(raceStatus)raceStatus.textContent='SIGN IN REQUIRED';
+      if(startBtn)startBtn.disabled=true;
+      return;
+    }
     realtime=new window.DontStopRealtimeRoom({
       roomId,userId:user.id,username:user.username,
       onStatus:status=>{
@@ -360,6 +366,20 @@
     });
     realtime.connect();
     if(racePlayers)racePlayers.textContent='Connecting to the race…';
+  }
+  function handleAccountChange(event) {
+    if(mode!=='multiplayer')return;
+    if(event.detail?.signedIn){
+      if(!realtime||realtime.closed)startRealtime();
+      return;
+    }
+    realtime?.close();
+    realtime=null;
+    remotePlayers=[];
+    multiplayerReady=false;
+    if(startBtn)startBtn.disabled=true;
+    if(raceStatus)raceStatus.textContent='SIGN IN REQUIRED';
+    if(racePlayers)racePlayers.textContent='Sign in to reconnect to this race.';
   }
   function detectResume() {
     const active=state.progress?.activeRun;
@@ -411,6 +431,7 @@
   document.addEventListener('click',event=>{const link=event.target.closest?.('[data-discord-invite]');if(!link)return;if(window.Capacitor?.isNativePlatform?.()&&window.Capacitor?.Plugins?.App?.openUrl){event.preventDefault();window.Capacitor.Plugins.App.openUrl({url:link.href}).catch(()=>{window.location.href=link.href;});}});
   detectResume();
   updateHud();updateGuidance();renderer.render({world:currentWorld(),time:0,speed:gameSpeed(),lane,jump:0,objects,remotePlayers,runnerColor:currentRunnerColor()});
+  window.addEventListener('dontstop:account',handleAccountChange);
   window.addEventListener('dontstop:languagechange',()=>{updateHud();updateDailyHud();});
   window.DontStop3DGame={pause:pauseRun,getState:()=>({running,mode,score,elapsed,dodged,coins:runCoins,players:remotePlayers})};
 })();
