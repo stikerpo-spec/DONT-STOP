@@ -64,13 +64,20 @@ assert.ok(!androidWorkflow.includes('SIGNING_STORE_PASSWORD: dontstop-dev-2026')
 
 
 
-assert.equal(pkg.version, '1.4.1', 'The next-gen package version must be 1.4.1.');
+assert.equal(pkg.version, '1.4.2', 'The next-gen package version must be 1.4.2.');
 for (const file of ['game-3d.html','game-3d.js','game-3d-renderer.js','online-realtime.js','story.html','story.js','online.html','online.js']) {
   assert.ok(pkg.build.files.includes(file), 'Windows build must package '+file);
 }
 for (const file of ['game-3d-renderer.js','online-realtime.js','game-3d.js','story.js','online.js']) {
   assert.ok(pkg.scripts.check.includes('node --check '+file), 'Syntax checks must include '+file);
 }
+const homeHtml = read('index.html');
+assert.equal((homeHtml.match(/<section class="release-notes-panel" data-release-notes/g) || []).length, 2, 'The app and website home screens must both show the built-in release history.');
+assert.ok(homeHtml.includes('const RELEASE_NOTE_HISTORY =') && homeHtml.includes('"version":"1.4.2"') && homeHtml.includes('"version":"1.3.34"'), 'The release history must show the latest and older versions.');
+assert.ok(homeHtml.includes('"de":"') && homeHtml.includes('"en":"') && homeHtml.includes('"fr":"'), 'Release history entries must be localized in DE/EN/FR.');
+assert.ok(i18n.includes("node.parentElement?.closest?.('[data-i18n-skip]')"), 'Localized release-note panels must be protected from automatic phrase translation.');
+assert.ok(update.includes('category.localized[language]'), 'The installed-update dialog must support localized release notes.');
+
 assert.ok(gameHtml.includes('id="world3d"'), 'The 3D canvas is missing.');
 assert.ok(gameHtml.includes('src="./game-3d-renderer.js"') && gameHtml.includes('src="./game-3d.js"'), 'The 3D renderer and game controller must load.');
 assert.ok(gameHtml.indexOf('src="./global-api.js"') < gameHtml.indexOf('src="./game-3d.js"'), 'Global API must load before the 3D controller.');
