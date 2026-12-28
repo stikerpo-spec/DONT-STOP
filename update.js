@@ -7,6 +7,7 @@
 
   const isNative = () => !location.hostname.endsWith('.github.io') &&
     (location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1' || /Capacitor/i.test(navigator.userAgent) || Boolean(window.Capacitor));
+  const isAndroidNative = () => /Android|Capacitor/i.test(navigator.userAgent) || Boolean(window.Capacitor);
   const semver = value => String(value || '0.0.0').split('.').map(x => Math.max(0, Number.parseInt(x, 10) || 0));
   const compareVersion = (a, b) => {
     const x = semver(a), y = semver(b);
@@ -247,7 +248,7 @@
   async function check() {
     const build = localBuild();
     if (!isNative() || build.channel === 'preview') return;
-    try {const latest=await getManifest();const difference=compareVersion(latest.version,build.version);if(difference>0)makeButton(latest);else if(difference===0)showWhatsNew(latest);}
+    try {const latest=await getManifest();if(isAndroidNative()&&latest.androidUpdateAvailable===false)return;const difference=compareVersion(latest.version,build.version);if(difference>0)makeButton(latest);else if(difference===0)showWhatsNew(latest);}
     catch(error){console.debug('Update check skipped:',error);}
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(check,1200),{once:true});
