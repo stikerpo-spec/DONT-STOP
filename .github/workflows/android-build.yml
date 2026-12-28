@@ -14,6 +14,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -92,12 +94,10 @@ jobs:
           NODE
       - name: Create Android project
         run: npx cap add android
-      - name: Add updater and release signing
+      - name: Add updater and Android version metadata
         shell: bash
         env:
-          SIGNING_STORE_FILE: ${{ runner.temp }}/dontstop-release.jks
           APP_VERSION: ${{ steps.version.outputs.version }}
-          ANDROID_SIGNING_KEYSTORE_BASE64: ${{ secrets.ANDROID_SIGNING_KEYSTORE_BASE64 }}
         run: |
           MAIN_ACTIVITY=$(find android/app/src/main/java -name MainActivity.java | head -n 1)
           test -n "$MAIN_ACTIVITY"
@@ -147,14 +147,6 @@ jobs:
           if n != 1: raise SystemExit('versionCode missing')
           text, n = re.subn(r'(?m)^\s*versionName\s+"[^"]+"', f'        versionName "{os.environ["APP_VERSION"]}"', text, count=1)
           if n != 1: raise SystemExit('versionName missing')
-          if 'signingConfigs {' not in text:
-              signing = '''    signingConfigs {\n        release {\n            storeFile file(System.getenv("SIGNING_STORE_FILE"))\n            storePassword System.getenv("SIGNING_STORE_PASSWORD")\n            keyAlias System.getenv("SIGNING_KEY_ALIAS")\n            keyPassword System.getenv("SIGNING_KEY_PASSWORD")\n        }\n    }\n\n'''
-              marker = '    buildTypes {'
-              if marker not in text: raise SystemExit('buildTypes missing')
-              text = text.replace(marker, signing + marker, 1)
-          if 'signingConfig signingConfigs.release' not in text:
-              text, n = re.subn(r'(?s)(buildTypes\s*\{\s*release\s*\{)', r'\1\n            signingConfig signingConfigs.release', text, count=1)
-              if n != 1: raise SystemExit('release signing config missing')
           gradle.write_text(text)
           PY
       - name: Sync Capacitor
@@ -169,35 +161,100 @@ jobs:
         with:
           packages: platform-tools
           accept-android-sdk-licenses: true
-      - name: Build signed APK
+      - name: Build unsigned APK
         working-directory: android
+        run: ./gradlew assembleRelease --no-daemon --stacktrace
+      - name: Sign APK with Android certificate rotation
         shell: bash
         env:
-          SIGNING_STORE_FILE: ${{ runner.temp }}/dontstop-release.jks
-          SIGNING_STORE_PASSWORD: ${{ secrets.ANDROID_SIGNING_STORE_PASSWORD }}
-          SIGNING_KEY_ALIAS: ${{ secrets.ANDROID_SIGNING_KEY_ALIAS }}
-          SIGNING_KEY_PASSWORD: ${{ secrets.ANDROID_SIGNING_KEY_PASSWORD }}
+          ANDROID_SIGNING_KEYSTORE_BASE64: ${{ secrets.ANDROID_SIGNING_KEYSTORE_BASE64 }}
+          ANDROID_SIGNING_STORE_PASSWORD: ${{ secrets.ANDROID_SIGNING_STORE_PASSWORD }}
+          ANDROID_SIGNING_KEY_ALIAS: ${{ secrets.ANDROID_SIGNING_KEY_ALIAS }}
+          ANDROID_SIGNING_KEY_PASSWORD: ${{ secrets.ANDROID_SIGNING_KEY_PASSWORD }}
+          ANDROID_OLD_SIGNING_STORE_PASSWORD: ${{ secrets.ANDROID_OLD_SIGNING_STORE_PASSWORD }}
+          ANDROID_OLD_SIGNING_KEY_PASSWORD: ${{ secrets.ANDROID_OLD_SIGNING_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          for name in SIGNING_STORE_PASSWORD SIGNING_KEY_ALIAS SIGNING_KEY_PASSWORD; do
-            if [ -z "${!name:-}" ]; then
-              echo "::error::Missing GitHub Actions secret for ${name}."
+
+          required_secrets=(
+            ANDROID_SIGNING_KEYSTORE_BASE64
+            ANDROID_SIGNING_STORE_PASSWORD
+            ANDROID_SIGNING_KEY_ALIAS
+            ANDROID_SIGNING_KEY_PASSWORD
+            ANDROID_OLD_SIGNING_STORE_PASSWORD
+            ANDROID_OLD_SIGNING_KEY_PASSWORD
+          )
+          for name in "${required_secrets[@]}"; do
+            value="$(printenv "$name" || true)"
+            if [ -z "$value" ]; then
+              echo "::error::Missing required GitHub Actions secret: $name"
               exit 1
             fi
           done
-          ./gradlew assembleRelease --no-daemon --stacktrace
-      - name: Verify APK
+
+          OLD_KEYSTORE="$RUNNER_TEMP/dontstop-legacy-release.jks"
+          NEW_KEYSTORE="$RUNNER_TEMP/dontstop-release-v2.jks"
+          OLD_KEYSTORE_B64="$RUNNER_TEMP/dontstop-legacy-release.jks.b64"
+          LINEAGE="$RUNNER_TEMP/dontstop-signing-lineage.bin"
+          UNSIGNED_APK="android/app/build/outputs/apk/release/app-release-unsigned.apk"
+          SIGNED_APK="$RUNNER_TEMP/DONT-STOP-rotated.apk"
+
+          # The old certificate is retained only as a compatibility signer.
+          # This exact commit is the pre-rotation main-branch base containing the legacy keystore.
+          git show f16117ee950bdde96d8c27f177eec3b127634c80:native/android/dontstop-release.jks.b64 > "$OLD_KEYSTORE_B64"
+          base64 --decode "$OLD_KEYSTORE_B64" > "$OLD_KEYSTORE"
+          printf '%s' "$ANDROID_SIGNING_KEYSTORE_BASE64" | base64 --decode > "$NEW_KEYSTORE"
+          test -s "$OLD_KEYSTORE"
+          test -s "$NEW_KEYSTORE"
+          test -s "$UNSIGNED_APK"
+
+          BUILD_TOOLS="$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
+          APKSIGNER="$ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner"
+          test -x "$APKSIGNER"
+
+          # Generate a signed proof-of-rotation from the old certificate to the new one.
+          "$APKSIGNER" rotate \
+            --out "$LINEAGE" \
+            --old-signer \
+            --ks "$OLD_KEYSTORE" \
+            --ks-key-alias dontstop \
+            --ks-pass env:ANDROID_OLD_SIGNING_STORE_PASSWORD \
+            --key-pass env:ANDROID_OLD_SIGNING_KEY_PASSWORD \
+            --new-signer \
+            --ks "$NEW_KEYSTORE" \
+            --ks-key-alias "$ANDROID_SIGNING_KEY_ALIAS" \
+            --ks-pass env:ANDROID_SIGNING_STORE_PASSWORD \
+            --key-pass env:ANDROID_SIGNING_KEY_PASSWORD
+          test -s "$LINEAGE"
+
+          # Android 13+ (API 33+) accepts the rotated key. Older versions keep
+          # the legacy signer in the APK so installed copies can update in-place.
+          "$APKSIGNER" sign \
+            --ks "$OLD_KEYSTORE" \
+            --ks-key-alias dontstop \
+            --ks-pass env:ANDROID_OLD_SIGNING_STORE_PASSWORD \
+            --key-pass env:ANDROID_OLD_SIGNING_KEY_PASSWORD \
+            --next-signer \
+            --ks "$NEW_KEYSTORE" \
+            --ks-key-alias "$ANDROID_SIGNING_KEY_ALIAS" \
+            --ks-pass env:ANDROID_SIGNING_STORE_PASSWORD \
+            --key-pass env:ANDROID_SIGNING_KEY_PASSWORD \
+            --lineage "$LINEAGE" \
+            --rotation-min-sdk-version 33 \
+            --out "$SIGNED_APK" \
+            "$UNSIGNED_APK"
+
+          # Verify the compatibility signer path and the rotated-key path separately.
+          "$APKSIGNER" verify --verbose --min-sdk-version 24 --max-sdk-version 32 "$SIGNED_APK"
+          "$APKSIGNER" verify --verbose --min-sdk-version 33 "$SIGNED_APK"
+          "$APKSIGNER" verify --verbose --print-certs "$SIGNED_APK"
+          cp "$SIGNED_APK" "DONT-STOP-v${APP_VERSION}-build${GITHUB_RUN_NUMBER}.apk"
+          cp "$SIGNED_APK" "DONT-STOP.apk"
+      - name: Verify signed release files
         shell: bash
         run: |
-          APK=android/app/build/outputs/apk/release/app-release.apk
-          test -s "$APK"
-          APKSIGNER="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)/apksigner"
-          "$APKSIGNER" verify --verbose "$APK"
-      - name: Prepare release files
-        shell: bash
-        run: |
-          cp android/app/build/outputs/apk/release/app-release.apk "DONT-STOP-v${APP_VERSION}-build${GITHUB_RUN_NUMBER}.apk"
-          cp android/app/build/outputs/apk/release/app-release.apk "DONT-STOP.apk"
+          test -s "DONT-STOP-v${APP_VERSION}-build${GITHUB_RUN_NUMBER}.apk"
+          test -s "DONT-STOP.apk"
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
