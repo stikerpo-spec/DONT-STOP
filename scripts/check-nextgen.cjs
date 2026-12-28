@@ -20,6 +20,13 @@ assert.ok(windowsWorkflow.includes('branches: [main, feature/next-gen-3d-online-
 assert.ok(windowsWorkflow.includes("if: github.ref == 'refs/heads/feature/next-gen-3d-online-game'"), 'Windows preview artifact must be isolated to the feature branch.');
 assert.ok(windowsWorkflow.includes('DONT-STOP-Windows-Preview-'), 'Windows feature branch must upload a separate preview artifact.');
 assert.ok(windowsWorkflow.includes("if: github.ref == 'refs/heads/main'"), 'Windows production release must remain main-only.');
+for (const workflow of [androidWorkflow,windowsWorkflow]) {
+  assert.ok(workflow.includes('group: ${{ github.workflow }}-${{ github.ref }}'), 'Build workflows must group runs by workflow and branch.');
+  assert.ok(workflow.includes('cancel-in-progress: true'), 'Superseded builds on a branch must be cancelled.');
+}
+assert.ok(androidWorkflow.includes("if: github.ref == 'refs/heads/feature/next-gen-3d-online-game'"), 'Android preview signing must be restricted to the feature branch.');
+assert.ok(androidWorkflow.includes('com.stikerpo.dontstop.preview'), 'Android preview must use an isolated package ID.');
+
 
 const androidBundleFiles = ['game-3d.html','game-3d-renderer.js','game-3d.js','story.html','story.js','online.html','online.js','online-realtime.js'];
 for (const file of androidBundleFiles) {
