@@ -4,7 +4,8 @@ A small Discord.js bot for the official DON'T STOP community. All management sla
 
 ## Commands
 
-- `/setup` — create the official English server layout with START HERE, GAME UPDATES, COMMUNITY, and SUPPORT categories. It only adds missing channels and never deletes existing content.\n- `/changelog` — publish a styled update card with version, summary, Bug Fixes, New Features, Improvements, and optional Windows/Android/release buttons.
+- `/setup` — create the official English server layout with START HERE, GAME UPDATES, COMMUNITY, and SUPPORT categories. It only adds missing channels and never deletes existing content.
+- `/changelog` — publish a styled update card with version, summary, Bug Fixes, New Features, Improvements, and optional Windows/Android/release buttons.
 - `/announce` — publish an official community announcement.
 - `/leak` — publish a teaser/sneak peek, optionally with an image.
 - `/maintenance` — announce maintenance starting or completed.
