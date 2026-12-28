@@ -10,6 +10,7 @@ function addTextChannel(option) {
 }
 
 const commands = [
+  ownerCommand(new SlashCommandBuilder().setName('setup').setDescription("Create the official DON'T STOP server channel layout.")),
   ownerCommand(new SlashCommandBuilder().setName('changelog').setDescription("Publish an official DON'T STOP update announcement.")
     .addStringOption(o => o.setName('version').setDescription('Release version, e.g. 1.3.28').setRequired(true).setMaxLength(60))
     .addStringOption(o => o.setName('title').setDescription('Short update title').setRequired(true).setMaxLength(240))
