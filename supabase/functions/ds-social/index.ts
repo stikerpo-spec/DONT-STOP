@@ -256,38 +256,42 @@ async function handleAction(userId: string, body: any): Promise<Response> {
 
   if (action === "room_create") {
     await db("ds_race_rooms?expires_at=lt." + encodeURIComponent(new Date().toISOString()), "DELETE");
-    const current = await db("ds_race_room_members?select=room_id&user_id=eq." + encodeURIComponent(userId) + "&limit=1");
-    if (current?.length) return response(409, { error: "already_in_room" });
     const mode = body?.mode === "time_attack" ? "time_attack" : "casual";
     let created: any = null;
+    let status = "";
     for (let attempt = 0; attempt < 4 && !created; attempt++) {
-      const result = await db("ds_race_rooms", "POST", { room_code: roomCode(), host_id: userId, mode, max_players: 4, status: "waiting" }, "return=representation");
-      created = result?.[0] ?? null;
+      const result = await requestJson(URL + "/rest/v1/rpc/ds_create_race_room", SERVICE_KEY, "POST", {
+        p_room_code: roomCode(),
+        p_host_id: userId,
+        p_mode: mode,
+      });
+      status = String(result?.status ?? "");
+      if (status === "created") created = result.room;
+      else if (status === "already_in_room") return response(409, { error: "already_in_room" });
+      else if (status !== "room_code_taken") break;
     }
-    if (!created?.id) return response(500, { error: "room_create_failed" });
-    try {
-      await db("ds_race_room_members", "POST", { room_id: created.id, user_id: userId, ready: true }, "return=minimal");
-    } catch (error) {
-      await db("ds_race_rooms?id=eq." + encodeURIComponent(created.id), "DELETE");
-      throw error;
-    }
-    const members = await membersForRoom(created.id);
-    return response(200, { ok: true, room: created, members });
+    if (!created?.id) return response(500, { error: "room_create_failed", reason: status || "unknown" });
+    return response(200, { ok: true, room: created, members: await membersForRoom(created.id) });
   }
 
   if (action === "room_join") {
     await db("ds_race_rooms?expires_at=lt." + encodeURIComponent(new Date().toISOString()), "DELETE");
     const code = cleanText(body?.room_code, 6).toUpperCase();
     if (!/^[A-Z0-9]{6}$/.test(code)) return response(400, { error: "invalid_room_code" });
-    const current = await db("ds_race_room_members?select=room_id&user_id=eq." + encodeURIComponent(userId) + "&limit=1");
-    if (current?.length) return response(409, { error: "already_in_room" });
     const rooms = await db("ds_race_rooms?select=id,room_code,host_id,status,mode,max_players,created_at,expires_at&room_code=eq." + encodeURIComponent(code) + "&status=eq.waiting&expires_at=gt." + encodeURIComponent(new Date().toISOString()) + "&limit=1");
     const room = rooms?.[0];
     if (!room) return response(404, { error: "room_not_found", message: "No open lobby was found for that code." });
-    const members = await db("ds_race_room_members?select=user_id&room_id=eq." + encodeURIComponent(room.id));
-    if ((members ?? []).length >= Number(room.max_players || 4)) return response(409, { error: "room_full" });
-    await db("ds_race_room_members", "POST", { room_id: room.id, user_id: userId, ready: false }, "return=minimal");
-    return response(200, { ok: true, room, members: await membersForRoom(room.id) });
+    const joined = await requestJson(URL + "/rest/v1/rpc/ds_join_race_room", SERVICE_KEY, "POST", {
+      p_room_id: room.id,
+      p_user_id: userId,
+    });
+    const status = String(joined?.status ?? "");
+    if (status === "room_full") return response(409, { error: "room_full" });
+    if (status === "already_in_room") return response(409, { error: "already_in_room" });
+    if (status === "room_not_available") return response(409, { error: "room_not_available" });
+    if (status === "room_not_found") return response(404, { error: "room_not_found" });
+    if (status !== "joined" && status !== "already_joined") return response(400, { error: "room_join_failed", reason: status || "unknown" });
+    return response(200, { ok: true, room: joined.room ?? room, members: await membersForRoom(room.id) });
   }
 
   if (action === "room_status") {
@@ -305,23 +309,34 @@ async function handleAction(userId: string, body: any): Promise<Response> {
   if (action === "room_ready") {
     const roomId = uuid(body?.room_id);
     if (!roomId) return response(400, { error: "invalid_room" });
-    const updated = await db("ds_race_room_members?room_id=eq." + encodeURIComponent(roomId) + "&user_id=eq." + encodeURIComponent(userId), "PATCH", { ready: body?.ready === true, last_seen: new Date().toISOString() }, "return=representation");
-    if (!updated?.length) return response(403, { error: "room_members_only" });
-    return response(200, { ok: true, ready: body?.ready === true });
+    const result = await requestJson(URL + "/rest/v1/rpc/ds_set_race_room_ready", SERVICE_KEY, "POST", {
+      p_room_id: roomId,
+      p_user_id: userId,
+      p_ready: body?.ready === true,
+    });
+    const status = String(result?.status ?? "");
+    if (status === "not_member") return response(403, { error: "room_members_only" });
+    if (status === "room_not_found") return response(404, { error: "room_not_found" });
+    if (status === "room_not_waiting") return response(409, { error: "room_not_waiting" });
+    if (status !== "updated") return response(400, { error: "room_ready_failed", reason: status || "unknown" });
+    return response(200, { ok: true, ready: result.ready === true });
   }
 
   if (action === "room_start") {
     const roomId = uuid(body?.room_id);
     if (!roomId) return response(400, { error: "invalid_room" });
-    const rooms = await db("ds_race_rooms?select=id,host_id,status&id=eq." + encodeURIComponent(roomId) + "&limit=1");
-    const room = rooms?.[0];
-    if (!room || room.host_id !== userId) return response(403, { error: "host_only" });
-    const members = await membersForRoom(roomId);
-    if (members.length < 2) return response(409, { error: "need_more_players", message: "Invite at least one more runner before starting." });
-    if (members.some((member: any) => member.ready !== true)) return response(409, { error: "players_not_ready", message: "Every runner must be ready before the race can start." });
-    const updated = await db("ds_race_rooms?id=eq." + encodeURIComponent(roomId) + "&status=eq.waiting", "PATCH", { status: "running", started_at: new Date().toISOString() }, "return=representation");
-    if (!updated?.length) return response(409, { error: "room_already_started" });
-    return response(200, { ok: true, room: updated[0], members });
+    const result = await requestJson(URL + "/rest/v1/rpc/ds_start_race_room", SERVICE_KEY, "POST", {
+      p_room_id: roomId,
+      p_user_id: userId,
+    });
+    const status = String(result?.status ?? "");
+    if (status === "host_only") return response(403, { error: "host_only" });
+    if (status === "room_not_found") return response(404, { error: "room_not_found" });
+    if (status === "need_more_players") return response(409, { error: "need_more_players", message: "Invite at least one more runner before starting." });
+    if (status === "players_not_ready") return response(409, { error: "players_not_ready", message: "Every runner must be ready before the race can start." });
+    if (status === "room_already_started") return response(409, { error: "room_already_started" });
+    if (status !== "started") return response(400, { error: "room_start_failed", reason: status || "unknown" });
+    return response(200, { ok: true, room: result.room, members: await membersForRoom(roomId) });
   }
 
   if (action === "room_leave") {
