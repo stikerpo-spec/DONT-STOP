@@ -1,6 +1,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const vm = require('node:vm');
 
 const read = path => fs.readFileSync(path, 'utf8');
 const gameHtml = read('game-3d.html');
@@ -71,6 +72,19 @@ assert.ok(gameHtml.includes('id="world3d"'), 'The 3D canvas is missing.');
 assert.ok(gameHtml.includes('src="./game-3d-renderer.js"') && gameHtml.includes('src="./game-3d.js"'), 'The 3D renderer and game controller must load.');
 assert.ok(gameHtml.indexOf('src="./global-api.js"') < gameHtml.indexOf('src="./game-3d.js"'), 'Global API must load before the 3D controller.');
 assert.ok(renderer.includes("getContext('webgl'") || renderer.includes('getContext("webgl"'), 'The new game must use WebGL.');
+const rendererSandbox = { window: {} };
+vm.runInNewContext(renderer, rendererSandbox);
+const laneMath = rendererSandbox.window.DontStop3DRenderer;
+assert.equal(laneMath.laneIndex(0), 0, 'Lane index 0 must remain the left lane instead of falling back to the middle.');
+assert.equal(laneMath.lanePosition(0), -2.35, 'The left lane must render at the left world coordinate.');
+assert.equal(laneMath.lanePosition(1), 0, 'The middle lane must render at the centre world coordinate.');
+assert.equal(laneMath.lanePosition(2), 2.35, 'The right lane must render at the right world coordinate.');
+assert.ok(renderer.includes('lanePosition(player.lane)') && renderer.includes('drawRunner(lanePosition(frame.lane)'), 'Local and remote players must use the same zero-safe lane mapping.');
+assert.ok(!renderer.includes('Number(frame.lane)||1') && !renderer.includes('Number(player.lane)||1'), 'Lane zero must never be treated as a missing value.');
+assert.ok(renderer.includes('const stride=Math.sin(now*12.5)') && renderer.includes('function drawRunner'), 'The runner must have animated humanoid limb movement.');
+assert.ok(renderer.includes('part("sphere",0,1.79,.035,.39,.43,.36,skin'), 'The runner must render a defined humanoid face and head.');
+assert.ok(renderer.includes('part("sphere",0,1.10+sway,0,.59,.72,.365,jacket'), 'The runner must render a shaped torso instead of a single block.');
+assert.ok(game.includes("leftBtn.addEventListener('click',()=>move(-1))") && game.includes("event.key==='ArrowLeft'"), 'Left movement must be available from the UI control and keyboard.');
 assert.ok(renderer.includes('drawWorld') && renderer.includes('drawRunner') && renderer.includes('drawObstacle'), 'The 3D renderer must draw the world, runner and obstacles.');
 assert.ok(game.includes('DontStop3DRenderer.create'), 'The playable 3D game must instantiate the renderer.');
 assert.ok(game.includes("mode==='story'") && game.includes('storyCampaign'), 'Story progression must use saved campaign state.');
