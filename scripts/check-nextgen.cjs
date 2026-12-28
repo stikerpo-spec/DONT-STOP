@@ -61,7 +61,7 @@ assert.ok(!androidWorkflow.includes('SIGNING_STORE_PASSWORD: dontstop-dev-2026')
 
 
 
-assert.equal(pkg.version, '1.4.0', 'The next-gen package version must be 1.4.0.');
+assert.equal(pkg.version, '1.4.1', 'The next-gen package version must be 1.4.1.');
 for (const file of ['game-3d.html','game-3d.js','game-3d-renderer.js','online-realtime.js','story.html','story.js','online.html','online.js']) {
   assert.ok(pkg.build.files.includes(file), 'Windows build must package '+file);
 }
