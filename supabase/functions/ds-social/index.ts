@@ -340,21 +340,20 @@ async function handleAction(userId: string, body: any): Promise<Response> {
   }
 
   if (action === "room_leave") {
-    const membership = await db("ds_race_room_members?select=room_id&user_id=eq." + encodeURIComponent(userId) + "&limit=1");
-    const roomId = membership?.[0]?.room_id;
-    if (!roomId) return response(200, { ok: true });
-    const rooms = await db("ds_race_rooms?select=id,host_id,status&id=eq." + encodeURIComponent(roomId) + "&limit=1");
-    const room = rooms?.[0];
-    await db("ds_race_room_members?room_id=eq." + encodeURIComponent(roomId) + "&user_id=eq." + encodeURIComponent(userId), "DELETE");
-    if (room?.host_id === userId) {
-      const next = await db("ds_race_room_members?select=user_id&room_id=eq." + encodeURIComponent(roomId) + "&order=joined_at.asc&limit=1");
-      if (next?.length) {
-        await db("ds_race_rooms?id=eq." + encodeURIComponent(roomId), "PATCH", { host_id: next[0].user_id }, "return=minimal");
-      } else {
-        await db("ds_race_rooms?id=eq." + encodeURIComponent(roomId), "DELETE");
-      }
+    const result = await requestJson(URL + "/rest/v1/rpc/ds_leave_race_room", SERVICE_KEY, "POST", {
+      p_user_id: userId,
+    });
+    const status = String(result?.status ?? "");
+    if (status === "invalid_input") return response(400, { error: "invalid_user" });
+    if (status !== "left" && status !== "not_in_room") {
+      return response(400, { error: "room_leave_failed", reason: status || "unknown" });
     }
-    return response(200, { ok: true, room_id: roomId });
+    return response(200, {
+      ok: true,
+      transferred_to: result.transferred_to ?? null,
+      room_deleted: result.room_deleted === true,
+      room_id: result.room_id ?? null,
+    });
   }
 
   if (action === "leaderboard") {
