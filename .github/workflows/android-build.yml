@@ -85,7 +85,7 @@ jobs:
               if (/^(https?:)?\/\//i.test(src) || src.startsWith('data:')) continue;
               const local = src.split(/[?#]/, 1)[0].replace(/^\.\//, '');
               if (!fs.existsSync(path.join('www', local))) {
-                throw new Error(\`Missing local script \${src} referenced by \${file}\`);
+                throw new Error(`Missing local script ${src} referenced by ${file}`);
               }
             }
           }
@@ -105,7 +105,7 @@ jobs:
           cp native/android/DontStopUpdater.java "$JAVA_DIR/DontStopUpdater.java"
           mkdir -p android/app/src/main/res/xml
           cp native/android/file_paths.xml android/app/src/main/res/xml/file_paths.xml
-          if [ -z "\${ANDROID_SIGNING_KEYSTORE_BASE64:-}" ]; then
+          if [ -z "${ANDROID_SIGNING_KEYSTORE_BASE64:-}" ]; then
             echo "::error::Set the ANDROID_SIGNING_KEYSTORE_BASE64 GitHub Actions secret before building a release APK."
             exit 1
           fi
@@ -174,14 +174,14 @@ jobs:
         shell: bash
         env:
           SIGNING_STORE_FILE: ${{ runner.temp }}/dontstop-release.jks
-          SIGNING_STORE_PASSWORD: \${{ secrets.ANDROID_SIGNING_STORE_PASSWORD }}
-          SIGNING_KEY_ALIAS: \${{ secrets.ANDROID_SIGNING_KEY_ALIAS }}
-          SIGNING_KEY_PASSWORD: \${{ secrets.ANDROID_SIGNING_KEY_PASSWORD }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.ANDROID_SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.ANDROID_SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.ANDROID_SIGNING_KEY_PASSWORD }}
         run: |
           set -euo pipefail
           for name in SIGNING_STORE_PASSWORD SIGNING_KEY_ALIAS SIGNING_KEY_PASSWORD; do
-            if [ -z "\${!name:-}" ]; then
-              echo "::error::Missing GitHub Actions secret for \${name}."
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Missing GitHub Actions secret for ${name}."
               exit 1
             fi
           done
