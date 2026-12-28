@@ -300,6 +300,10 @@ jobs:
             "$UNSIGNED_APK"
           "$APKSIGNER" verify --verbose "$SIGNED_APK"
           cp "$SIGNED_APK" "DONT-STOP-Android-Preview-v${APP_VERSION}-build${GITHUB_RUN_NUMBER}.apk"
+          AAPT="$ANDROID_HOME/build-tools/$BUILD_TOOLS/aapt"
+          "$AAPT" dump badging "$SIGNED_APK" > "$RUNNER_TEMP/preview-badging.txt"
+          grep -q "^package: name='com.stikerpo.dontstop.preview'" "$RUNNER_TEMP/preview-badging.txt"
+          unzip -p "$SIGNED_APK" assets/public/build-info.js | grep -q "channel: 'preview'"
       - name: Verify signed release files
         if: github.ref == 'refs/heads/main'
         shell: bash
