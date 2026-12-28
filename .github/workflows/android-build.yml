@@ -41,7 +41,8 @@ jobs:
           node <<'NODE'
           const fs = require('fs');
           const pkg = require('./package.json');
-          fs.writeFileSync('build-info.js', `window.DontStopBuild = { version: '${pkg.version}', commit: '${process.env.GITHUB_SHA}', run: ${process.env.GITHUB_RUN_NUMBER} };\n`);
+          const channel = process.env.GITHUB_REF === 'refs/heads/feature/next-gen-3d-online-game' ? 'preview' : 'production';
+          fs.writeFileSync('build-info.js', `window.DontStopBuild = { version: '${pkg.version}', channel: '${channel}', commit: '${process.env.GITHUB_SHA}', run: ${process.env.GITHUB_RUN_NUMBER} };\n`);
           NODE
       - name: Prepare web bundle
         shell: bash
