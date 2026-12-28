@@ -56,6 +56,26 @@ jobs:
         run: |
           if (!(Test-Path 'dist/DONT-STOP-Setup.exe')) { throw 'Windows installer missing' }
           if ((Get-Item 'dist/DONT-STOP-Setup.exe').Length -lt 50000) { throw 'Windows installer unexpectedly small' }
+      - name: Smoke test isolated Windows preview installer
+        if: github.ref == 'refs/heads/feature/next-gen-3d-online-game'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $installDir = Join-Path $env:RUNNER_TEMP "DONT-STOP-Preview-Smoke-$env:GITHUB_RUN_NUMBER"
+          if (Test-Path $installDir) { Remove-Item -Recurse -Force $installDir }
+          $installer = Start-Process -FilePath 'dist/DONT-STOP-Setup.exe' -ArgumentList @('/S', "/D=$installDir") -Wait -PassThru
+          if ($installer.ExitCode -ne 0) { throw "Preview installer exited with code $($installer.ExitCode)" }
+          $appExe = Join-Path $installDir 'DONT-STOP.exe'
+          $appAsar = Join-Path $installDir 'resources/app.asar'
+          if (!(Test-Path $appExe)) { throw 'Installed preview executable is missing' }
+          if (!(Test-Path $appAsar)) { throw 'Installed preview app bundle is missing' }
+          if ((Get-Item $appAsar).Length -lt 1000000) { throw 'Installed preview app bundle is unexpectedly small' }
+          Write-Host "Installed preview app: $appExe"
+          Write-Host "Installed app bundle bytes: $((Get-Item $appAsar).Length)"
+          Get-Process -Name 'DONT-STOP' -ErrorAction SilentlyContinue | Stop-Process -Force
+          $uninstaller = Get-ChildItem -Path $installDir -Filter 'Uninstall*.exe' -Recurse | Select-Object -First 1
+          if ($uninstaller) { Start-Process -FilePath $uninstaller.FullName -ArgumentList '/S' -Wait }
+          if (Test-Path $installDir) { Remove-Item -Recurse -Force $installDir }
       - name: Prepare installer files
         shell: pwsh
         run: |
