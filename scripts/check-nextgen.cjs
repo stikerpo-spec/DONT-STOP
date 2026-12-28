@@ -25,7 +25,7 @@ for (const workflow of [androidWorkflow,windowsWorkflow]) {
   assert.ok(workflow.includes('cancel-in-progress: true'), 'Superseded builds on a branch must be cancelled.');
 }
 assert.ok(androidWorkflow.includes("if: github.ref == 'refs/heads/feature/next-gen-3d-online-game'"), 'Android preview signing must be restricted to the feature branch.');
-assert.ok(androidWorkflow.includes('com.stikerpo.dontstop.preview'), 'Android preview must use an isolated package ID.');
+assert.ok(androidWorkflow.includes("config.appId = config.appId + '.preview'") && androidWorkflow.includes("config.appId !== 'com.stikerpo.dontstop'"), 'Android preview must append an isolated suffix to the existing production package ID.');
 
 
 const androidBundleFiles = ['game-3d.html','game-3d-renderer.js','game-3d.js','story.html','story.js','online.html','online.js','online-realtime.js'];
