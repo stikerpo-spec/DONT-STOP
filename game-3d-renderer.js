@@ -4,7 +4,7 @@
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
   const LANE_POSITIONS = [-2.35, 0, 2.35];
   function laneIndex(value) {
-    const parsed = Number(value);
+    const parsed = Number(value ?? 1);
     return Number.isFinite(parsed) ? clamp(Math.round(parsed), 0, LANE_POSITIONS.length - 1) : 1;
   }
   function lanePosition(value) { return LANE_POSITIONS[laneIndex(value)]; }
@@ -268,9 +268,6 @@
       part("sphere",0,1.735,.378,.045,.055,.035,skin);
       part("box",0,1.66,.362,.105,.022,.025,[.28,.085,.10]);
 
-      if(ghost){
-        part("sphere",0,1.07,-.005,.68,1.95,.48,[.46,.34,.92],0,.24);
-      }
     }
     function drawCar(x,z,seed=0){
       const body=seed%2?[.82,.20,.20]:[.11,.48,.75];
