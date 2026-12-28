@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#071327"><title>DON'T STOP · Online</title>
+<style>
+:root{color-scheme:dark;--panel:#0d2038;--line:rgba(143,205,255,.19);--cyan:#64e5ed;--muted:#9bb2cb}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 86% -10%,rgba(62,89,198,.22),transparent 40%),#071327;color:#f5f9ff;font-family:Inter,system-ui,sans-serif}
+.shell{width:min(1160px,calc(100% - 28px));margin:auto;padding:22px 0 50px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-weight:1000;letter-spacing:.08em}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:.18em;margin-top:3px}
+.links{display:flex;gap:8px;flex-wrap:wrap}.link{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 12px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.04);color:#eaf6ff;text-decoration:none;font-size:10px;font-weight:900}
+.account{margin:16px 0}.hero{padding:clamp(22px,5vw,36px);border:1px solid var(--line);border-radius:24px;background:linear-gradient(125deg,rgba(30,94,153,.48),rgba(17,24,57,.8)),url('./assets/world-cyber.svg') center/cover;margin:18px 0}
+.kicker{color:var(--cyan);font-size:9px;letter-spacing:.2em;font-weight:950}.hero h1{font-size:clamp(31px,6vw,52px);letter-spacing:-.07em;margin:9px 0}.hero p{max-width:760px;color:#c1d5e8;font-size:12px;line-height:1.55;margin:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.panel{padding:17px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,rgba(15,38,66,.94),rgba(6,16,32,.96));min-width:0}.wide{grid-column:1/-1}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.panel h2{margin:0;font-size:16px;letter-spacing:-.03em}.panel p{color:var(--muted);font-size:10px;line-height:1.5;margin:6px 0 12px}
+.form-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.field{min-width:0;flex:1;min-height:40px;padding:0 11px;border:1px solid rgba(151,205,255,.22);border-radius:10px;background:rgba(2,10,24,.6);color:#fff;font:700 11px system-ui}.field::placeholder{color:#7189a5}
+.button{min-height:40px;padding:0 13px;border:0;border-radius:10px;background:linear-gradient(110deg,#2589ea,#6a67f7);color:white;font-size:9px;font-weight:950;letter-spacing:.06em;cursor:pointer}.button.secondary{border:1px solid var(--line);background:rgba(255,255,255,.05)}.button.danger{border:1px solid rgba(255,104,121,.3);background:rgba(130,24,48,.35)}.button:disabled{opacity:.42;cursor:not-allowed}
+.list{display:grid;gap:8px}.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;border:1px solid rgba(148,198,245,.1);border-radius:12px;background:rgba(0,0,0,.13)}.item-main{min-width:0}.item b{display:block;font-size:11px}.item small{display:block;margin-top:3px;color:var(--muted);font-size:9px;line-height:1.4}.item-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.badge{display:inline-flex;padding:5px 8px;border:1px solid rgba(105,220,200,.22);border-radius:99px;color:#a8f3da;font-size:8px;font-weight:950;white-space:nowrap}.empty{padding:15px;border:1px dashed rgba(145,193,235,.16);border-radius:12px;color:#819ab5;font-size:10px;text-align:center}
+.tabs{display:flex;gap:7px}.tab{min-height:33px;padding:0 11px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.04);color:#c6d9eb;font-size:9px;font-weight:900;cursor:pointer}.tab.active{background:rgba(45,133,209,.28);border-color:rgba(99,216,240,.42);color:white}
+.notice{margin-top:11px;padding:10px;border-radius:11px;background:rgba(3,10,20,.48);color:#bdd2e5;font-size:9px;line-height:1.5}.notice.warn{border:1px solid rgba(255,193,105,.24);color:#ffe0ad}
+.hidden{display:none!important}.clan-card{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:11px;border:1px solid rgba(145,205,255,.13);border-radius:12px;background:rgba(0,0,0,.14)}.clan-tag{display:grid;place-items:center;min-width:43px;height:40px;border-radius:10px;background:linear-gradient(135deg,#256ca8,#755ae5);font-size:10px;font-weight:1000}
+.room-code{font-size:24px;letter-spacing:.18em;font-weight:1000;color:#9eebf2}.foot{margin-top:14px;color:#6e88a6;font-size:9px;line-height:1.6}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.panel-head{align-items:flex-start;flex-direction:column}.item{align-items:flex-start}.item-actions{flex-direction:column}}
+</style></head>
+<body><main class="shell">
+<header class="top"><div class="brand">DON'T STOP<small>ONLINE HUB · FRIENDS · CLANS · RACES</small></div><nav class="links"><a class="link" href="./index.html">← MENU</a><a class="link" href="./game-3d.html">▶ PLAY 3D</a><a class="link" href="./story.html">STORY</a><a class="link" href="./progress.html">GARAGE</a></nav></header>
+<section class="account"><section id="globalAccountPanel"></section></section>
+<section class="hero"><div class="kicker">THE CITY IS BETTER TOGETHER</div><h1>FIND YOUR CREW.</h1><p>Search for runners, build a clan, create a private race room and compare your best runs with the community. Sign in with your DON'T STOP player account to use online features.</p></section>
+<div class="grid">
+<section class="panel"><div class="panel-head"><h2>👥 FRIENDS</h2><span class="badge" id="friendCount">0 FRIENDS</span></div><p>Find other runners and send friend requests.</p>
+<form id="searchForm" class="form-row"><input id="playerSearch" class="field" placeholder="Search player name…" minlength="2" maxlength="20"><button class="button" type="submit">SEARCH</button></form>
+<div id="searchResults" class="list"></div><div style="height:10px"></div><div class="panel-head"><h2>YOUR FRIENDS &amp; REQUESTS</h2><button id="refreshFriends" class="button secondary" type="button">REFRESH</button></div><div id="friendList" class="list"><div class="empty">Sign in to load your friends.</div></div>
+</section>
+<section class="panel"><div class="panel-head"><h2>🛡️ CLANS</h2><span class="badge">UP TO 50 MEMBERS</span></div><p>Create a clan or join a public crew. One player can belong to one clan at a time.</p>
+<form id="clanForm"><div class="form-row"><input id="clanName" class="field" placeholder="Clan name" minlength="3" maxlength="28" required><input id="clanTag" class="field" style="max-width:100px" placeholder="TAG" minlength="2" maxlength="5" required></div><div class="form-row"><input id="clanDescription" class="field" placeholder="Short clan description (optional)" maxlength="180"><button class="button" type="submit">CREATE CLAN</button></div></form>
+<div id="myClan" class="list"></div><div class="panel-head" style="margin-top:13px"><h2>PUBLIC CLANS</h2><button id="refreshClans" class="button secondary" type="button">REFRESH</button></div><div id="clanList" class="list"></div>
+</section>
+<section class="panel"><div class="panel-head"><h2>⚡ LIVE RACE ROOMS</h2><span class="badge">2–4 RUNNERS</span></div><p>Create a private lobby and share its six-character code with friends. Everyone must be ready before the host starts the race.</p>
+<div class="form-row"><button id="createRoom" class="button" type="button">CREATE RACE ROOM</button><input id="roomCodeInput" class="field" placeholder="6-CHAR CODE" minlength="6" maxlength="6" style="max-width:145px;text-transform:uppercase"><button id="joinRoom" class="button secondary" type="button">JOIN</button></div>
+<div id="roomPanel" class="hidden"><div class="notice"><div class="kicker">YOUR ROOM CODE</div><div id="roomCode" class="room-code">------</div><button id="copyRoomCode" class="button secondary" type="button">COPY CODE</button></div><div id="roomMembers" class="list" style="margin-top:10px"></div><div class="form-row"><button id="readyRoom" class="button secondary" type="button">I'M READY</button><button id="startRoom" class="button" type="button" disabled>START RACE</button><button id="leaveRoom" class="button danger" type="button">LEAVE</button></div></div>
+<div id="roomMessage" class="notice">Race rooms use private server-authorized Realtime channels. The first release is a live ghost race: runners move together in the same 3D route; full server-authoritative collision simulation is a later milestone.</div>
+</section>
+<section class="panel"><div class="panel-head"><h2>🏆 LEADERBOARDS</h2><div class="tabs"><button class="tab active" data-scope="all" type="button">ALL TIME</button><button class="tab" data-scope="weekly" type="button">THIS WEEK</button></div></div>
+<p>Best submitted normal-run score per player. Scores are community-submitted and are not yet anti-cheat verified.</p><div id="leaderboard" class="list"><div class="empty">Sign in to load the leaderboard.</div></div><div class="notice warn">Competitive rankings are a first online foundation. Verified tournaments, anti-cheat validation and prizes are not enabled in this prototype.</div>
+</section>
+</div>
+<p class="foot">Online systems require an active internet connection. Keep your player account credentials private. Never share passwords or access tokens.</p>
+</main>
+<script src="./save.js"></script><script src="./i18n.js"></script><script src="./global-api.js"></script><script src="./account-ui.js"></script><script src="./online.js"></script>
+</body></html>
