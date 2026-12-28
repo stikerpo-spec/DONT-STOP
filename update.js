@@ -29,9 +29,14 @@
     try { if (localStorage.getItem(SEEN_KEY) === manifest.version) return; } catch {}
     if (document.getElementById('dsWhatsNewOverlay')) return;
 
-    const categories = Array.isArray(manifest.categories) && manifest.categories.length
+    const language = window.DontStopI18n?.language || String(document.documentElement.lang || 'en').slice(0,2);
+    const sourceCategories = Array.isArray(manifest.categories) && manifest.categories.length
       ? manifest.categories
       : [{title:'ÄNDERUNGEN',summary:'Fehlerbehebungen und Verbesserungen.',details:Array.isArray(manifest.notes)?manifest.notes:[]}];
+    const categories = sourceCategories.map(category => {
+      const localized = category.localized && (category.localized[language] || category.localized.en);
+      return localized ? { ...category, ...localized } : category;
+    });
 
     const overlay=document.createElement('div');
     overlay.id='dsWhatsNewOverlay';
@@ -59,6 +64,7 @@
 
     categories.forEach((category,index)=>{
       const details=document.createElement('details');
+      if(category.localized)details.setAttribute('data-i18n-skip','');
       Object.assign(details.style,{border:'1px solid rgba(148,198,245,.14)',borderRadius:'14px',background:'rgba(5,14,28,.48)',overflow:'hidden'});
       const summary=document.createElement('summary');
       Object.assign(summary.style,{display:'flex',alignItems:'center',justifyContent:'space-between',gap:'12px',padding:'13px 14px',cursor:'pointer',listStyle:'none',fontSize:'11px',fontWeight:'950',letterSpacing:'.08em'});
