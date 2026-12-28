@@ -4,7 +4,7 @@
 
   const SAVE = () => window.DontStopSave.read();
   const SET = patch => window.DontStopSave.set(patch);
-  const fmt = n => Math.max(0, Math.floor(Number(n) || 0)).toLocaleString('de-DE');
+  const fmt = n => window.DontStopI18n?.formatNumber?.(n) ?? Math.max(0, Math.floor(Number(n) || 0)).toLocaleString('en-US');
 
   const WORLDS = [
     { id:'city', name:'CITY', unlock:1, image:'./assets/world-city.svg', desc:'Die klassische Startwelt.' },
@@ -192,6 +192,6 @@
     setInterval(()=>{const s=SAVE();const ar=s.progress?.activeRun;if(!ar){combo=0;lastDodges=0;document.getElementById('dsCombo').textContent='';document.getElementById('dsWeather').textContent='';document.getElementById('dsClose').textContent='';return;}const d=Number(ar.dodged||0);if(d>lastDodges){combo+=d-lastDodges;lastDodges=d;lastChange=Date.now();}if(d<lastDodges)combo=0;lastTime=Number(ar.elapsed||0);const mult=combo>=50?10:combo>=30?5:combo>=15?3:combo>=5?2:1;const el=document.getElementById('dsCombo');el.textContent=combo>=5?`COMBO x${mult} • ${combo}`:'';document.getElementById('dsWeather').textContent=weather[Math.floor(lastTime/18)%weather.length];if(combo>0&&Date.now()-lastChange<700){document.getElementById('dsClose').textContent=combo%7===0?'⚡ PERFECT DODGE! +3':'';}else document.getElementById('dsClose').textContent='';},180);
   }
 
-  function init(){ensure();render();window.addEventListener('dontstop:saved',()=>{try{ensure();render();}catch{}});}
+  function init(){ensure();render();window.addEventListener('dontstop:saved',()=>{try{ensure();render();}catch{}});window.addEventListener('dontstop:languagechange',()=>{try{ensure();render();}catch{}});}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();

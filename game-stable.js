@@ -186,7 +186,7 @@ function drawPlayer(now){
 function drawObjects(now){for(const obj of objects){if(obj.z< -0.10)continue;const p=project(obj.z),x=width/2+LANE_OFFSETS[obj.lane]*p.spread;if(obj.kind==='coin')drawCoin(obj,p,x);else drawObstacle(obj,p,x);}}
 function drawCombo(){
  if(combo<3)return;const mult=combo>=50?10:combo>=30?5:combo>=15?3:2;
- ctx.save();ctx.textAlign='center';ctx.font='900 19px system-ui';ctx.fillStyle='#fff';ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=8;ctx.fillText('COMBO x'+mult+' • '+combo,width/2,height*0.29);ctx.restore();
+ ctx.save();ctx.textAlign='center';ctx.font='900 19px system-ui';ctx.fillStyle='#fff';ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=8;const comboLabel=window.DontStopI18n?.translate?.('COMBO')||'COMBO';ctx.fillText(comboLabel+' x'+mult+' • '+combo,width/2,height*0.29);ctx.restore();
 }
 function draw(now=performance.now()){
  resize();let sx=0,sy=0;

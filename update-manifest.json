@@ -1,48 +1,40 @@
 {
-  "version": "1.3.36",
-  "title": "DON'T STOP 1.3.34",
+  "version": "1.3.37",
+  "title": "DON'T STOP 1.3.37",
   "downloads": {
     "windows": "https://github.com/stikerpo-spec/DONT-STOP/releases/download/windows-latest/DONT-STOP-Setup.exe",
     "android": "https://github.com/stikerpo-spec/DONT-STOP/releases/download/android-latest/DONT-STOP.apk"
   },
   "notes": [
-    "Neues globales Admin Control Center für Website, Windows und Android.",
-    "Globale 2× Coins-Events starten, beenden und zeitlich festlegen.",
-    "Coins und Gems an alle registrierten Spieler oder einzelne Spieler vergeben.",
-    "Globale Ankündigungen im Hauptmenü und im Spiel veröffentlichen.",
-    "Überschrift und Beschreibung der Website- und App-Startseite bearbeiten.",
-    "Neue gemeinsame Spielerprofile mit Cloud-Speicherung und einmaligem Import bestehender lokaler Spielstände.",
-    "Serverberechnete Run-Belohnungen und einmalige Tagesauftrags-Boni für angemeldete Spieler.",
-    "Den alten lokalen Test-Admin-Code und das lokale Cheat-Menü entfernt.",
-    "Fehlerkorrektur: Kontobereich und Builds geprüft."
+    "Vollständige Übersetzungsverbesserungen für Deutsch, Englisch und Französisch im Spiel und in den Menüs.",
+    "Gameplay-Meldungen, Kombos, Fortschritt, Konten, Admin-Bereich und Update-Fenster folgen der ausgewählten Sprache.",
+    "Zahlen- und Datumsformate richten sich nach der gewählten Sprache.",
+    "Vorhandene Spielstände, Coins, Gems, Level, Upgrades und freigeschaltete Inhalte bleiben erhalten."
   ],
   "categories": [
     {
-      "title": "GLOBAL ADMIN CONTROL",
-      "summary": "Verwalte das Spiel von einer zentralen Admin-Seite aus.",
+      "title": "VOLLSTÄNDIGE SPRACHABDECKUNG",
+      "summary": "Die sichtbaren Spielbereiche verwenden jetzt durchgängig Deutsch, Englisch oder Französisch.",
       "details": [
-        "Admin-Seite für Website, Windows und Android.",
-        "Coins/Gems an alle registrierten Spieler oder einzelne Spieler vergeben.",
-        "Spieler suchen und globale Ankündigungen veröffentlichen.",
-        "Überschrift und Beschreibung für Website und App bearbeiten."
+        "Spielanzeige, Hinweise, Kombos und Spielmeldungen ergänzt.",
+        "Garage, Fortschritt, Belohnungen, Missionen und dynamische Hinweise ergänzt.",
+        "Konten, globale Ankündigungen und Admin-Seite verwenden dieselbe Sprachauswahl."
       ]
     },
     {
-      "title": "GLOBALE EVENTS",
-      "summary": "Starte zeitlich begrenzte Events, die auf allen Plattformen angezeigt werden.",
+      "title": "SPRACHABHÄNGIGE FORMATE",
+      "summary": "Zahlen und Datumsangaben passen sich der aktiven Sprache an.",
       "details": [
-        "2× Coins mit frei wählbarem Multiplikator starten.",
-        "Event-Dauer festlegen und Events vorzeitig beenden.",
-        "Aktive Events werden im Hauptmenü und während des Runs angezeigt."
+        "Zahlenformate in Fortschritt und Admin-Bereich vereinheitlicht.",
+        "Admin-Datumsangaben wechseln passend zwischen Deutsch, Englisch und Französisch."
       ]
     },
     {
-      "title": "SPIELERKONTEN & CLOUD-SAVES",
-      "summary": "Melde dich auf verschiedenen Geräten mit demselben Spielerprofil an.",
+      "title": "SPIELSTAND & KOMPATIBILITÄT",
+      "summary": "Dein bisheriger Spielfortschritt bleibt erhalten.",
       "details": [
-        "Gemeinsame Spielerprofile für Website, Windows und Android.",
-        "Bestehende lokale Spielstände können beim ersten Konto-Login importiert werden.",
-        "Serverseitige Admin-Sitzungen und einmalige Tagesauftrags-Belohnungen."
+        "Keine Zurücksetzung von Coins, Gems, Leveln, Runnern, Trails, Upgrades oder gespeicherten Runs.",
+        "Die Übersetzungsprüfungen decken Deutsch, Englisch und Französisch ab."
       ]
     }
   ]

@@ -4,7 +4,7 @@
   const KEY = 'sb_publishable__AgMD-yeLNk6mcWtjkxsAQ_HEyAlafC';
   const TOKEN_KEY = 'dontStopAdminSessionV1';
   const $ = id => document.getElementById(id);
-  const number = value => Math.max(0, Math.floor(Number(value) || 0)).toLocaleString('de-DE');
+  const locale = () => ({ en: 'en-US', de: 'de-DE', fr: 'fr-FR' }[window.DontStopI18n?.language || 'en']);\n  const number = value => window.DontStopI18n?.formatNumber?.(value) ?? Math.max(0, Math.floor(Number(value) || 0)).toLocaleString(locale());\n  let cachedEvents = [];
   const message = (id, text, good = false) => {
     const node = $(id);
     if (!node) return;
@@ -17,7 +17,7 @@
   const saveToken = data => { try { sessionStorage.setItem(TOKEN_KEY, JSON.stringify(data)); } catch {} };
   const clearToken = () => { try { sessionStorage.removeItem(TOKEN_KEY); } catch {} };
   async function api(body, authenticated = true) {
-    const saved = tokenData();
+    window.addEventListener('dontstop:languagechange', () => renderEvents(cachedEvents));\n  const saved = tokenData();
     if (authenticated && (!saved?.token || Number(saved.expires_at || 0) <= Date.now())) {
       clearToken();
       showLoggedOut();
@@ -67,7 +67,7 @@
       const detail = document.createElement('small');
       const multiplier = Number(event.multiplier || 1);
       title.textContent = (event.event_type === 'coins_multiplier' ? '🪙 ' : '💎 ') + multiplier + '× · ' + String(event.title || 'GLOBAL EVENT');
-      detail.textContent = 'Endet: ' + new Date(event.ends_at).toLocaleString('de-DE');
+      detail.textContent = 'Endet: ' + new Date(event.ends_at).toLocaleString(locale());
       text.append(title, detail);
       const stop = document.createElement('button');
       stop.type = 'button'; stop.className = 'action danger'; stop.textContent = 'BEENDEN';
