@@ -96,6 +96,14 @@ assert.ok(fixes.includes('ds_clan_members_self_read') && fixes.includes('ds_race
 assert.ok(edge.includes('function authenticatedUser') && edge.includes('players_not_ready') && edge.includes('rpc/ds_leaderboard_entries'), 'The social Edge Function must verify user identity and enforce race readiness.');
 
 assert.ok(edge.includes('/rest/v1/rpc/ds_leave_race_room'), 'The social Edge Function must use atomic room leave and host handoff.');
+for (const rpc of ['ds_create_clan','ds_join_clan','ds_leave_clan']) {
+  assert.ok(edge.includes('/rest/v1/rpc/'+rpc), 'The social Edge Function must use atomic clan RPC '+rpc+'.');
+}
+const clanMigration = read('supabase/migrations/20261228203000_atomic_clan_membership.sql');
+assert.ok(clanMigration.includes('ds_create_clan') && clanMigration.includes('ds_join_clan') && clanMigration.includes('ds_leave_clan'), 'Clan operations must be handled by transactional database functions.');
+assert.ok((clanMigration.match(/FOR UPDATE/g)||[]).length >= 2, 'Clan join and owner transfer must lock the clan row.');
+assert.ok(clanMigration.includes('REVOKE ALL ON FUNCTION public.ds_create_clan') && clanMigration.includes('TO service_role'), 'Clan RPC execution must be server-only.');
+
 const leaveMigration = read('supabase/migrations/20261228201000_atomic_race_room_leave.sql');
 assert.ok(leaveMigration.includes('ds_leave_race_room') && leaveMigration.includes('FOR UPDATE'), 'Room leave must lock the room row before host handoff.');
 assert.ok(leaveMigration.includes('transferred_to') && leaveMigration.includes('room_deleted'), 'Room leave must report host handoff or room deletion.');
