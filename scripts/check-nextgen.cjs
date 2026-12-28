@@ -60,6 +60,11 @@ assert.ok(game.includes('DontStop3DRenderer.create'), 'The playable 3D game must
 assert.ok(game.includes("mode==='story'") && game.includes('storyCampaign'), 'Story progression must use saved campaign state.');
 assert.ok(game.includes("socialRequest('submit_score'"), 'Normal runs should submit community scores for signed-in accounts.');
 assert.ok(game.includes("realtime.sendState"), 'Multiplayer should broadcast player movement.');
+assert.ok(game.includes('function handleAccountChange(event)'), 'Multiplayer must respond to player account changes.');
+assert.ok(game.includes("addEventListener('dontstop:account',handleAccountChange)"), 'Multiplayer must reconnect after the user signs in.');
+assert.ok(game.includes('if(!realtime)startRealtime()'), 'Starting a multiplayer run must retry a missing room connection.');
+assert.ok(game.includes('realtime?.close()') && game.includes("raceStatus.textContent='SIGN IN REQUIRED'"), 'Multiplayer must close its connection and reset the HUD on logout.');
+
 assert.ok(game.includes("storyChapter>unlocked"), 'Locked story chapters must be enforced by gameplay, not just the UI.');
 assert.ok(realtime.includes('config.private: true') || realtime.includes('private: true'), 'Realtime race channels must be private.');
 assert.ok(realtime.includes('getRealtimeConfig') && realtime.includes("realtime/v1/websocket"), 'Realtime must use the shared project config.');
