@@ -23,8 +23,13 @@
     if (!response.ok) throw new Error(data.message || data.error_description || data.error || 'Backend-Anfrage fehlgeschlagen.');
     return data;
   };
-  async function invoke(url, body, token) {
-    return eventFetch(url, { method: 'POST', headers: token ? { Authorization: 'Bearer ' + token } : {}, body: JSON.stringify(body) });
+  async function invoke(url, body, token, options = {}) {
+    return eventFetch(url, {
+      method: 'POST',
+      keepalive: Boolean(options.keepalive),
+      headers: token ? { Authorization: 'Bearer ' + token } : {},
+      body: JSON.stringify(body),
+    });
   }
   function loadSession() {
     state.session = safeParse(SESSION_KEY, null);
@@ -134,10 +139,10 @@
     if (!token) throw new Error('Bitte melde dich mit deinem Spielerprofil an.');
     return invoke(PLAYER_URL, { action, ...data }, token);
   }
-  async function socialRequest(action, data = {}) {
+  async function socialRequest(action, data = {}, options = {}) {
     const token = await ensureSession();
     if (!token) throw new Error('Sign in to your player account to use online features.');
-    return invoke(SOCIAL_URL, { action, ...data }, token);
+    return invoke(SOCIAL_URL, { action, ...data }, token, options);
   }
   function renderWalletUI() {
     const save = window.DontStopSave?.read?.() || {};
