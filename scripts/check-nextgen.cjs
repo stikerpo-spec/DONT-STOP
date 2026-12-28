@@ -69,6 +69,9 @@ assert.ok(game.includes("socialRequest('submit_score'"), 'Normal runs should sub
 assert.ok(game.includes("realtime.sendState"), 'Multiplayer should broadcast player movement.');
 assert.ok(game.includes('function handleAccountChange(event)'), 'Multiplayer must respond to player account changes.');
 assert.ok(game.includes('async function leaveRaceRoom()') && game.includes("socialRequest('room_leave')"), 'Players must be able to leave a multiplayer race from the 3D game.');
+assert.ok(/function pauseRun\(\)[\s\S]*?startBtn\.hidden=false;resumeBtn\.hidden=mode==='multiplayer';[\s\S]*?startBtn\.textContent='RESUME RACE';/.test(game), 'A paused multiplayer race must keep a visible resume button.');
+assert.ok(i18n.includes('["RESUME RACE","RESUME RACE","REPRENDRE LA COURSE"]') && i18n.includes('["RESUME RACE","RENNEN FORTSETZEN"]'), 'Multiplayer resume button must be translated in DE/EN/FR.');
+
 assert.ok(game.includes("socialRequest('room_leave',{}, {keepalive:true})"), 'Closing the game page must attempt best-effort lobby cleanup.');
 assert.ok(api.includes('keepalive: Boolean(options.keepalive)'), 'Social requests must support keepalive cleanup on page exit.');
 assert.ok(read('game-3d.html').includes('id="leaveRaceBtn"'), 'The 3D multiplayer overlay must show a leave-race action.');
