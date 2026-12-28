@@ -12,7 +12,7 @@ const game = fs.readFileSync('game.html','utf8');
 const progress = fs.readFileSync('progress.html','utf8');
 const pkg = require('../package.json');
 
-assert.match(pkg.version, /^\\d+\\.\\d+\\.\\d+$/, 'Package version must remain valid semantic versioning.');
+assert.match(pkg.version, /^\d+\.\d+\.\d+$/, 'Package version must remain valid semantic versioning.');
 for (const id of ['loginForm','grantForm','eventForm','announcementForm','siteContentForm','playerSearchForm']) {
   assert.ok(adminHtml.includes('id="'+id+'"'), 'Admin page missing '+id);
 }
