@@ -4,7 +4,6 @@ A small Discord.js bot for the official DON'T STOP community. All management sla
 
 ## Commands
 
-- `/setup` — create the official English server layout with START HERE, GAME UPDATES, COMMUNITY, and SUPPORT categories. It only adds missing channels and never deletes existing content.
 - `/changelog` — publish a styled update card with version, summary, Bug Fixes, New Features, Improvements, and optional Windows/Android/release buttons.
 - `/announce` — publish an official community announcement.
 - `/leak` — publish a teaser/sneak peek, optionally with an image.
@@ -33,7 +32,7 @@ Keep the process running while you want the bot online. Closing the PowerShell w
 
 ## Bot permissions
 
-The bot needs View Channels, Send Messages, Embed Links and Add Reactions in the channels where it posts. The `/setup` command additionally needs **Manage Channels** so it can create categories and text channels. It skips channels that already exist, never deletes content, and does not change permissions on existing channels. Newly created announcement, changelog, sneak-peek, maintenance, roadmap, and known-issues channels are read-only for everyone while the bot can post in them. Community and support channels remain writable. The bot does not need Manage Roles, Manage Webhooks, or the Administrator permission.
+The bot needs View Channels, Send Messages, Embed Links and Add Reactions in the channels where it posts. It does not need Manage Channels, Manage Roles, or Administrator for the commands in this release.
 
 ## Automatic GitHub release posts
 
