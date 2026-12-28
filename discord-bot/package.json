@@ -1,6 +1,6 @@
 {
   "name": "dont-stop-community-bot",
-  "version": "1.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Owner-only community management and release announcements for the DON'T STOP Discord server.",
   "main": "src/index.cjs",
@@ -10,7 +10,7 @@
   "scripts": {
     "start": "node src/index.cjs",
     "commands:deploy": "node deploy-commands.cjs",
-    "check": "node --check src/index.cjs && node --check src/commands.cjs && node --check src/changelog.cjs && node --check deploy-commands.cjs && node --check src/server-setup.cjs",
+    "check": "node --check src/index.cjs && node --check src/commands.cjs && node --check src/changelog.cjs && node --check deploy-commands.cjs",
     "test": "node --test"
   },
   "dependencies": {
