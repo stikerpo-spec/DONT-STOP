@@ -48,7 +48,7 @@ async function sendServerSetup(interaction) {
     .setFooter({ text: "DON'T STOP • SAFE, NON-DESTRUCTIVE SETUP" })
     .setTimestamp();
   if (result.errors.length) {
-    const warningText = result.errors.slice(0, 5).map(error => `• ${error}`).join('\\n');
+    const warningText = result.errors.slice(0, 5).map(error => `• ${error}`).join('\n');
     embed.addFields({ name: 'WARNINGS', value: warningText.slice(0, 1000) });
   }
   await interaction.editReply({ embeds: [embed] });
@@ -149,7 +149,8 @@ client.on('interactionCreate', async interaction => {
   }
   try {
     switch (interaction.commandName) {
-      case 'setup': return await sendServerSetup(interaction);\n      case 'changelog': return await sendChangelog(interaction);
+      case 'setup': return await sendServerSetup(interaction);
+      case 'changelog': return await sendChangelog(interaction);
       case 'announce': return await sendAnnouncement(interaction);
       case 'leak': return await sendSneakPeek(interaction);
       case 'maintenance': return await sendMaintenance(interaction);
