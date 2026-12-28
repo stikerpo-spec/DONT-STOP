@@ -9,6 +9,7 @@ This folder contains the migration source and Edge Function source used by the n
 - `20261228161823_next_gen_leaderboard_query.sql`: service-role-only query that returns one best score per player.
 - `20261228191349_race_room_atomic_transactions.sql`: server-only transactional room creation, joining, ready updates and race starts, plus a unique membership guard that prevents one player from joining multiple simultaneous rooms.
 - `20261228201000_atomic_race_room_leave.sql`: transactional room leave and host handoff; empty rooms are removed automatically.
+- `20261228203000_atomic_clan_membership.sql`: transactional clan creation, joining, leaving and owner handoff; row locks protect member limits and one-clan-per-player membership.
 
 These migrations were already applied to the connected Supabase project. They are checked into the repository so the schema changes are documented and can be recreated in another environment. Do not apply them a second time to the same project.
 
@@ -20,7 +21,7 @@ These migrations were already applied to the connected Supabase project. They ar
 
 - Friends and friend requests: database-backed.
 - Clans: create, join, member list and leave/owner handoff.
-- Race rooms: private lobby, ready checks, host start and private Realtime channel membership. Creation/join/readiness/start/leave checks and host handoff use database transactions and row locks so concurrent requests cannot overfill a lobby, start while another player is joining, or leave a stale host behind.
+- Race rooms: private lobby, ready checks, host start and private Realtime channel membership. Creation/join/readiness/start/leave checks and host handoff use database transactions and row locks so concurrent requests cannot overfill a lobby, start while another player is joining, or leave a stale host behind. Clan creation/join/leave and owner handoff use the same transaction-based pattern to enforce the member cap and unique membership.
 - Live race: clients broadcast lightweight runner state, rendered as ghost runners on the 3D route. This is a live ghost-race prototype, not a server-authoritative physics simulation.
 - Leaderboard: one best submitted normal-run score per account. Entries are checked for basic plausibility and rate-limited, but are not anti-cheat verified.
 
