@@ -1,0 +1,56 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+
+const read = path => fs.readFileSync(path, 'utf8');
+const gameHtml = read('game-3d.html');
+const game = read('game-3d.js');
+const renderer = read('game-3d-renderer.js');
+const realtime = read('online-realtime.js');
+const storyHtml = read('story.html');
+const story = read('story.js');
+const onlineHtml = read('online.html');
+const online = read('online.js');
+const api = read('global-api.js');
+const i18n = read('i18n.js');
+const pkg = require('../package.json');
+
+assert.equal(pkg.version, '1.4.0', 'The next-gen package version must be 1.4.0.');
+for (const file of ['game-3d.html','game-3d.js','game-3d-renderer.js','online-realtime.js','story.html','story.js','online.html','online.js']) {
+  assert.ok(pkg.build.files.includes(file), 'Windows build must package '+file);
+}
+for (const file of ['game-3d-renderer.js','online-realtime.js','game-3d.js','story.js','online.js']) {
+  assert.ok(pkg.scripts.check.includes('node --check '+file), 'Syntax checks must include '+file);
+}
+assert.ok(gameHtml.includes('id="world3d"'), 'The 3D canvas is missing.');
+assert.ok(gameHtml.includes('src="./game-3d-renderer.js"') && gameHtml.includes('src="./game-3d.js"'), 'The 3D renderer and game controller must load.');
+assert.ok(gameHtml.indexOf('src="./global-api.js"') < gameHtml.indexOf('src="./game-3d.js"'), 'Global API must load before the 3D controller.');
+assert.ok(renderer.includes("getContext('webgl'") || renderer.includes('getContext("webgl"'), 'The new game must use WebGL.');
+assert.ok(renderer.includes('drawWorld') && renderer.includes('drawRunner') && renderer.includes('drawObstacle'), 'The 3D renderer must draw the world, runner and obstacles.');
+assert.ok(game.includes('DontStop3DRenderer.create'), 'The playable 3D game must instantiate the renderer.');
+assert.ok(game.includes("mode==='story'") && game.includes('storyCampaign'), 'Story progression must use saved campaign state.');
+assert.ok(game.includes("socialRequest('submit_score'"), 'Normal runs should submit community scores for signed-in accounts.');
+assert.ok(game.includes("realtime.sendState"), 'Multiplayer should broadcast player movement.');
+assert.ok(game.includes("storyChapter>unlocked"), 'Locked story chapters must be enforced by gameplay, not just the UI.');
+assert.ok(realtime.includes('config.private: true') || realtime.includes('private: true'), 'Realtime race channels must be private.');
+assert.ok(realtime.includes('getRealtimeConfig') && realtime.includes("realtime/v1/websocket"), 'Realtime must use the shared project config.');
+assert.ok(realtime.includes("event: 'player_state'"), 'Race client must broadcast runner state.');
+assert.ok(api.includes("const SOCIAL_URL = PROJECT_URL + '/functions/v1/ds-social'"), 'The authenticated social endpoint must be wired.');
+assert.ok(api.includes('getAccessToken: ensureSession') && api.includes('socialRequest'), 'Social and Realtime helpers must be exposed.');
+assert.ok(storyHtml.includes('id="chapters"') && storyHtml.includes('src="./story.js"'), 'Story page is missing its chapter UI or controller.');
+assert.ok(story.includes('storyCampaign') && story.includes('game-3d.html?mode=story'), 'Story selection must use persisted progress and open the 3D game.');
+assert.equal((story.match(/\{id:\d,/g)||[]).length, 5, 'The campaign should have five chapters.');
+assert.ok(onlineHtml.includes('id="globalAccountPanel"') && onlineHtml.includes('src="./online.js"'), 'Online page must include account UI and its controller.');
+for (const action of ['search_players','friend_requests','friend_request','friend_respond','friend_remove','clan_list','clan_create','clan_join','clan_leave','clan_details','room_create','room_join','room_status','room_ready','room_start','room_leave','leaderboard']) {
+  assert.ok(online.includes("call('"+action+"'") || online.includes("socialRequest('"+action+"'"), 'Online UI missing action '+action);
+}
+assert.ok(online.includes('not anti-cheat verified') || online.includes('not anti-cheat'), 'The leaderboard must clearly disclose its unverified score status.');
+assert.ok(i18n.includes('START 3D RUN') && i18n.includes('CAMPAGNE HISTOIRE') && i18n.includes('CLASSEMENTS'), 'New surfaces need DE/EN/FR translations.');
+assert.ok(!/sb_secret_|service_role|SUPABASE_SECRET_KEYS/.test(gameHtml+game+renderer+realtime+storyHtml+story+onlineHtml+online+api), 'Server-only Supabase secrets must never appear in browser code.');
+const migration = read('supabase/migrations/20261228160740_next_gen_social_multiplayer.sql');
+const fixes = read('supabase/migrations/20261228161304_fix_next_gen_membership_read_policies.sql');
+const edge = read('supabase/functions/ds-social/index.ts');
+assert.ok(migration.includes('enable row level security') && migration.includes('ds_nextgen_realtime_read'), 'Social tables need RLS and private Realtime authorization.');
+assert.ok(fixes.includes('ds_clan_members_self_read') && fixes.includes('ds_race_room_members_self_read'), 'Membership reads must avoid recursive RLS policies.');
+assert.ok(edge.includes('function authenticatedUser') && edge.includes('players_not_ready') && edge.includes('rpc/ds_leaderboard_entries'), 'The social Edge Function must verify user identity and enforce race readiness.');
+console.log('Next-generation checks passed: WebGL runner, story campaign, social APIs, private race channels, packaging and localizations.');
