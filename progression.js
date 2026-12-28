@@ -448,7 +448,8 @@
   const recovered=save().pendingChest;
   if(recovered?.reward)completePendingChest(true);
   render();
-  window.addEventListener('dontstop:languagechange',()=>{try{render();}catch(error){console.error('Language refresh failed:',error);}});\n  window.addEventListener('dontstop:saved',()=>{
+  window.addEventListener('dontstop:languagechange',()=>{try{render();}catch(error){console.error('Language refresh failed:',error);}});
+  window.addEventListener('dontstop:saved',()=>{
     try{render();checkWorldUnlocks();}catch(error){console.error('Garage refresh failed:',error);}
   });
   checkWorldUnlocks();

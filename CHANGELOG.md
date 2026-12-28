@@ -1,4 +1,13 @@
-## v1.3.37 — Complete Game Localization\n- Completed missing German, English and French translations across gameplay, HUD messages, combos, progression, rewards, accounts, global notices and the Admin page.\n- Added localization for dynamically generated gameplay messages, chest prompts, daily challenge and hardcore mode messages.\n- Canvas combo labels now follow the selected language.\n- Feature and progression panels use locale-aware number formatting; Admin dates follow the selected language.\n- Admin page now loads the same saved language preference as the rest of the game.\n- Added a dedicated DE/EN/FR regression suite for game, account, admin and update UI strings.\n- Preserves existing saves and all previous versioned downloads.\n\n## v1.3.36 — Global Admin Build Fix
+## v1.3.37 — Complete Game Localization
+- Completed missing German, English and French translations across gameplay, HUD messages, combos, progression, rewards, accounts, global notices and the Admin page.
+- Added localization for dynamically generated gameplay messages, chest prompts, daily challenge and hardcore mode messages.
+- Canvas combo labels now follow the selected language.
+- Feature and progression panels use locale-aware number formatting; Admin dates follow the selected language.
+- Admin page now loads the same saved language preference as the rest of the game.
+- Added a dedicated DE/EN/FR regression suite for game, account, admin and update UI strings.
+- Preserves existing saves and all previous versioned downloads.
+
+## v1.3.36 — Global Admin Build Fix
 - Fixed an apostrophe in the shared account UI that stopped the automated source validation.
 - Keeps the global Admin Control, shared accounts, events and cloud save improvements from v1.3.35.
 
