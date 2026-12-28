@@ -39,8 +39,9 @@
       if (this.closed || !this.roomId || !window.DontStopGlobal) return;
       const token = await window.DontStopGlobal.getAccessToken();
       if (!token) { this.onStatus('LOGIN_REQUIRED'); return; }
-      const apiKey = 'sb_publishable__AgMD-yeLNk6mcWtjsAQ_HEyAlafC';
-      const url = 'wss://puwaebgtyoiwtaukuyii.supabase.co/realtime/v1/websocket?apikey=' + encodeURIComponent(apiKey) + '&vsn=1.0.0';
+      const config = window.DontStopGlobal.getRealtimeConfig();
+      const base = String(config.projectUrl || '').replace(/^https:/, 'wss:');
+      const url = base + '/realtime/v1/websocket?apikey=' + encodeURIComponent(config.publishableKey) + '&vsn=1.0.0';
       this.onStatus('CONNECTING');
       try {
         this.socket = new WebSocket(url);
