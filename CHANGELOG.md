@@ -6,7 +6,7 @@
 - Added private Supabase Realtime race channels that synchronize lightweight runner states for live ghost races.
 - Added server-side social actions, room readiness checks, leaderboard aggregation and plausibility/rate checks for community score submissions.
 - Community leaderboard scores are not yet anti-cheat verified; multiplayer is currently a live ghost-race prototype, not a server-authoritative physics simulation.
-- Preserved the classic runner and existing local/cloud saves. New 3D, story and online pages are included in the Windows and Android package manifests.
+- Preserved the classic runner and existing local/cloud saves. The Windows package manifest includes the new 3D, story and online pages. The Android workflow still needs its asset-copy list updated before these pages can ship in a new APK.
 
 ## v1.3.37 — Complete Game Localization
 - Completed missing German, English and French translations across gameplay, HUD messages, combos, progression, rewards, accounts, global notices and the Admin page.
