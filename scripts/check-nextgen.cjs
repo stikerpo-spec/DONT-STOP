@@ -32,8 +32,8 @@ assert.ok(androidWorkflow.includes('fetch-depth: 0'), 'Android workflow must fet
 assert.ok(androidWorkflow.includes('git show f16117ee950bdde96d8c27f177eec3b127634c80:native/android/dontstop-release.jks.b64'), 'Android workflow must read the legacy key only from the fixed pre-rotation commit.');
 assert.ok(androidWorkflow.includes('"$APKSIGNER" rotate'), 'Android workflow must generate a signed proof-of-rotation lineage.');
 assert.ok(androidWorkflow.includes('--lineage "$LINEAGE"') && androidWorkflow.includes('--next-signer'), 'Android APK must be signed with a rotation lineage and both generations of signer.');
-assert.ok(androidWorkflow.includes('--rotation-min-sdk-version 33'), 'Android 13+ must use the rotated key while older platforms keep the legacy signer.');
-assert.ok(androidWorkflow.includes('--min-sdk-version 24 --max-sdk-version 32') && androidWorkflow.includes('--min-sdk-version 33'), 'Android workflow must verify both pre-Android-13 and rotated signing paths.');
+assert.ok(androidWorkflow.includes('--rotation-min-sdk-version 28'), 'Android 13+ must use the rotated key while older platforms keep the legacy signer.');
+assert.ok(androidWorkflow.includes('--min-sdk-version 24 --max-sdk-version 27') && androidWorkflow.includes('--min-sdk-version 28 --max-sdk-version 32') && androidWorkflow.includes('--min-sdk-version 33'), 'Android workflow must verify both pre-Android-13 and rotated signing paths.');
 assert.ok(!androidWorkflow.includes('SIGNING_STORE_PASSWORD: dontstop-dev-2026'), 'No legacy signing password may be hard-coded in Gradle or workflow config.');
 
 
