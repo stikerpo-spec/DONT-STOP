@@ -9,7 +9,12 @@
 - Preserved the classic runner and existing local/cloud saves. The Windows and Android package manifests include the new 3D, story and online pages; the Android workflow validates local page-script references before building.
 - Android release signing now creates a proof-of-rotation lineage from the exposed legacy key to a new RSA-4096 key. Android API 28+ uses the rotated certificate; API 24–27 retain the legacy signer only for compatibility.
 - The signing workflow requires six GitHub Actions secrets and validates signatures across API 24–27, 28–32 and 33+. Do not publish until the secrets are configured and the test APK passes on real devices/emulators.
-- GitHub Actions Android preview build #244 succeeded: Gradle compiled the app, `apksigner` verified the temporary QA signature, and the APK was uploaded with the separate package ID `com.stikerpo.dontstop.preview`. This is a side-by-side test build, not a production release.
+- Android preview build [#290](https://github.com/stikerpo-spec/DONT-STOP/actions/runs/52371348686) passed: Gradle compiled the app, `apksigner` verified the temporary QA signature, and `aapt` confirmed package ID `com.stikerpo.dontstop.preview`. The APK contains all 3D, story and online pages/controllers and is marked as a preview channel. This is a side-by-side QA build, not a production release.
+- Windows preview build [#432](https://github.com/stikerpo-spec/DONT-STOP/actions/runs/52371348730) passed: the NSIS installer was built, silently installed in a clean CI folder, and checked for the application executable and packaged app bundle; the smoke-test installation was then removed. This is a QA artifact, not a production release.
+- Added atomic database transactions for race rooms and clans, including capacity and membership protection, host/owner handoff, empty-room cleanup, and a serialized per-player leaderboard cooldown.
+- Fixed multiplayer pause/resume controls and reconnecting the live race channel after a finished run so a player can replay without reloading the room.
+- Preview installers are isolated from production installations: Android and Windows use separate preview application IDs, and preview builds never offer the production updater.
+- Automated regression checks pass for DE/EN/FR UI text, 3D/story/online packaging, Android preview package identity, and Windows preview installation. A full two-account, two-device race and hands-on device visual/gameplay QA are still required before production approval.
 
 ## v1.3.37 — Complete Game Localization
 - Completed missing German, English and French translations across gameplay, HUD messages, combos, progression, rewards, accounts, global notices and the Admin page.
