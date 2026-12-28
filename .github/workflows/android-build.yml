@@ -105,7 +105,7 @@ jobs:
           }
           config.appId = config.appId + '.preview';
           config.appName = "DON'T STOP Preview";
-          fs.writeFileSync(file, JSON.stringify(config, null, 2) + '\\n');
+          fs.writeFileSync(file, JSON.stringify(config, null, 2) + '\n');
           NODE
       - name: Create Android project
         run: npx cap add android
