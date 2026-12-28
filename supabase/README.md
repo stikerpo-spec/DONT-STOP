@@ -7,6 +7,7 @@ This folder contains the migration source and Edge Function source used by the n
 - `20261228160740_next_gen_social_multiplayer.sql`: friend requests, clans, members, race rooms, community scores and Realtime authorization policies.
 - `20261228161304_fix_next_gen_membership_read_policies.sql`: non-recursive self-only membership read policies used by the channel authorization checks.
 - `20261228161823_next_gen_leaderboard_query.sql`: service-role-only query that returns one best score per player.
+- `20261228191349_race_room_atomic_transactions.sql`: server-only transactional room creation, joining, ready updates and race starts, plus a unique membership guard that prevents one player from joining multiple simultaneous rooms.
 
 These migrations were already applied to the connected Supabase project. They are checked into the repository so the schema changes are documented and can be recreated in another environment. Do not apply them a second time to the same project.
 
@@ -18,7 +19,7 @@ These migrations were already applied to the connected Supabase project. They ar
 
 - Friends and friend requests: database-backed.
 - Clans: create, join, member list and leave/owner handoff.
-- Race rooms: private lobby, ready checks, host start and private Realtime channel membership.
+- Race rooms: private lobby, ready checks, host start and private Realtime channel membership. Creation/join/readiness/start checks use database transactions and row locks so concurrent requests cannot overfill a lobby or start while another player is joining.
 - Live race: clients broadcast lightweight runner state, rendered as ghost runners on the 3D route. This is a live ghost-race prototype, not a server-authoritative physics simulation.
 - Leaderboard: one best submitted normal-run score per account. Entries are checked for basic plausibility and rate-limited, but are not anti-cheat verified.
 
