@@ -1,11 +1,15 @@
 {
-  "version": "1.4.0",
-  "title": "DON'T STOP 1.4.0",
+  "version": "1.4.1",
+  "title": "DON'T STOP 1.4.1",
   "downloads": {
     "windows": "https://github.com/stikerpo-spec/DONT-STOP/releases/download/windows-latest/DONT-STOP-Setup.exe",
     "android": "https://github.com/stikerpo-spec/DONT-STOP/releases/download/android-latest/DONT-STOP.apk"
   },
   "notes": [
+    "Der 3D-Runner wurde als klar erkennbarer Low-Poly-Charakter mit Gesicht, Jacke, Armen, Beinen und animiertem Lauf überarbeitet.",
+    "Die Linksbewegung funktioniert jetzt zuverlässig: Die linke Spur wird korrekt gerendert und nicht mehr mit der mittleren Spur verwechselt.",
+    "Auch die Ghost-Runner im Online-Modus verwenden dasselbe verbesserte Charaktermodell.",
+    "Neue Regressionstests prüfen die Positionen aller drei Spuren sowie die linke Tastatur- und Button-Steuerung.",
     "Neue WebGL-3D-Spielwelt mit dreidimensionaler Straße, Gebäuden, Fahrzeugen, Hindernissen, Münzen und Runner-Modell.",
     "Fünf Story-Kapitel mit gespeicherten Freischaltungen, Zielen und Coin-Belohnungen.",
     "Online-Hub für Freundschaftsanfragen, öffentliche Clans, private Race-Lobbys und Community-Ranglisten.",
@@ -16,11 +20,13 @@
   "categories": [
     {
       "title": "3D RUNNER",
-      "summary": "Eine neue dreidimensionale Stadtstrecke mit eigener WebGL-Engine.",
+      "summary": "Eine dreidimensionale Stadtstrecke mit eigener WebGL-Engine und verbessertem Runner-Charakter.",
       "details": [
+        "Der Runner hat eine erkennbare Low-Poly-Humanoidform, ein sichtbares Gesicht, detaillierte Kleidung und eine animierte Laufbewegung.",
         "Prozedurale Low-Poly-Gebäude, Straßen, Neonlichter, Fahrzeuge, Baustellenhindernisse und sammelbare Coins.",
         "Dein bestehender Runner, deine Upgrades und deine Trail-Effekte werden weiterverwendet.",
-        "Die bisherige 2D-Version bleibt als Classic Runner verfügbar."
+        "Die bisherige 2D-Version bleibt als Classic Runner verfügbar.",
+        "Alle drei Spuren einschließlich der linken Spur werden korrekt auf der Strecke dargestellt."
       ]
     },
     {
@@ -55,7 +61,7 @@
       "summary": "Bestehende Spielstände bleiben erhalten.",
       "details": [
         "Die Classic-Spielengine, Coins, Gems, Level, Runner, Trails, Upgrades und gespeicherten Runs bleiben bestehen.",
-        "The Windows package includes the new 3D, story and online files. Android packaging needs a separate workflow asset-list update before these screens can ship in an APK.",
+        "Die Android- und Windows-Pakete enthalten die neuen 3D-, Story- und Online-Dateien; Preview-Apps bleiben von den Produktionsinstallationen getrennt.",
         "Deutsch, Englisch und Französisch bleiben verfügbar."
       ]
     }
