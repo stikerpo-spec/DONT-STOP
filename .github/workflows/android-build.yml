@@ -92,6 +92,21 @@ jobs:
             }
           }
           NODE
+      - name: Configure isolated Android preview app identity
+        if: github.ref == 'refs/heads/feature/next-gen-3d-online-game'
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const file = 'capacitor.config.json';
+          const config = JSON.parse(fs.readFileSync(file, 'utf8'));
+          if (config.appId !== 'com.stikerpo.dontstop') {
+            throw new Error('Unexpected production Android application ID: ' + config.appId);
+          }
+          config.appId = config.appId + '.preview';
+          config.appName = "DON'T STOP Preview";
+          fs.writeFileSync(file, JSON.stringify(config, null, 2) + '\\n');
+          NODE
       - name: Create Android project
         run: npx cap add android
       - name: Add updater and Android version metadata
