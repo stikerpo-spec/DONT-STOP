@@ -1,3 +1,10 @@
+## v1.4.2 — Main Menu Release History
+
+- Added a built-in Release Notes section to the app and website home screens.
+- The newest version is highlighted at the top; older releases remain available in a scrollable history.
+- Localized all release-note headings and entries in German, English and French.
+- Added responsive scrolling with keyboard focus support for desktop and touch devices.
+
 ## v1.4.1 — 3D Runner Character & Controls Fix
 
 - Replaced the blocky placeholder-style runner with a more readable low-poly humanoid character: shaped head and face, hair, jacket, backpack, animated arms and legs, trousers and sneakers.
