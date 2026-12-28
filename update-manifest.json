@@ -1,40 +1,62 @@
 {
-  "version": "1.3.37",
-  "title": "DON'T STOP 1.3.37",
+  "version": "1.4.0",
+  "title": "DON'T STOP 1.4.0",
   "downloads": {
     "windows": "https://github.com/stikerpo-spec/DONT-STOP/releases/download/windows-latest/DONT-STOP-Setup.exe",
     "android": "https://github.com/stikerpo-spec/DONT-STOP/releases/download/android-latest/DONT-STOP.apk"
   },
   "notes": [
-    "Vollständige Übersetzungsverbesserungen für Deutsch, Englisch und Französisch im Spiel und in den Menüs.",
-    "Gameplay-Meldungen, Kombos, Fortschritt, Konten, Admin-Bereich und Update-Fenster folgen der ausgewählten Sprache.",
-    "Zahlen- und Datumsformate richten sich nach der gewählten Sprache.",
-    "Vorhandene Spielstände, Coins, Gems, Level, Upgrades und freigeschaltete Inhalte bleiben erhalten."
+    "Neue WebGL-3D-Spielwelt mit dreidimensionaler Straße, Gebäuden, Fahrzeugen, Hindernissen, Münzen und Runner-Modell.",
+    "Fünf Story-Kapitel mit gespeicherten Freischaltungen, Zielen und Coin-Belohnungen.",
+    "Online-Hub für Freundschaftsanfragen, öffentliche Clans, private Race-Lobbys und Community-Ranglisten.",
+    "Live-Ghost-Rennen synchronisieren Runner-Positionen über private Supabase-Realtime-Kanäle.",
+    "Die klassische Spielversion und alle vorhandenen Spielstände bleiben erhalten.",
+    "Community-Ranglisten sind noch nicht Anti-Cheat-verifiziert; Online-Rennen sind eine erste Ghost-Race-Version und noch keine serverautoritativ simulierten Wettkämpfe."
   ],
   "categories": [
     {
-      "title": "VOLLSTÄNDIGE SPRACHABDECKUNG",
-      "summary": "Die sichtbaren Spielbereiche verwenden jetzt durchgängig Deutsch, Englisch oder Französisch.",
+      "title": "3D RUNNER",
+      "summary": "Eine neue dreidimensionale Stadtstrecke mit eigener WebGL-Engine.",
       "details": [
-        "Spielanzeige, Hinweise, Kombos und Spielmeldungen ergänzt.",
-        "Garage, Fortschritt, Belohnungen, Missionen und dynamische Hinweise ergänzt.",
-        "Konten, globale Ankündigungen und Admin-Seite verwenden dieselbe Sprachauswahl."
+        "Prozedurale Low-Poly-Gebäude, Straßen, Neonlichter, Fahrzeuge, Baustellenhindernisse und sammelbare Coins.",
+        "Dein bestehender Runner, deine Upgrades und deine Trail-Effekte werden weiterverwendet.",
+        "Die bisherige 2D-Version bleibt als Classic Runner verfügbar."
       ]
     },
     {
-      "title": "SPRACHABHÄNGIGE FORMATE",
-      "summary": "Zahlen und Datumsangaben passen sich der aktiven Sprache an.",
+      "title": "STORY CAMPAIGN",
+      "summary": "Fünf Kapitel mit Missionszielen und gespeicherten Freischaltungen.",
       "details": [
-        "Zahlenformate in Fortschritt und Admin-Bereich vereinheitlicht.",
-        "Admin-Datumsangaben wechseln passend zwischen Deutsch, Englisch und Französisch."
+        "Kapitelziele für Überleben, Ausweichen, Coins, Combos und Score.",
+        "Jedes abgeschlossene Kapitel vergibt Coins und schaltet das nächste Kapitel frei.",
+        "Gesperrte Kapitel werden auch beim direkten Aufruf einer Spiel-URL serverseitig im Spielstand geprüft."
       ]
     },
     {
-      "title": "SPIELSTAND & KOMPATIBILITÄT",
-      "summary": "Dein bisheriger Spielfortschritt bleibt erhalten.",
+      "title": "ONLINE COMMUNITY",
+      "summary": "Freunde, Clans und private Race-Lobbys.",
       "details": [
-        "Keine Zurücksetzung von Coins, Gems, Leveln, Runnern, Trails, Upgrades oder gespeicherten Runs.",
-        "Die Übersetzungsprüfungen decken Deutsch, Englisch und Französisch ab."
+        "Spielersuche, Freundschaftsanfragen und öffentliche Clans.",
+        "Private Race-Codes, Ready-Status und Host-Start mit zwei bis vier Spielern.",
+        "Live-Ghost-Rennen zeigen die Positionen der anderen Runner auf derselben 3D-Strecke."
+      ]
+    },
+    {
+      "title": "COMMUNITY LEADERBOARD",
+      "summary": "Wöchentliche und All-Time-Bestenlisten.",
+      "details": [
+        "Ein bester normaler Score pro Spieler wird in der Rangliste angezeigt.",
+        "Scores werden plausibilitätsgeprüft und rate-limitiert, sind aber noch nicht Anti-Cheat-verifiziert.",
+        "Serverautoritatives Multiplayer-Gameplay und verifizierte Turniere bleiben spätere Entwicklungsstufen."
+      ]
+    },
+    {
+      "title": "SAVE DATA & COMPATIBILITY",
+      "summary": "Bestehende Spielstände bleiben erhalten.",
+      "details": [
+        "Die Classic-Spielengine, Coins, Gems, Level, Runner, Trails, Upgrades und gespeicherten Runs bleiben bestehen.",
+        "Windows- und Android-Pakete enthalten die neuen 3D-, Story- und Online-Dateien.",
+        "Deutsch, Englisch und Französisch bleiben verfügbar."
       ]
     }
   ]
