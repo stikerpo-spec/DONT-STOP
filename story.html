@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071327"><title>DON'T STOP · Story Campaign</title>
+<style>
+:root{color-scheme:dark;--bg:#071327;--panel:#0d2038;--line:rgba(143,205,255,.19);--cyan:#64e5ed;--muted:#9bb2cb}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 82% 0%,rgba(36,116,174,.22),transparent 40%),var(--bg);color:#f5f9ff;font-family:Inter,system-ui,sans-serif}
+.shell{width:min(1100px,calc(100% - 28px));margin:0 auto;padding:24px 0 50px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:1000;letter-spacing:.08em}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:.18em;margin-top:3px}
+.links{display:flex;gap:8px;flex-wrap:wrap}.link{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 12px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.04);color:#eaf6ff;text-decoration:none;font-size:10px;font-weight:900}
+.hero{margin:22px 0;padding:clamp(23px,5vw,42px);border:1px solid var(--line);border-radius:25px;background:linear-gradient(130deg,rgba(23,83,133,.48),rgba(17,26,57,.8)),url('./assets/world-night.svg') center/cover;box-shadow:0 25px 70px rgba(0,0,0,.2)}
+.kicker{color:var(--cyan);font-size:9px;letter-spacing:.2em;font-weight:950}.hero h1{font-size:clamp(34px,7vw,62px);letter-spacing:-.07em;margin:10px 0}.hero p{max-width:680px;color:#c3d5e8;line-height:1.55;font-size:13px;margin:0}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}.metric{padding:14px;border:1px solid var(--line);border-radius:15px;background:rgba(10,25,46,.8)}.metric small{display:block;color:var(--muted);font-size:8px;letter-spacing:.13em;font-weight:900}.metric b{display:block;margin-top:6px;font-size:22px}
+.chapters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.chapter{position:relative;overflow:hidden;padding:18px;border:1px solid var(--line);border-radius:19px;background:linear-gradient(145deg,rgba(16,39,67,.94),rgba(6,16,32,.96))}.chapter.locked{opacity:.62}.chapter.completed{border-color:rgba(93,220,181,.42)}.chapter-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.chapter-num{color:#8edfeb;font-size:9px;font-weight:950;letter-spacing:.14em}.status{border:1px solid var(--line);border-radius:99px;padding:5px 8px;color:#c4d6e9;font-size:8px;font-weight:950}.chapter h2{margin:12px 0 4px;font-size:21px;letter-spacing:-.04em}.subtitle{color:#8edfeb;font-size:10px;font-weight:900}.chapter p{min-height:54px;color:#a8bdd4;font-size:11px;line-height:1.55}.objective{padding:10px 11px;background:rgba(255,255,255,.04);border-radius:11px;color:#e8f4ff;font-size:9px;font-weight:950;letter-spacing:.06em}.chapter-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}.reward{color:#ffd27b;font-weight:950;font-size:10px}.action{min-height:39px;padding:0 13px;border:0;border-radius:11px;background:linear-gradient(110deg,#248ded,#6b62f5);color:white;font-weight:950;font-size:9px;letter-spacing:.06em;cursor:pointer}.action:disabled{opacity:.4;cursor:not-allowed}.note{margin-top:16px;color:#718ca9;font-size:10px;line-height:1.6}
+@media(max-width:680px){.chapters{grid-template-columns:1fr}.summary{gap:7px}.metric{padding:11px}.metric b{font-size:18px}.hero{padding:23px}}
+</style></head>
+<body><main class="shell">
+<header class="top"><div class="brand">DON'T STOP<small>STORY CAMPAIGN · CHAPTER SELECT</small></div><nav class="links"><a class="link" href="./index.html">← MENU</a><a class="link" href="./game-3d.html">▶ PLAY 3D</a><a class="link" href="./online.html">ONLINE</a></nav></header>
+<section class="hero"><div class="kicker">THE CITY IS YOURS TO ESCAPE</div><h1>RUN THE STORY.</h1><p>Five missions. Five routes. One runner who refuses to stop. Complete each chapter objective to unlock the next part of the campaign and earn coins.</p></section>
+<section class="summary"><div class="metric"><small>CAMPAIGN PROGRESS</small><b id="storyProgress">0 / 5</b></div><div class="metric"><small>CHAPTERS COMPLETED</small><b id="storyCompleted">0</b></div><div class="metric"><small>AVAILABLE CHAPTER</small><b id="storyCurrent">01</b></div></section>
+<section id="chapters" class="chapters" aria-live="polite"></section>
+<p class="note">Story progress is saved with your existing player save. Sign in to sync it between devices. The classic runner remains available from the main menu.</p>
+</main>
+<script src="./save.js"></script><script src="./i18n.js"></script><script src="./story.js"></script>
+</body></html>
