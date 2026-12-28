@@ -1,3 +1,30 @@
+## v1.4.1 — 3D Runner Character & Controls Fix
+
+- Replaced the blocky placeholder-style runner with a more readable low-poly humanoid character: shaped head and face, hair, jacket, backpack, animated arms and legs, trousers and sneakers.
+- Ghost racers now use the same detailed humanoid model instead of a featureless glowing blob.
+- Fixed left-lane rendering. Lane index `0` was accidentally treated as a missing value and drawn in the centre; all three lane coordinates are now mapped explicitly.
+- The camera and trail position now follow the same zero-safe lane mapping as the rendered player.
+- Added runtime regression tests for left, middle and right lane coordinates, plus checks for left-button and keyboard input.
+- Preserved existing saves, upgrades, character selections and the classic runner.
+
+## v1.4.0 — Next-Generation 3D & Online Foundation
+
+- Added a separate WebGL 3D endless-runner experience with a procedural low-poly city, lanes, buildings, cars, barriers, construction obstacles, coins and a runner model.
+- Added five story chapters with objectives, saved unlock progression and coin rewards.
+- Added an online hub for player search, friend requests, public clans, race lobbies and community leaderboards.
+- Added private Supabase Realtime race channels that synchronize lightweight runner states for live ghost races.
+- Added server-side social actions, room readiness checks, leaderboard aggregation and plausibility/rate checks for community score submissions.
+- Community leaderboard scores are not yet anti-cheat verified; multiplayer is currently a live ghost-race prototype, not a server-authoritative physics simulation.
+- Preserved the classic runner and existing local/cloud saves. The Windows and Android package manifests include the new 3D, story and online pages; the Android workflow validates local page-script references before building.
+- Android release signing now creates a proof-of-rotation lineage from the exposed legacy key to a new RSA-4096 key. Android API 28+ uses the rotated certificate; API 24–27 retain the legacy signer only for compatibility.
+- The signing workflow requires six GitHub Actions secrets and validates signatures across API 24–27, 28–32 and 33+. Do not publish until the secrets are configured and the test APK passes on real devices/emulators.
+- Android preview build [#290](https://github.com/stikerpo-spec/DONT-STOP/actions/runs/52371348686) passed: Gradle compiled the app, `apksigner` verified the temporary QA signature, and `aapt` confirmed package ID `com.stikerpo.dontstop.preview`. The APK contains all 3D, story and online pages/controllers and is marked as a preview channel. This is a side-by-side QA build, not a production release.
+- Windows preview build [#432](https://github.com/stikerpo-spec/DONT-STOP/actions/runs/52371348730) passed: the NSIS installer was built, silently installed in a clean CI folder, and checked for the application executable and packaged app bundle; the smoke-test installation was then removed. This is a QA artifact, not a production release.
+- Added atomic database transactions for race rooms and clans, including capacity and membership protection, host/owner handoff, empty-room cleanup, and a serialized per-player leaderboard cooldown.
+- Fixed multiplayer pause/resume controls and reconnecting the live race channel after a finished run so a player can replay without reloading the room.
+- Preview installers are isolated from production installations: Android and Windows use separate preview application IDs, and preview builds never offer the production updater.
+- Automated regression checks pass for DE/EN/FR UI text, 3D/story/online packaging, Android preview package identity, and Windows preview installation. A full two-account, two-device race and hands-on device visual/gameplay QA are still required before production approval.
+
 ## v1.3.37 — Complete Game Localization
 - Completed missing German, English and French translations across gameplay, HUD messages, combos, progression, rewards, accounts, global notices and the Admin page.
 - Added localization for dynamically generated gameplay messages, chest prompts, daily challenge and hardcore mode messages.

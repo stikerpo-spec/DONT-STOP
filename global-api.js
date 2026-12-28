@@ -4,6 +4,7 @@
   const PUBLISHABLE_KEY = 'sb_publishable__AgMD-yeLNk6mcWtjkxsAQ_HEyAlafC';
   const ACCOUNT_URL = PROJECT_URL + '/functions/v1/ds-account';
   const PLAYER_URL = PROJECT_URL + '/functions/v1/ds-player';
+  const SOCIAL_URL = PROJECT_URL + '/functions/v1/ds-social';
   const EVENT_KEY = 'dontStopRemoteEventsV1';
   const SESSION_KEY = 'dontStopRemoteSessionV1';
   const USER_KEY = 'dontStopRemoteUserV1';
@@ -22,8 +23,13 @@
     if (!response.ok) throw new Error(data.message || data.error_description || data.error || 'Backend-Anfrage fehlgeschlagen.');
     return data;
   };
-  async function invoke(url, body, token) {
-    return eventFetch(url, { method: 'POST', headers: token ? { Authorization: 'Bearer ' + token } : {}, body: JSON.stringify(body) });
+  async function invoke(url, body, token, options = {}) {
+    return eventFetch(url, {
+      method: 'POST',
+      keepalive: Boolean(options.keepalive),
+      headers: token ? { Authorization: 'Bearer ' + token } : {},
+      body: JSON.stringify(body),
+    });
   }
   function loadSession() {
     state.session = safeParse(SESSION_KEY, null);
@@ -132,6 +138,11 @@
     const token = await ensureSession();
     if (!token) throw new Error('Bitte melde dich mit deinem Spielerprofil an.');
     return invoke(PLAYER_URL, { action, ...data }, token);
+  }
+  async function socialRequest(action, data = {}, options = {}) {
+    const token = await ensureSession();
+    if (!token) throw new Error('Sign in to your player account to use online features.');
+    return invoke(SOCIAL_URL, { action, ...data }, token, options);
   }
   function renderWalletUI() {
     const save = window.DontStopSave?.read?.() || {};
@@ -242,6 +253,9 @@
     getState, getCoinMultiplier, getGemMultiplier, renderNotices,
     getUser: () => { loadSession(); return state.user; },
     hasSession: () => Boolean(loadSession()?.refresh_token),
+    getAccessToken: ensureSession,
+    getRealtimeConfig: () => ({ projectUrl: PROJECT_URL, publishableKey: PUBLISHABLE_KEY }),
+    socialRequest,
     register, login, logout, loadPlayer, savePlayerData, awardRun,
   };
   const cached = safeParse(EVENT_KEY, null);

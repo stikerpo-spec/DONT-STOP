@@ -1,0 +1,158 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+
+const read = path => fs.readFileSync(path, 'utf8');
+const gameHtml = read('game-3d.html');
+const game = read('game-3d.js');
+const renderer = read('game-3d-renderer.js');
+const realtime = read('online-realtime.js');
+const storyHtml = read('story.html');
+const story = read('story.js');
+const onlineHtml = read('online.html');
+const online = read('online.js');
+const api = read('global-api.js');
+const update = read('update.js');
+const i18n = read('i18n.js');
+const pkg = require('../package.json');
+const androidWorkflow = read('.github/workflows/android-build.yml');
+const windowsWorkflow = read('.github/workflows/windows-installer.yml');
+assert.ok(windowsWorkflow.includes('branches: [main, feature/next-gen-3d-online-game]'), 'Windows preview workflow must run on the next-gen branch.');
+assert.ok(windowsWorkflow.includes("if: github.ref == 'refs/heads/feature/next-gen-3d-online-game'"), 'Windows preview artifact must be isolated to the feature branch.');
+assert.ok(windowsWorkflow.includes('DONT-STOP-Windows-Preview-'), 'Windows feature branch must upload a separate preview artifact.');
+assert.ok(windowsWorkflow.includes("if: github.ref == 'refs/heads/main'"), 'Windows production release must remain main-only.');
+for (const workflow of [androidWorkflow,windowsWorkflow]) {
+  assert.ok(workflow.includes('group: ${{ github.workflow }}-${{ github.ref }}'), 'Build workflows must group runs by workflow and branch.');
+  assert.ok(workflow.includes('cancel-in-progress: true'), 'Superseded builds on a branch must be cancelled.');
+}
+assert.ok(androidWorkflow.includes("if: github.ref == 'refs/heads/feature/next-gen-3d-online-game'"), 'Android preview signing must be restricted to the feature branch.');
+assert.ok(androidWorkflow.includes("config.appId = config.appId + '.preview'") && androidWorkflow.includes("config.appId !== 'com.stikerpo.dontstop'"), 'Android preview must append an isolated suffix to the existing production package ID.');
+assert.ok(pkg.build.appId === 'com.stikerpo.dontstop.desktop', 'The committed Windows app ID must remain the production identity.');
+assert.ok(windowsWorkflow.includes("$package.build.appId = $package.build.appId + '.preview'") && windowsWorkflow.includes('DON\'T STOP Preview'), 'Windows preview must use an isolated app ID and product name.');
+assert.ok(androidWorkflow.includes("channel: '${channel}'") && windowsWorkflow.includes("channel: '$channel'"), 'Both workflows must mark preview builds in build metadata.');
+assert.ok(update.includes("build.channel === 'preview'") && update.includes("if (!isNative() || build.channel === 'preview') return;"), 'Preview builds must not offer production-app updates.');
+assert.ok(androidWorkflow.includes('dump badging') && androidWorkflow.includes("com.stikerpo.dontstop.preview") && androidWorkflow.includes("assets/public/build-info.js"), 'Android preview must verify its package ID and preview channel inside the signed APK.');
+assert.ok(windowsWorkflow.includes('Smoke test isolated Windows preview installer') && windowsWorkflow.includes('resources/app.asar') && windowsWorkflow.includes("'/S'"), 'Windows preview must be silently installed and its packaged app bundle verified in CI.');
+
+
+
+
+const androidBundleFiles = ['game-3d.html','game-3d-renderer.js','game-3d.js','story.html','story.js','online.html','online.js','online-realtime.js'];
+for (const file of androidBundleFiles) {
+  assert.ok(androidWorkflow.includes(file), 'Android workflow must include '+file);
+  assert.ok(androidWorkflow.includes('test -s www/'+file), 'Android workflow must validate '+file);
+}
+for (const secret of ['ANDROID_SIGNING_KEYSTORE_BASE64','ANDROID_SIGNING_STORE_PASSWORD','ANDROID_SIGNING_KEY_ALIAS','ANDROID_SIGNING_KEY_PASSWORD']) {
+  assert.ok(androidWorkflow.includes(secret), 'Android workflow must obtain '+secret+' from GitHub Actions secrets.');
+}
+assert.ok(!androidWorkflow.includes('dontstop-dev-2026'), 'No Android signing password may be hard-coded in the workflow.');
+assert.ok(!fs.existsSync('native/android/dontstop-release.jks.b64'), 'The Android signing keystore must not be stored in the repository working tree.');
+for (const secret of ['ANDROID_OLD_SIGNING_STORE_PASSWORD','ANDROID_OLD_SIGNING_KEY_PASSWORD']) {
+  assert.ok(androidWorkflow.includes(secret), 'Android rotation must use '+secret+' from GitHub Actions secrets.');
+}
+assert.ok(androidWorkflow.includes('fetch-depth: 0'), 'Android workflow must fetch the legacy signing commit for the one-time compatibility lineage.');
+assert.ok(androidWorkflow.includes('git show f16117ee950bdde96d8c27f177eec3b127634c80:native/android/dontstop-release.jks.b64'), 'Android workflow must read the legacy key only from the fixed pre-rotation commit.');
+assert.ok(androidWorkflow.includes('"$APKSIGNER" rotate'), 'Android workflow must generate a signed proof-of-rotation lineage.');
+assert.ok(androidWorkflow.includes('--lineage "$LINEAGE"') && androidWorkflow.includes('--next-signer'), 'Android APK must be signed with a rotation lineage and both generations of signer.');
+assert.ok(androidWorkflow.includes('--rotation-min-sdk-version 28'), 'Android 13+ must use the rotated key while older platforms keep the legacy signer.');
+assert.ok(androidWorkflow.includes('--min-sdk-version 24 --max-sdk-version 27') && androidWorkflow.includes('--min-sdk-version 28 --max-sdk-version 32') && androidWorkflow.includes('--min-sdk-version 33'), 'Android workflow must verify both pre-Android-13 and rotated signing paths.');
+assert.ok(!androidWorkflow.includes('SIGNING_STORE_PASSWORD: dontstop-dev-2026'), 'No legacy signing password may be hard-coded in Gradle or workflow config.');
+
+
+
+assert.equal(pkg.version, '1.4.1', 'The next-gen package version must be 1.4.1.');
+for (const file of ['game-3d.html','game-3d.js','game-3d-renderer.js','online-realtime.js','story.html','story.js','online.html','online.js']) {
+  assert.ok(pkg.build.files.includes(file), 'Windows build must package '+file);
+}
+for (const file of ['game-3d-renderer.js','online-realtime.js','game-3d.js','story.js','online.js']) {
+  assert.ok(pkg.scripts.check.includes('node --check '+file), 'Syntax checks must include '+file);
+}
+assert.ok(gameHtml.includes('id="world3d"'), 'The 3D canvas is missing.');
+assert.ok(gameHtml.includes('src="./game-3d-renderer.js"') && gameHtml.includes('src="./game-3d.js"'), 'The 3D renderer and game controller must load.');
+assert.ok(gameHtml.indexOf('src="./global-api.js"') < gameHtml.indexOf('src="./game-3d.js"'), 'Global API must load before the 3D controller.');
+assert.ok(renderer.includes("getContext('webgl'") || renderer.includes('getContext("webgl"'), 'The new game must use WebGL.');
+const rendererSandbox = { window: {} };
+vm.runInNewContext(renderer, rendererSandbox);
+const laneMath = rendererSandbox.window.DontStop3DRenderer;
+assert.equal(laneMath.laneIndex(0), 0, 'Lane index 0 must remain the left lane instead of falling back to the middle.');
+assert.equal(laneMath.lanePosition(0), -2.35, 'The left lane must render at the left world coordinate.');
+assert.equal(laneMath.lanePosition(1), 0, 'The middle lane must render at the centre world coordinate.');
+assert.equal(laneMath.lanePosition(2), 2.35, 'The right lane must render at the right world coordinate.');
+assert.ok(renderer.includes('lanePosition(player.lane)') && renderer.includes('drawRunner(lanePosition(frame.lane)'), 'Local and remote players must use the same zero-safe lane mapping.');
+assert.ok(!renderer.includes('Number(frame.lane)||1') && !renderer.includes('Number(player.lane)||1'), 'Lane zero must never be treated as a missing value.');
+assert.ok(renderer.includes('const stride=Math.sin(now*12.5)') && renderer.includes('function drawRunner'), 'The runner must have animated humanoid limb movement.');
+assert.ok(renderer.includes('part("sphere",0,1.79,.035,.39,.43,.36,skin'), 'The runner must render a defined humanoid face and head.');
+assert.ok(renderer.includes('part("sphere",0,1.10+sway,0,.59,.72,.365,jacket'), 'The runner must render a shaped torso instead of a single block.');
+assert.ok(game.includes("leftBtn.addEventListener('click',()=>move(-1))") && game.includes("event.key==='ArrowLeft'"), 'Left movement must be available from the UI control and keyboard.');
+assert.ok(renderer.includes('drawWorld') && renderer.includes('drawRunner') && renderer.includes('drawObstacle'), 'The 3D renderer must draw the world, runner and obstacles.');
+assert.ok(game.includes('DontStop3DRenderer.create'), 'The playable 3D game must instantiate the renderer.');
+assert.ok(game.includes("mode==='story'") && game.includes('storyCampaign'), 'Story progression must use saved campaign state.');
+assert.ok(game.includes("socialRequest('submit_score'"), 'Normal runs should submit community scores for signed-in accounts.');
+assert.ok(game.includes("realtime.sendState"), 'Multiplayer should broadcast player movement.');
+assert.ok(game.includes('function handleAccountChange(event)'), 'Multiplayer must respond to player account changes.');
+assert.ok(game.includes('async function leaveRaceRoom()') && game.includes("socialRequest('room_leave')"), 'Players must be able to leave a multiplayer race from the 3D game.');
+assert.ok(/if\(mode==='multiplayer'\)\{\s*startBtn\.hidden=false;resumeBtn\.hidden=true;startBtn\.textContent='RESUME RACE';\s*\}else\{\s*startBtn\.hidden=true;resumeBtn\.hidden=false;resumeBtn\.textContent='RESUME RUN';/.test(game), 'Pause must show exactly one correct resume button for each game mode.');
+assert.ok(i18n.includes('["RESUME RACE","RESUME RACE","REPRENDRE LA COURSE"]') && i18n.includes('["RESUME RACE","RENNEN FORTSETZEN"]'), 'Multiplayer resume button must be translated in DE/EN/FR.');
+
+assert.ok(game.includes("socialRequest('room_leave',{}, {keepalive:true})"), 'Closing the game page must attempt best-effort lobby cleanup.');
+assert.ok(api.includes('keepalive: Boolean(options.keepalive)'), 'Social requests must support keepalive cleanup on page exit.');
+assert.ok(read('game-3d.html').includes('id="leaveRaceBtn"'), 'The 3D multiplayer overlay must show a leave-race action.');
+assert.ok(i18n.includes('["LEAVE RACE","LEAVE RACE","QUITTER LA COURSE"]') && i18n.includes('["LEAVE RACE","RENNEN VERLASSEN"]'), 'Leave-race action must be translated in DE/EN/FR.');
+
+assert.ok(game.includes("addEventListener('dontstop:account',handleAccountChange)"), 'Multiplayer must reconnect after the user signs in.');
+assert.ok(game.includes('if(!realtime||realtime.closed)startRealtime()'), 'Starting or replaying a multiplayer run must reconnect a closed room connection.');
+assert.ok(game.includes('realtime?.close()') && game.includes("raceStatus.textContent='SIGN IN REQUIRED'"), 'Multiplayer must close its connection and reset the HUD on logout.');
+
+assert.ok(game.includes("storyChapter>unlocked"), 'Locked story chapters must be enforced by gameplay, not just the UI.');
+assert.ok(realtime.includes('config.private: true') || realtime.includes('private: true'), 'Realtime race channels must be private.');
+assert.ok(realtime.includes('getRealtimeConfig') && realtime.includes("realtime/v1/websocket"), 'Realtime must use the shared project config.');
+assert.ok(realtime.includes("event: 'player_state'"), 'Race client must broadcast runner state.');
+assert.ok(api.includes("const SOCIAL_URL = PROJECT_URL + '/functions/v1/ds-social'"), 'The authenticated social endpoint must be wired.');
+assert.ok(api.includes('getAccessToken: ensureSession') && api.includes('socialRequest'), 'Social and Realtime helpers must be exposed.');
+assert.ok(storyHtml.includes('id="chapters"') && storyHtml.includes('src="./story.js"'), 'Story page is missing its chapter UI or controller.');
+assert.ok(story.includes('storyCampaign') && story.includes('game-3d.html?mode=story'), 'Story selection must use persisted progress and open the 3D game.');
+assert.equal((story.match(/\{id:\d,/g)||[]).length, 5, 'The campaign should have five chapters.');
+assert.ok(onlineHtml.includes('id="globalAccountPanel"') && onlineHtml.includes('src="./online.js"'), 'Online page must include account UI and its controller.');
+for (const action of ['search_players','friend_requests','friend_request','friend_respond','friend_remove','clan_list','clan_create','clan_join','clan_leave','clan_details','room_create','room_join','room_status','room_ready','room_start','room_leave','leaderboard']) {
+  assert.ok(online.includes("call('"+action+"'") || online.includes("socialRequest('"+action+"'"), 'Online UI missing action '+action);
+}
+assert.ok(online.includes('not anti-cheat verified') || online.includes('not anti-cheat'), 'The leaderboard must clearly disclose its unverified score status.');
+assert.ok(i18n.includes('START 3D RUN') && i18n.includes('CAMPAGNE HISTOIRE') && i18n.includes('CLASSEMENTS'), 'New surfaces need DE/EN/FR translations.');
+assert.ok(!/sb_secret_|service_role|SUPABASE_SECRET_KEYS/.test(gameHtml+game+renderer+realtime+storyHtml+story+onlineHtml+online+api), 'Server-only Supabase secrets must never appear in browser code.');
+const migration = read('supabase/migrations/20261228160740_next_gen_social_multiplayer.sql');
+const fixes = read('supabase/migrations/20261228161304_fix_next_gen_membership_read_policies.sql');
+const edge = read('supabase/functions/ds-social/index.ts');
+assert.ok(migration.includes('enable row level security') && migration.includes('ds_nextgen_realtime_read'), 'Social tables need RLS and private Realtime authorization.');
+assert.ok(fixes.includes('ds_clan_members_self_read') && fixes.includes('ds_race_room_members_self_read'), 'Membership reads must avoid recursive RLS policies.');
+assert.ok(edge.includes('function authenticatedUser') && edge.includes('players_not_ready') && edge.includes('rpc/ds_leaderboard_entries'), 'The social Edge Function must verify user identity and enforce race readiness.');
+assert.ok(edge.includes('/rest/v1/rpc/ds_submit_competitive_score'), 'Competitive submissions must use the atomic database RPC.');
+assert.ok(!edge.includes('ds_competitive_scores?select=created_at'), 'The score cooldown must not use a client-side read-then-insert race.');
+const scoreMigration = read('supabase/migrations/20261228210000_atomic_leaderboard_score_submission.sql');
+assert.ok(scoreMigration.includes('pg_advisory_xact_lock') && scoreMigration.includes("interval '8 seconds'"), 'Competitive score cooldown must be serialized per player.');
+assert.ok(scoreMigration.includes('REVOKE ALL ON FUNCTION public.ds_submit_competitive_score') && scoreMigration.includes('TO service_role'), 'Score submission RPC must be server-only.');
+
+
+assert.ok(edge.includes('/rest/v1/rpc/ds_leave_race_room'), 'The social Edge Function must use atomic room leave and host handoff.');
+for (const rpc of ['ds_create_clan','ds_join_clan','ds_leave_clan']) {
+  assert.ok(edge.includes('/rest/v1/rpc/'+rpc), 'The social Edge Function must use atomic clan RPC '+rpc+'.');
+}
+const clanMigration = read('supabase/migrations/20261228203000_atomic_clan_membership.sql');
+assert.ok(clanMigration.includes('ds_create_clan') && clanMigration.includes('ds_join_clan') && clanMigration.includes('ds_leave_clan'), 'Clan operations must be handled by transactional database functions.');
+assert.ok((clanMigration.match(/FOR UPDATE/g)||[]).length >= 2, 'Clan join and owner transfer must lock the clan row.');
+assert.ok(clanMigration.includes('REVOKE ALL ON FUNCTION public.ds_create_clan') && clanMigration.includes('TO service_role'), 'Clan RPC execution must be server-only.');
+
+const leaveMigration = read('supabase/migrations/20261228201000_atomic_race_room_leave.sql');
+assert.ok(leaveMigration.includes('ds_leave_race_room') && leaveMigration.includes('FOR UPDATE'), 'Room leave must lock the room row before host handoff.');
+assert.ok(leaveMigration.includes('transferred_to') && leaveMigration.includes('room_deleted'), 'Room leave must report host handoff or room deletion.');
+assert.ok(leaveMigration.includes('REVOKE ALL ON FUNCTION public.ds_leave_race_room') && leaveMigration.includes('TO service_role'), 'Room leave RPC must be server-only.');
+for (const rpc of ['ds_create_race_room','ds_join_race_room','ds_set_race_room_ready','ds_start_race_room']) {
+  assert.ok(edge.includes('/rest/v1/rpc/'+rpc), 'The social Edge Function must use atomic lobby RPC '+rpc+'.');
+}
+const raceMigration = read('supabase/migrations/20261228191349_race_room_atomic_transactions.sql');
+assert.ok(raceMigration.includes('ds_race_room_members_one_room_per_player'), 'A player must not belong to multiple simultaneous race rooms.');
+assert.ok((raceMigration.match(/FOR UPDATE/g)||[]).length >= 3, 'Room join, ready and start operations must lock the room row.');
+assert.ok(raceMigration.includes('SECURITY INVOKER') && raceMigration.includes('TO service_role'), 'Atomic race RPCs must run as invoker and be server-only.');
+assert.ok(raceMigration.includes('REVOKE ALL ON FUNCTION public.ds_start_race_room'), 'Race RPC execution must not be public.');
+
+console.log('Next-generation checks passed: WebGL runner, story campaign, social APIs, private race channels, packaging and localizations.');

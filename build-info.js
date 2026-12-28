@@ -1,1 +1,1 @@
-window.DontStopBuild = { version: '1.3.36', commit: 'SOURCE_BUILD', run: 0 };
+window.DontStopBuild = { version: '1.4.0', commit: 'SOURCE_BUILD', run: 0 };

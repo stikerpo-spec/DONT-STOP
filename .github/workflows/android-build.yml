@@ -2,8 +2,12 @@ name: Build DONT STOP Android
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/next-gen-3d-online-game]
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: write
@@ -14,6 +18,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -35,14 +41,15 @@ jobs:
           node <<'NODE'
           const fs = require('fs');
           const pkg = require('./package.json');
-          fs.writeFileSync('build-info.js', `window.DontStopBuild = { version: '${pkg.version}', commit: '${process.env.GITHUB_SHA}', run: ${process.env.GITHUB_RUN_NUMBER} };\n`);
+          const channel = process.env.GITHUB_REF === 'refs/heads/feature/next-gen-3d-online-game' ? 'preview' : 'production';
+          fs.writeFileSync('build-info.js', `window.DontStopBuild = { version: '${pkg.version}', channel: '${channel}', commit: '${process.env.GITHUB_SHA}', run: ${process.env.GITHUB_RUN_NUMBER} };\n`);
           NODE
       - name: Prepare web bundle
         shell: bash
         run: |
           rm -rf www
           mkdir -p www/assets
-          cp index.html progress.html settings.html game.html admin.html i18n.js daily-challenge.js trail-effects.js game-stable.js mystery.js canvas-quality.js discord-native.js interaction-fix.js save.js auth.js update.js admin.js global-api.js account-ui.js progression.js levels20.js features.js build-info.js manifest.webmanifest icon.svg terms.html privacy.html www/
+          cp index.html progress.html settings.html game.html game-3d.html story.html online.html admin.html i18n.js daily-challenge.js trail-effects.js game-stable.js mystery.js canvas-quality.js discord-native.js interaction-fix.js save.js auth.js update.js admin.js global-api.js account-ui.js progression.js levels20.js features.js build-info.js manifest.webmanifest icon.svg terms.html privacy.html game-3d-renderer.js game-3d.js online-realtime.js story.js online.js www/
           cp assets/*.svg www/assets/
       - name: Validate web bundle
         shell: bash
@@ -56,6 +63,14 @@ jobs:
           test -s www/i18n.js
           test -s www/game.html
           test -s www/game-stable.js
+          test -s www/game-3d.html
+          test -s www/game-3d-renderer.js
+          test -s www/game-3d.js
+          test -s www/story.html
+          test -s www/story.js
+          test -s www/online.html
+          test -s www/online.js
+          test -s www/online-realtime.js
           test -s www/daily-challenge.js
           test -s www/trail-effects.js
           test -s www/mystery.js
@@ -67,21 +82,41 @@ jobs:
           test -s www/progress.html
           test -s www/terms.html
           test -s www/privacy.html
-          for f in www/*.html; do
-            while IFS= read -r src; do
-              case "$src" in
-                http*) ;;
-                ./*) test -s "www/${src#./}" ;;
-                *) test -s "www/$src" ;;
-              esac
-            done < <(grep -oE 'src="[^"]+\\.js[^"]*"|src=[^ >]+\\.js[^ >]*' "$f" | sed -E 's/^src=//; s/^"//; s/"$//; s/\\?.*$//' || true)
-          done
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          for (const file of fs.readdirSync('www').filter(name => name.endsWith('.html'))) {
+            const html = fs.readFileSync(path.join('www', file), 'utf8');
+            for (const match of html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)) {
+              const src = match[1];
+              if (/^(https?:)?\/\//i.test(src) || src.startsWith('data:')) continue;
+              const local = src.split(/[?#]/, 1)[0].replace(/^\.\//, '');
+              if (!fs.existsSync(path.join('www', local))) {
+                throw new Error(`Missing local script ${src} referenced by ${file}`);
+              }
+            }
+          }
+          NODE
+      - name: Configure isolated Android preview app identity
+        if: github.ref == 'refs/heads/feature/next-gen-3d-online-game'
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const file = 'capacitor.config.json';
+          const config = JSON.parse(fs.readFileSync(file, 'utf8'));
+          if (config.appId !== 'com.stikerpo.dontstop') {
+            throw new Error('Unexpected production Android application ID: ' + config.appId);
+          }
+          config.appId = config.appId + '.preview';
+          config.appName = "DON'T STOP Preview";
+          fs.writeFileSync(file, JSON.stringify(config, null, 2) + '\n');
+          NODE
       - name: Create Android project
         run: npx cap add android
-      - name: Add updater and release signing
+      - name: Add updater and Android version metadata
         shell: bash
         env:
-          SIGNING_STORE_FILE: ${{ runner.temp }}/dontstop-release.jks
           APP_VERSION: ${{ steps.version.outputs.version }}
         run: |
           MAIN_ACTIVITY=$(find android/app/src/main/java -name MainActivity.java | head -n 1)
@@ -90,8 +125,6 @@ jobs:
           cp native/android/DontStopUpdater.java "$JAVA_DIR/DontStopUpdater.java"
           mkdir -p android/app/src/main/res/xml
           cp native/android/file_paths.xml android/app/src/main/res/xml/file_paths.xml
-          base64 -d native/android/dontstop-release.jks.b64 > "$SIGNING_STORE_FILE"
-          test -s "$SIGNING_STORE_FILE"
           python3 - <<'PY'
           from pathlib import Path
           import os, re
@@ -128,14 +161,6 @@ jobs:
           if n != 1: raise SystemExit('versionCode missing')
           text, n = re.subn(r'(?m)^\s*versionName\s+"[^"]+"', f'        versionName "{os.environ["APP_VERSION"]}"', text, count=1)
           if n != 1: raise SystemExit('versionName missing')
-          if 'signingConfigs {' not in text:
-              signing = '''    signingConfigs {\n        release {\n            storeFile file(System.getenv("SIGNING_STORE_FILE"))\n            storePassword System.getenv("SIGNING_STORE_PASSWORD")\n            keyAlias System.getenv("SIGNING_KEY_ALIAS")\n            keyPassword System.getenv("SIGNING_KEY_PASSWORD")\n        }\n    }\n\n'''
-              marker = '    buildTypes {'
-              if marker not in text: raise SystemExit('buildTypes missing')
-              text = text.replace(marker, signing + marker, 1)
-          if 'signingConfig signingConfigs.release' not in text:
-              text, n = re.subn(r'(?s)(buildTypes\s*\{\s*release\s*\{)', r'\1\n            signingConfig signingConfigs.release', text, count=1)
-              if n != 1: raise SystemExit('release signing config missing')
           gradle.write_text(text)
           PY
       - name: Sync Capacitor
@@ -148,36 +173,159 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
         with:
-          packages: platform-tools
+          packages: 'platform-tools build-tools;36.0.0 platforms;android-36'
           accept-android-sdk-licenses: true
-      - name: Build signed APK
+      - name: Build unsigned APK
         working-directory: android
+        run: ./gradlew assembleRelease --no-daemon --stacktrace
+      - name: Sign APK with Android certificate rotation
+        if: github.ref == 'refs/heads/main'
         shell: bash
         env:
-          SIGNING_STORE_FILE: ${{ runner.temp }}/dontstop-release.jks
-          SIGNING_STORE_PASSWORD: dontstop-dev-2026
-          SIGNING_KEY_ALIAS: dontstop
-          SIGNING_KEY_PASSWORD: dontstop-dev-2026
-        run: ./gradlew assembleRelease --no-daemon --stacktrace
-      - name: Verify APK
+          ANDROID_SIGNING_KEYSTORE_BASE64: ${{ secrets.ANDROID_SIGNING_KEYSTORE_BASE64 }}
+          ANDROID_SIGNING_STORE_PASSWORD: ${{ secrets.ANDROID_SIGNING_STORE_PASSWORD }}
+          ANDROID_SIGNING_KEY_ALIAS: ${{ secrets.ANDROID_SIGNING_KEY_ALIAS }}
+          ANDROID_SIGNING_KEY_PASSWORD: ${{ secrets.ANDROID_SIGNING_KEY_PASSWORD }}
+          ANDROID_OLD_SIGNING_STORE_PASSWORD: ${{ secrets.ANDROID_OLD_SIGNING_STORE_PASSWORD }}
+          ANDROID_OLD_SIGNING_KEY_PASSWORD: ${{ secrets.ANDROID_OLD_SIGNING_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+
+          required_secrets=(
+            ANDROID_SIGNING_KEYSTORE_BASE64
+            ANDROID_SIGNING_STORE_PASSWORD
+            ANDROID_SIGNING_KEY_ALIAS
+            ANDROID_SIGNING_KEY_PASSWORD
+            ANDROID_OLD_SIGNING_STORE_PASSWORD
+            ANDROID_OLD_SIGNING_KEY_PASSWORD
+          )
+          for name in "${required_secrets[@]}"; do
+            value="$(printenv "$name" || true)"
+            if [ -z "$value" ]; then
+              echo "::error::Missing required GitHub Actions secret: $name"
+              exit 1
+            fi
+          done
+
+          OLD_KEYSTORE="$RUNNER_TEMP/dontstop-legacy-release.jks"
+          NEW_KEYSTORE="$RUNNER_TEMP/dontstop-release-v2.jks"
+          OLD_KEYSTORE_B64="$RUNNER_TEMP/dontstop-legacy-release.jks.b64"
+          LINEAGE="$RUNNER_TEMP/dontstop-signing-lineage.bin"
+          UNSIGNED_APK="android/app/build/outputs/apk/release/app-release-unsigned.apk"
+          SIGNED_APK="$RUNNER_TEMP/DONT-STOP-rotated.apk"
+
+          # The old certificate is retained only as a compatibility signer.
+          # This exact commit is the pre-rotation main-branch base containing the legacy keystore.
+          git show f16117ee950bdde96d8c27f177eec3b127634c80:native/android/dontstop-release.jks.b64 > "$OLD_KEYSTORE_B64"
+          base64 --decode "$OLD_KEYSTORE_B64" > "$OLD_KEYSTORE"
+          printf '%s' "$ANDROID_SIGNING_KEYSTORE_BASE64" | base64 --decode > "$NEW_KEYSTORE"
+          test -s "$OLD_KEYSTORE"
+          test -s "$NEW_KEYSTORE"
+          test -s "$UNSIGNED_APK"
+
+          BUILD_TOOLS="$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
+          APKSIGNER="$ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner"
+          test -x "$APKSIGNER"
+
+          # Generate a signed proof-of-rotation from the old certificate to the new one.
+          "$APKSIGNER" rotate \
+            --out "$LINEAGE" \
+            --old-signer \
+            --ks "$OLD_KEYSTORE" \
+            --ks-key-alias dontstop \
+            --ks-pass env:ANDROID_OLD_SIGNING_STORE_PASSWORD \
+            --key-pass env:ANDROID_OLD_SIGNING_KEY_PASSWORD \
+            --new-signer \
+            --ks "$NEW_KEYSTORE" \
+            --ks-key-alias "$ANDROID_SIGNING_KEY_ALIAS" \
+            --ks-pass env:ANDROID_SIGNING_STORE_PASSWORD \
+            --key-pass env:ANDROID_SIGNING_KEY_PASSWORD
+          test -s "$LINEAGE"
+
+          # Android 9+ (API 28+) accepts the rotated key. Android 7–8.1 keep
+          # the legacy signer in the APK so older installed copies can update in-place.
+          "$APKSIGNER" sign \
+            --ks "$OLD_KEYSTORE" \
+            --ks-key-alias dontstop \
+            --ks-pass env:ANDROID_OLD_SIGNING_STORE_PASSWORD \
+            --key-pass env:ANDROID_OLD_SIGNING_KEY_PASSWORD \
+            --next-signer \
+            --ks "$NEW_KEYSTORE" \
+            --ks-key-alias "$ANDROID_SIGNING_KEY_ALIAS" \
+            --ks-pass env:ANDROID_SIGNING_STORE_PASSWORD \
+            --key-pass env:ANDROID_SIGNING_KEY_PASSWORD \
+            --lineage "$LINEAGE" \
+            --rotation-min-sdk-version 28 \
+            --out "$SIGNED_APK" \
+            "$UNSIGNED_APK"
+
+          # Verify the compatibility signer path and the rotated-key path separately.
+          "$APKSIGNER" verify --verbose --min-sdk-version 24 --max-sdk-version 27 "$SIGNED_APK"
+          "$APKSIGNER" verify --verbose --min-sdk-version 28 --max-sdk-version 32 "$SIGNED_APK"
+          "$APKSIGNER" verify --verbose --min-sdk-version 33 "$SIGNED_APK"
+          "$APKSIGNER" verify --verbose --print-certs "$SIGNED_APK"
+          cp "$SIGNED_APK" "DONT-STOP-v${APP_VERSION}-build${GITHUB_RUN_NUMBER}.apk"
+          cp "$SIGNED_APK" "DONT-STOP.apk"
+      - name: Sign preview APK with temporary CI-only certificate
+        if: github.ref == 'refs/heads/feature/next-gen-3d-online-game'
+        shell: bash
+        env:
+          APP_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          KEYSTORE="$RUNNER_TEMP/dontstop-preview-only.jks"
+          UNSIGNED_APK="android/app/build/outputs/apk/release/app-release-unsigned.apk"
+          SIGNED_APK="$RUNNER_TEMP/DONT-STOP-Android-Preview.apk"
+          PREVIEW_PASSWORD="$(openssl rand -hex 24)"
+          test -s "$UNSIGNED_APK"
+
+          keytool -genkeypair -noprompt \
+            -keystore "$KEYSTORE" \
+            -storetype JKS \
+            -storepass "$PREVIEW_PASSWORD" \
+            -keypass "$PREVIEW_PASSWORD" \
+            -alias dontstop-preview \
+            -keyalg RSA -keysize 3072 \
+            -validity 3650 \
+            -dname "CN=DONT STOP Preview, OU=Automated Test, O=stikerpo-spec, C=DE"
+
+          BUILD_TOOLS="$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
+          APKSIGNER="$ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner"
+          "$APKSIGNER" sign \
+            --ks "$KEYSTORE" \
+            --ks-key-alias dontstop-preview \
+            --ks-pass "pass:$PREVIEW_PASSWORD" \
+            --key-pass "pass:$PREVIEW_PASSWORD" \
+            --out "$SIGNED_APK" \
+            "$UNSIGNED_APK"
+          "$APKSIGNER" verify --verbose "$SIGNED_APK"
+          cp "$SIGNED_APK" "DONT-STOP-Android-Preview-v${APP_VERSION}-build${GITHUB_RUN_NUMBER}.apk"
+          AAPT="$ANDROID_HOME/build-tools/$BUILD_TOOLS/aapt"
+          "$AAPT" dump badging "$SIGNED_APK" > "$RUNNER_TEMP/preview-badging.txt"
+          grep -q "^package: name='com.stikerpo.dontstop.preview'" "$RUNNER_TEMP/preview-badging.txt"
+          unzip -p "$SIGNED_APK" assets/public/build-info.js | grep -q "channel: 'preview'"
+      - name: Verify signed release files
+        if: github.ref == 'refs/heads/main'
         shell: bash
         run: |
-          APK=android/app/build/outputs/apk/release/app-release.apk
-          test -s "$APK"
-          APKSIGNER="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)/apksigner"
-          "$APKSIGNER" verify --verbose "$APK"
-      - name: Prepare release files
-        shell: bash
-        run: |
-          cp android/app/build/outputs/apk/release/app-release.apk "DONT-STOP-v${APP_VERSION}-build${GITHUB_RUN_NUMBER}.apk"
-          cp android/app/build/outputs/apk/release/app-release.apk "DONT-STOP.apk"
+          test -s "DONT-STOP-v${APP_VERSION}-build${GITHUB_RUN_NUMBER}.apk"
+          test -s "DONT-STOP.apk"
       - name: Upload artifact
+        if: github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
         with:
           name: DONT-STOP-Android-${{ github.run_number }}
           path: "DONT-STOP-v${{ env.APP_VERSION }}-build${{ github.run_number }}.apk"
           if-no-files-found: error
+      - name: Upload Android preview artifact
+        if: github.ref == 'refs/heads/feature/next-gen-3d-online-game'
+        uses: actions/upload-artifact@v4
+        with:
+          name: DONT-STOP-Android-Preview-${{ github.run_number }}
+          path: "DONT-STOP-Android-Preview-v${{ env.APP_VERSION }}-build${{ github.run_number }}.apk"
+          if-no-files-found: error
       - name: Publish versioned Android release and update current download
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash

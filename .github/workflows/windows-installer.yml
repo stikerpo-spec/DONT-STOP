@@ -2,8 +2,12 @@ name: Build DONT STOP Windows
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/next-gen-3d-online-game]
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: write
@@ -32,7 +36,19 @@ jobs:
       - name: Create build metadata
         shell: pwsh
         run: |
-          Set-Content -Path build-info.js -Value "window.DontStopBuild = { version: '$env:APP_VERSION', commit: '${env:GITHUB_SHA}', run: ${env:GITHUB_RUN_NUMBER} };"
+          $channel = if ($env:GITHUB_REF -eq 'refs/heads/feature/next-gen-3d-online-game') { 'preview' } else { 'production' }
+          Set-Content -Path build-info.js -Value "window.DontStopBuild = { version: '$env:APP_VERSION', channel: '$channel', commit: '${env:GITHUB_SHA}', run: ${env:GITHUB_RUN_NUMBER} };"
+      - name: Configure isolated Windows preview app identity
+        if: github.ref == 'refs/heads/feature/next-gen-3d-online-game'
+        shell: pwsh
+        run: |
+          $package = Get-Content -Raw package.json | ConvertFrom-Json
+          if ($package.build.appId -ne 'com.stikerpo.dontstop.desktop') { throw "Unexpected production Windows app ID: $($package.build.appId)" }
+          $package.build.appId = $package.build.appId + '.preview'
+          $package.build.productName = "DON'T STOP Preview"
+          $package.build.nsis.shortcutName = "DON'T STOP Preview"
+          $package.build.artifactName = 'DONT-STOP-Setup.exe'
+          $package | ConvertTo-Json -Depth 100 | Set-Content -Path package.json -NoNewline
       - name: Build Windows installer
         run: npm run desktop:build
       - name: Verify installer
@@ -40,18 +56,47 @@ jobs:
         run: |
           if (!(Test-Path 'dist/DONT-STOP-Setup.exe')) { throw 'Windows installer missing' }
           if ((Get-Item 'dist/DONT-STOP-Setup.exe').Length -lt 50000) { throw 'Windows installer unexpectedly small' }
+      - name: Smoke test isolated Windows preview installer
+        if: github.ref == 'refs/heads/feature/next-gen-3d-online-game'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $installDir = Join-Path $env:RUNNER_TEMP "DONT-STOP-Preview-Smoke-$env:GITHUB_RUN_NUMBER"
+          if (Test-Path $installDir) { Remove-Item -Recurse -Force $installDir }
+          $installer = Start-Process -FilePath 'dist/DONT-STOP-Setup.exe' -ArgumentList @('/S', "/D=$installDir") -Wait -PassThru
+          if ($installer.ExitCode -ne 0) { throw "Preview installer exited with code $($installer.ExitCode)" }
+          $appExe = Join-Path $installDir 'DONT-STOP.exe'
+          $appAsar = Join-Path $installDir 'resources/app.asar'
+          if (!(Test-Path $appExe)) { throw 'Installed preview executable is missing' }
+          if (!(Test-Path $appAsar)) { throw 'Installed preview app bundle is missing' }
+          if ((Get-Item $appAsar).Length -lt 1000000) { throw 'Installed preview app bundle is unexpectedly small' }
+          Write-Host "Installed preview app: $appExe"
+          Write-Host "Installed app bundle bytes: $((Get-Item $appAsar).Length)"
+          Get-Process -Name 'DONT-STOP' -ErrorAction SilentlyContinue | Stop-Process -Force
+          $uninstaller = Get-ChildItem -Path $installDir -Filter 'Uninstall*.exe' -Recurse | Select-Object -First 1
+          if ($uninstaller) { Start-Process -FilePath $uninstaller.FullName -ArgumentList '/S' -Wait }
+          if (Test-Path $installDir) { Remove-Item -Recurse -Force $installDir }
       - name: Prepare installer files
         shell: pwsh
         run: |
           Copy-Item 'dist/DONT-STOP-Setup.exe' "dist/DONT-STOP-Setup-v$env:APP_VERSION-build${env:GITHUB_RUN_NUMBER}.exe"
-      - name: Upload artifact
+      - name: Upload production artifact
+        if: github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
         with:
           name: DONT-STOP-Windows-${{ github.run_number }}
           path: dist/DONT-STOP-Setup.exe
           if-no-files-found: error
           overwrite: true
+      - name: Upload Windows preview artifact
+        if: github.ref == 'refs/heads/feature/next-gen-3d-online-game'
+        uses: actions/upload-artifact@v4
+        with:
+          name: DONT-STOP-Windows-Preview-${{ github.run_number }}
+          path: "dist/DONT-STOP-Setup-v${{ env.APP_VERSION }}-build${{ github.run_number }}.exe"
+          if-no-files-found: error
       - name: Publish versioned Windows release and update current download
+        if: github.ref == 'refs/heads/main'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
