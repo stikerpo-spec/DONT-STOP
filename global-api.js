@@ -4,6 +4,7 @@
   const PUBLISHABLE_KEY = 'sb_publishable__AgMD-yeLNk6mcWtjkxsAQ_HEyAlafC';
   const ACCOUNT_URL = PROJECT_URL + '/functions/v1/ds-account';
   const PLAYER_URL = PROJECT_URL + '/functions/v1/ds-player';
+  const SOCIAL_URL = PROJECT_URL + '/functions/v1/ds-social';
   const EVENT_KEY = 'dontStopRemoteEventsV1';
   const SESSION_KEY = 'dontStopRemoteSessionV1';
   const USER_KEY = 'dontStopRemoteUserV1';
@@ -133,6 +134,11 @@
     if (!token) throw new Error('Bitte melde dich mit deinem Spielerprofil an.');
     return invoke(PLAYER_URL, { action, ...data }, token);
   }
+  async function socialRequest(action, data = {}) {
+    const token = await ensureSession();
+    if (!token) throw new Error('Sign in to your player account to use online features.');
+    return invoke(SOCIAL_URL, { action, ...data }, token);
+  }
   function renderWalletUI() {
     const save = window.DontStopSave?.read?.() || {};
     const format = value => window.DontStopI18n?.formatNumber?.(value) ?? Math.max(0, Math.floor(Number(value) || 0)).toLocaleString('de-DE');
@@ -242,6 +248,9 @@
     getState, getCoinMultiplier, getGemMultiplier, renderNotices,
     getUser: () => { loadSession(); return state.user; },
     hasSession: () => Boolean(loadSession()?.refresh_token),
+    getAccessToken: ensureSession,
+    getRealtimeConfig: () => ({ projectUrl: PROJECT_URL, publishableKey: PUBLISHABLE_KEY }),
+    socialRequest,
     register, login, logout, loadPlayer, savePlayerData, awardRun,
   };
   const cached = safeParse(EVENT_KEY, null);
