@@ -13,7 +13,7 @@
     for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i];
     return 0;
   };
-  const localBuild = () => ({ version: String((window.DontStopBuild || {}).version || '0.0.0') });
+  const localBuild = () => ({ version: String((window.DontStopBuild || {}).version || '0.0.0'), channel: String((window.DontStopBuild || {}).channel || 'production') });
 
   async function getManifest() {
     const response = await fetch(MANIFEST + '?t=' + Date.now(), { cache: 'no-store' });
@@ -245,8 +245,9 @@
   }
 
   async function check() {
-    if (!isNative()) return;
-    try {const latest=await getManifest();const difference=compareVersion(latest.version,localBuild().version);if(difference>0)makeButton(latest);else if(difference===0)showWhatsNew(latest);}
+    const build = localBuild();
+    if (!isNative() || build.channel === 'preview') return;
+    try {const latest=await getManifest();const difference=compareVersion(latest.version,build.version);if(difference>0)makeButton(latest);else if(difference===0)showWhatsNew(latest);}
     catch(error){console.debug('Update check skipped:',error);}
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(check,1200),{once:true});
