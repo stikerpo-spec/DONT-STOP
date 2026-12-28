@@ -82,4 +82,13 @@ const edge = read('supabase/functions/ds-social/index.ts');
 assert.ok(migration.includes('enable row level security') && migration.includes('ds_nextgen_realtime_read'), 'Social tables need RLS and private Realtime authorization.');
 assert.ok(fixes.includes('ds_clan_members_self_read') && fixes.includes('ds_race_room_members_self_read'), 'Membership reads must avoid recursive RLS policies.');
 assert.ok(edge.includes('function authenticatedUser') && edge.includes('players_not_ready') && edge.includes('rpc/ds_leaderboard_entries'), 'The social Edge Function must verify user identity and enforce race readiness.');
+for (const rpc of ['ds_create_race_room','ds_join_race_room','ds_set_race_room_ready','ds_start_race_room']) {
+  assert.ok(edge.includes('/rest/v1/rpc/'+rpc), 'The social Edge Function must use atomic lobby RPC '+rpc+'.');
+}
+const raceMigration = read('supabase/migrations/20261228191349_race_room_atomic_transactions.sql');
+assert.ok(raceMigration.includes('ds_race_room_members_one_room_per_player'), 'A player must not belong to multiple simultaneous race rooms.');
+assert.ok((raceMigration.match(/FOR UPDATE/g)||[]).length >= 3, 'Room join, ready and start operations must lock the room row.');
+assert.ok(raceMigration.includes('SECURITY INVOKER') && raceMigration.includes('TO service_role'), 'Atomic race RPCs must run as invoker and be server-only.');
+assert.ok(raceMigration.includes('REVOKE ALL ON FUNCTION public.ds_start_race_room'), 'Race RPC execution must not be public.');
+
 console.log('Next-generation checks passed: WebGL runner, story campaign, social APIs, private race channels, packaging and localizations.');
