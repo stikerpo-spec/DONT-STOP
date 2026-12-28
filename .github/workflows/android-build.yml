@@ -234,12 +234,13 @@ jobs:
             --ks-pass env:ANDROID_SIGNING_STORE_PASSWORD \
             --key-pass env:ANDROID_SIGNING_KEY_PASSWORD \
             --lineage "$LINEAGE" \
-            --rotation-min-sdk-version 33 \
+            --rotation-min-sdk-version 28 \
             --out "$SIGNED_APK" \
             "$UNSIGNED_APK"
 
           # Verify the compatibility signer path and the rotated-key path separately.
-          "$APKSIGNER" verify --verbose --min-sdk-version 24 --max-sdk-version 32 "$SIGNED_APK"
+          "$APKSIGNER" verify --verbose --min-sdk-version 24 --max-sdk-version 27 "$SIGNED_APK"
+          "$APKSIGNER" verify --verbose --min-sdk-version 28 --max-sdk-version 32 "$SIGNED_APK"
           "$APKSIGNER" verify --verbose --min-sdk-version 33 "$SIGNED_APK"
           "$APKSIGNER" verify --verbose --print-certs "$SIGNED_APK"
           cp "$SIGNED_APK" "DONT-STOP-v${APP_VERSION}-build${GITHUB_RUN_NUMBER}.apk"
