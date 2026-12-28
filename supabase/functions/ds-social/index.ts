@@ -382,21 +382,24 @@ async function handleAction(userId: string, body: any): Promise<Response> {
     }
     const profile = await profileFor(userId);
     if (!profile) return response(404, { error: "player_profile_missing" });
-    const last = await db("ds_competitive_scores?select=created_at&user_id=eq." + encodeURIComponent(userId) + "&order=created_at.desc&limit=1");
-    if (last?.length && Date.now() - Date.parse(last[0].created_at) < 8000) {
+    const submitted = await requestJson(URL + "/rest/v1/rpc/ds_submit_competitive_score", SERVICE_KEY, "POST", {
+      p_user_id: userId,
+      p_display_name: profile.display_name,
+      p_score: score,
+      p_duration_seconds: duration,
+      p_dodges: dodges,
+      p_coins_collected: coins,
+      p_world: world,
+      p_mode: "normal",
+    });
+    const status = String(submitted?.status ?? "");
+    if (status === "rate_limited") {
       return response(429, { error: "score_rate_limited", message: "Please wait a few seconds before submitting another result." });
     }
-    const row = await db("ds_competitive_scores", "POST", {
-      user_id: userId,
-      display_name: profile.display_name,
-      score,
-      duration_seconds: duration,
-      dodges,
-      coins_collected: coins,
-      world,
-      mode: "normal",
-    }, "return=representation");
-    return response(200, { ok: true, verified: false, score: row?.[0] ?? null });
+    if (status !== "submitted") {
+      return response(400, { error: "score_submission_failed", reason: status || "unknown" });
+    }
+    return response(200, { ok: true, verified: false, score: submitted.score ?? null });
   }
 
   return response(400, { error: "unknown_action" });
