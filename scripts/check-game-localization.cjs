@@ -40,6 +40,7 @@ assert.equal(i18n.translate('🎮 DAILY CHALLENGE: Level 7 • 1 Versuch • Bes
 assert.equal(i18n.translate('💀 HARDCORE MODE • Best Score 500 • Keine Upgrades'), '💀 HARDCORE MODE • Best score 500 • No upgrades');
 i18n.setLanguage('fr');
 assert.equal(i18n.translate('UPDATE INSTALLIERT'), 'MISE À JOUR INSTALLÉE');
+assert.equal(i18n.translate('UPDATE INSTALLED'), 'MISE À JOUR INSTALLÉE');
 assert.equal(i18n.translate('Freigeschaltet: SPEEDSTER'), 'Débloqué : SPEEDSTER');
 assert.equal(i18n.translate('Chest kostet 12.000 Coins.'), 'Ce coffre coûte 12.000 pièces.');
 assert.equal(i18n.translate('🎮 DAILY CHALLENGE: Level 7 • 1 Versuch • Best 1234'), '🎮 DÉFI QUOTIDIEN : niveau 7 • 1 tentative • record 1234');

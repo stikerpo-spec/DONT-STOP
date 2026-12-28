@@ -643,10 +643,12 @@
     const leading = (raw.match(/^\\s*/) || [''])[0];
     const trailing = (raw.match(/\\s*$/) || [''])[0];
     const core = raw.slice(leading.length, raw.length - trailing.length);
+    const exact = maps[lang].get(core);
+    if (exact !== undefined) return leading + exact + trailing;
     const dynamic = dynamicTranslate(core, lang);
     const translated = dynamic !== undefined
       ? translateKnownPhrases(dynamic, lang)
-      : (maps[lang].get(core) ?? translateKnownPhrases(core, lang));
+      : translateKnownPhrases(core, lang);
     return leading + translated + trailing;
   }
   function translateNode(node) {
