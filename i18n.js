@@ -663,6 +663,7 @@
   }
   function translateNode(node) {
     if (!node || node.nodeType !== Node.TEXT_NODE) return;
+    if (node.parentElement?.closest?.('[data-i18n-skip]')) return;
     const current = node.nodeValue ?? '';
     const previous = originalText.get(node);
     // When game code reuses a text node, treat the changed text as fresh source.
@@ -673,6 +674,7 @@
   }
   function translateAttributes(element) {
     if (!element || element.nodeType !== Node.ELEMENT_NODE) return;
+    if (element.closest?.('[data-i18n-skip]')) return;
     const names = ['aria-label', 'placeholder', 'title', 'alt'];
     if (element.tagName === 'META' && element.name === 'description') names.push('content');
     let originals = originalAttributes.get(element);
