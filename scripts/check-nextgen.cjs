@@ -31,6 +31,9 @@ assert.ok(pkg.build.appId === 'com.stikerpo.dontstop.desktop', 'The committed Wi
 assert.ok(windowsWorkflow.includes("$package.build.appId = $package.build.appId + '.preview'") && windowsWorkflow.includes('DON\'T STOP Preview'), 'Windows preview must use an isolated app ID and product name.');
 assert.ok(androidWorkflow.includes("channel: '${channel}'") && windowsWorkflow.includes("channel: '$channel'"), 'Both workflows must mark preview builds in build metadata.');
 assert.ok(update.includes("build.channel === 'preview'") && update.includes("if (!isNative() || build.channel === 'preview') return;"), 'Preview builds must not offer production-app updates.');
+assert.ok(androidWorkflow.includes('dump badging') && androidWorkflow.includes("com.stikerpo.dontstop.preview") && androidWorkflow.includes("assets/public/build-info.js"), 'Android preview must verify its package ID and preview channel inside the signed APK.');
+assert.ok(windowsWorkflow.includes('Smoke test isolated Windows preview installer') && windowsWorkflow.includes('resources/app.asar') && windowsWorkflow.includes("'/S'"), 'Windows preview must be silently installed and its packaged app bundle verified in CI.');
+
 
 
 
