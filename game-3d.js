@@ -209,7 +209,7 @@
         bestTime:Math.max(Number(state.bestTime||0),elapsed),
         bestCombo:Math.max(Number(state.bestCombo||0),bestCombo),
         coins:Number(state.coins||0)+runCoins,
-        statistics:{...stats,totalRuns:Number(stats.totalRuns||0)+1,totalTime:Number(stats.totalTime||0)+elapsed,totalDodges:Number(stats.totalDodges||0)+dodged},
+        statistics:{...stats,totalRuns:Number(stats.totalRuns||0),totalTime:Number(stats.totalTime||0)+elapsed,totalDodges:Number(stats.totalDodges||0)+dodged},
         season:{...(state.season||{}),xp:Number(state.season?.xp||0)+Math.max(0,Math.floor(finalScore/20))},
         progress:{...(state.progress||{}),lane,activeRun:null}
       };
@@ -231,6 +231,11 @@
         patch.worldUnlocksSeen=state.worldUnlocksSeen||['city'];
       }
       writeSave(patch);state=readSave();setStatus('GESPEICHERT');
+      if(mode==='normal' && window.DontStopGlobal?.hasSession?.()){
+        window.DontStopGlobal.socialRequest('submit_score',{score:finalScore,duration_seconds:Math.max(3,Math.floor(elapsed)),dodges,coins_collected:collectedCoins,world:currentWorld(),mode:'normal'})
+          .then(result=>{ if(result?.ok) showFeedback('COMMUNITY SCORE SUBMITTED',1500); })
+          .catch(error=>console.warn('Community score submission skipped:',error));
+      }
       if(window.DontStopGlobal?.hasSession?.()){
         const bonusKey=patch.dailyChallengeRewardDate?'daily:'+String(patch.dailyChallengeRewardDate):null;
         const baseReward=runCoins+storyReward;
@@ -368,7 +373,12 @@
     }
   }
   function resizeFx(){renderer.resize();}
-  startBtn.addEventListener('click',()=>startRun(false));
+  startBtn.addEventListener('click',()=>{
+    if(mode==='multiplayer' && gameOver===false && elapsed>0 && !running && realtime?.connected){
+      running=true;overlay.classList.add('hidden');lastFrame=performance.now();raf=requestAnimationFrame(loop);return;
+    }
+    startRun(false);
+  });
   resumeBtn.addEventListener('click',()=>startRun(true));
   pauseBtn?.addEventListener('click',pauseRun);
   leftBtn.addEventListener('click',()=>move(-1));rightBtn.addEventListener('click',()=>move(1));jumpBtn.addEventListener('click',jump);
@@ -391,7 +401,6 @@
   window.addEventListener('pagehide',()=>{if(mode!=='multiplayer')saveActiveRun();realtime?.close();});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&mode!=='multiplayer')saveActiveRun();});
   document.addEventListener('click',event=>{const link=event.target.closest?.('[data-discord-invite]');if(!link)return;if(window.Capacitor?.isNativePlatform?.()&&window.Capacitor?.Plugins?.App?.openUrl){event.preventDefault();window.Capacitor.Plugins.App.openUrl({url:link.href}).catch(()=>{window.location.href=link.href;});}});
-  if(mode==='multiplayer')startRealtime();
   detectResume();
   updateHud();updateGuidance();renderer.render({world:currentWorld(),time:0,speed:gameSpeed(),lane,jump:0,objects,remotePlayers,runnerColor:currentRunnerColor()});
   window.addEventListener('dontstop:languagechange',()=>{updateHud();updateDailyHud();});
