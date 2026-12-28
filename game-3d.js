@@ -261,7 +261,9 @@
     if(!running)return;
     if(mode!=='multiplayer')saveActiveRun();
     running=false;cancelAnimationFrame(raf);overlay.classList.remove('hidden');
-    startBtn.hidden=true;resumeBtn.hidden=mode==='multiplayer';
+    startBtn.hidden=false;resumeBtn.hidden=mode==='multiplayer';
+    if(mode==='multiplayer')startBtn.textContent='RESUME RACE';
+    else startBtn.textContent='RESUME RUN';
     if(leaveRaceBtn)leaveRaceBtn.hidden=mode!=='multiplayer';
     overlayText.textContent=mode==='multiplayer'?'Race paused. Resume when you are ready.':'Run saved. Press RESUME RUN to continue.';
     renderer.render({world:currentWorld(),time:elapsed,speed:gameSpeed(),lane,jump:jumpLift(performance.now()),objects,remotePlayers,runnerColor:currentRunnerColor()});
