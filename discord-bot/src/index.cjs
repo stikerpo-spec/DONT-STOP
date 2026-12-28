@@ -6,6 +6,7 @@ const {
   ButtonStyle, PermissionFlagsBits, MessageFlags
 } = require('discord.js');
 const { buildChangelogPayload, safeHttpsUrl } = require('./changelog.cjs');
+const { ensureServerSetup } = require('./server-setup.cjs');
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 const EPHEMERAL = { flags: MessageFlags.Ephemeral };
@@ -27,6 +28,32 @@ function validateOptionalUrl(value, label) {
   if (!safe) throw new Error(`${label} must be a valid HTTPS link.`);
   return safe;
 }
+async function sendServerSetup(interaction) {
+  await interaction.deferReply(EPHEMERAL);
+  const result = await ensureServerSetup(interaction.guild, client.user);
+  const everythingExists = result.categoriesCreated === 0 && result.channelsCreated === 0 && result.errors.length === 0;
+  const description = everythingExists
+    ? 'The official layout is already in place. Existing channels and their permissions were left untouched.'
+    : 'The setup only adds missing categories and channels. It never deletes existing content or changes permissions on existing channels.';
+  const embed = new EmbedBuilder()
+    .setColor(result.errors.length ? 0xffae42 : 0x31cfe0)
+    .setAuthor({ name: "DON'T STOP  |  COMMUNITY SETUP" })
+    .setTitle(result.errors.length ? '🧰  SETUP FINISHED WITH WARNINGS' : '🧰  SERVER SETUP COMPLETE')
+    .setDescription(description)
+    .addFields(
+      { name: 'CATEGORIES CREATED', value: String(result.categoriesCreated), inline: true },
+      { name: 'CHANNELS CREATED', value: String(result.channelsCreated), inline: true },
+      { name: 'ALREADY EXISTED', value: String(result.channelsAlreadyPresent), inline: true }
+    )
+    .setFooter({ text: "DON'T STOP • SAFE, NON-DESTRUCTIVE SETUP" })
+    .setTimestamp();
+  if (result.errors.length) {
+    const warningText = result.errors.slice(0, 5).map(error => `• ${error}`).join('\\n');
+    embed.addFields({ name: 'WARNINGS', value: warningText.slice(0, 1000) });
+  }
+  await interaction.editReply({ embeds: [embed] });
+}
+
 async function sendChangelog(interaction) {
   const channel = getTargetChannel(interaction);
   const payload = buildChangelogPayload({
@@ -97,7 +124,7 @@ async function showServerStats(interaction) {
       { name: 'CHANNELS', value: String(guild.channels.cache.size), inline: true },
       { name: 'ROLES', value: String(guild.roles.cache.size), inline: true },
       { name: 'BOT LATENCY', value: `${client.ws.ping} ms`, inline: true },
-      { name: 'BOT VERSION', value: 'Community Bot 1.0.0', inline: true }
+      { name: 'BOT VERSION', value: 'Community Bot 1.1.0', inline: true }
     ).setFooter({ text: "DON'T STOP • OWNER DASHBOARD" }).setTimestamp();
   await interaction.reply({ embeds: [embed], ...EPHEMERAL });
 }
@@ -122,7 +149,7 @@ client.on('interactionCreate', async interaction => {
   }
   try {
     switch (interaction.commandName) {
-      case 'changelog': return await sendChangelog(interaction);
+      case 'setup': return await sendServerSetup(interaction);\n      case 'changelog': return await sendChangelog(interaction);
       case 'announce': return await sendAnnouncement(interaction);
       case 'leak': return await sendSneakPeek(interaction);
       case 'maintenance': return await sendMaintenance(interaction);
