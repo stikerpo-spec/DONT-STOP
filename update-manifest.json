@@ -55,7 +55,7 @@
       "summary": "Bestehende Spielstände bleiben erhalten.",
       "details": [
         "Die Classic-Spielengine, Coins, Gems, Level, Runner, Trails, Upgrades und gespeicherten Runs bleiben bestehen.",
-        "Windows- und Android-Pakete enthalten die neuen 3D-, Story- und Online-Dateien.",
+        "The Windows package includes the new 3D, story and online files. Android packaging needs a separate workflow asset-list update before these screens can ship in an APK.",
         "Deutsch, Englisch und Französisch bleiben verfügbar."
       ]
     }
