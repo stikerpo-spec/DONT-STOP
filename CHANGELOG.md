@@ -1,3 +1,12 @@
+## v1.4.1 — 3D Runner Character & Controls Fix
+
+- Replaced the blocky placeholder-style runner with a more readable low-poly humanoid character: shaped head and face, hair, jacket, backpack, animated arms and legs, trousers and sneakers.
+- Ghost racers now use the same detailed humanoid model instead of a featureless glowing blob.
+- Fixed left-lane rendering. Lane index `0` was accidentally treated as a missing value and drawn in the centre; all three lane coordinates are now mapped explicitly.
+- The camera and trail position now follow the same zero-safe lane mapping as the rendered player.
+- Added runtime regression tests for left, middle and right lane coordinates, plus checks for left-button and keyboard input.
+- Preserved existing saves, upgrades, character selections and the classic runner.
+
 ## v1.4.0 — Next-Generation 3D & Online Foundation
 
 - Added a separate WebGL 3D endless-runner experience with a procedural low-poly city, lanes, buildings, cars, barriers, construction obstacles, coins and a runner model.
