@@ -6,6 +6,7 @@
     "android": "https://github.com/stikerpo-spec/DONT-STOP/releases/download/android-latest/DONT-STOP.apk"
   },
   "notes": [
+    "Windows und die Website sind auf Version 1.4.1 aktualisiert. Das signierte Android-App-Update folgt nach Abschluss der sicheren Produktionssignatur; die neue 3D-Version ist auf Android bereits im Browser spielbar.",
     "Der 3D-Runner wurde als klar erkennbarer Low-Poly-Charakter mit Gesicht, Jacke, Armen, Beinen und animiertem Lauf überarbeitet.",
     "Die Linksbewegung funktioniert jetzt zuverlässig: Die linke Spur wird korrekt gerendert und nicht mehr mit der mittleren Spur verwechselt.",
     "Auch die Ghost-Runner im Online-Modus verwenden dasselbe verbesserte Charaktermodell.",
@@ -60,10 +61,12 @@
       "title": "SAVE DATA & COMPATIBILITY",
       "summary": "Bestehende Spielstände bleiben erhalten.",
       "details": [
-        "Die Classic-Spielengine, Coins, Gems, Level, Runner, Trails, Upgrades und gespeicherten Runs bleiben bestehen.",
-        "Die Android- und Windows-Pakete enthalten die neuen 3D-, Story- und Online-Dateien; Preview-Apps bleiben von den Produktionsinstallationen getrennt.",
+        "Windows nutzt den neuen Produktionsbuild v1.4.1; bestehende Spielstände bleiben erhalten.",
+        "Das Android-Produktions-APK bleibt bis zur sicheren Signaturfreigabe auf der bisherigen Version. Die neue 3D-Version ist bereits über die Website im Android-Browser spielbar.",
+        "Die Android-Preview-APK hat eine getrennte App-Kennung und einen temporären Tests-Schlüssel; sie ist kein Update über die bestehende Android-App.",
         "Deutsch, Englisch und Französisch bleiben verfügbar."
       ]
     }
-  ]
+  ],
+  "androidUpdateAvailable": false
 }
