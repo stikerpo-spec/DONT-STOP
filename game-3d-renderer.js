@@ -2,6 +2,12 @@
   'use strict';
 
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+  const LANE_POSITIONS = [-2.35, 0, 2.35];
+  function laneIndex(value) {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? clamp(Math.round(parsed), 0, LANE_POSITIONS.length - 1) : 1;
+  }
+  function lanePosition(value) { return LANE_POSITIONS[laneIndex(value)]; }
   const palettes = {
     city:    { sky:[0.035,0.12,0.23], road:[0.08,0.11,0.17], neon:[0.14,0.82,0.95], buildings:[[0.08,0.18,0.29],[0.12,0.25,0.36],[0.18,0.25,0.38],[0.13,0.31,0.39]], accent:[0.12,0.83,0.89] },
     night:   { sky:[0.04,0.035,0.17], road:[0.07,0.08,0.17], neon:[0.52,0.28,1], buildings:[[0.11,0.08,0.28],[0.16,0.12,0.38],[0.08,0.16,0.32],[0.20,0.08,0.30]], accent:[0.66,0.32,1] },
@@ -56,7 +62,7 @@
     }
     return {positions:p,normals:n,indices:ix};
   }
-  function sphereGeometry(rows=10,segments=14) {
+  function sphereGeometry(rows=14,segments=20) {
     const p=[],n=[],ix=[];
     for(let y=0;y<=rows;y++){
       const v=y/rows,phi=v*Math.PI;
@@ -208,19 +214,62 @@
       drawMesh("box",0,-.18,7.0,9.5,.06,.22,activePalette.neon,0,0,0,.25);
     }
     function drawRunner(x,z,jump,now,color=[0.1,0.85,0.95],scaleFactor=1,ghost=false){
-      const bob=Math.sin(now*10+z)*.045,leg=Math.sin(now*13)*.38,arm=Math.sin(now*13+Math.PI)*.34;
+      const s=clamp(Number(scaleFactor)||1,.72,1.12);
+      const stride=Math.sin(now*12.5)*.34;
+      const armSwing=-stride*.72;
+      const bob=Math.abs(Math.cos(now*12.5))*.025;
+      const sway=Math.sin(now*6.2)*.025;
       const y=jump+bob;
-      if(ghost)drawMesh("sphere",x,y+.92,z,.9,1.95,.64,color,0,0,0,.38);
-      drawMesh("box",x,y+.98,z,.65,.82,.39,color,0,0,0,ghost?.50:.12);
-      drawMesh("sphere",x,y+1.58,z,.40,.42,.40,[0.98,.75,.56]);
-      drawMesh("box",x,y+.48,z-.02,.27,.68,.31,[.12,.18,.28],leg,0,-.03);
-      drawMesh("box",x+.22,y+.48,z-.02,.27,.68,.31,[.12,.18,.28],-leg,0,.03);
-      drawMesh("box",x-.43,y+1.02,z,.20,.68,.22,color,0,0,arm);
-      drawMesh("box",x+.43,y+1.02,z,.20,.68,.22,color,0,0,-arm);
-      drawMesh("box",x-.22,y+.09,z+.13,.34,.18,.53,[.92,.94,.98]);
-      drawMesh("box",x+.22,y+.09,z+.13,.34,.18,.53,[.92,.94,.98]);
-      if(!ghost){
-        drawMesh("sphere",x,y+.03,z,.55,.09,.55,[.015,.025,.04],0,0,0,.05);
+      const jacket=color.map(v=>clamp(v*.88+.035,0,1));
+      const jacketLight=color.map(v=>clamp(v*1.12+.10,0,1));
+      const jacketDark=color.map(v=>clamp(v*.48,0,1));
+      const pants=[.075,.12,.22],pantsLight=[.12,.19,.31],skin=[.96,.72,.57];
+      const hair=[.045,.055,.085],shoe=[.91,.95,1],shoeSole=[.12,.17,.24];
+      const part=(name,px,py,pz,sx,sy,sz,tint,rz=0,glow=0)=>{
+        drawMesh(name,x+px*s,y+py*s,z+pz*s,sx*s,sy*s,sz*s,tint,0,0,rz,glow);
+      };
+
+      if(!ghost)part("sphere",0,.055,0,.54,.085,.48,[.012,.022,.038],0,.06);
+
+      // Running shoes and legs: rounded segments make the silhouette read as a person.
+      const leftHip=-.17,rightHip=.17;
+      for(const [side,hip,step] of [[-1,leftHip,stride],[1,rightHip,-stride]]){
+        const kneeX=hip+Math.sin(step)*.055;
+        part("sphere",kneeX,.62,-.005,.245,.47,.255,pants,step);
+        part("sphere",kneeX,.285,.025,.19,.34,.205,pantsLight,-step*.42);
+        part("box",hip+Math.sin(step)*.08,.085,.13,.34,.17,.48,shoe,step*.12,.02);
+        part("box",hip+Math.sin(step)*.08,.018,.12,.345,.055,.49,shoeSole,step*.12);
+        part("box",hip+Math.sin(step)*.08,.175,.235,.20,.045,.055,jacketLight,step*.12,.08);
+      }
+
+      // Backpack, body and jacket details.
+      if(!ghost)part("box",0,1.12,-.225,.40,.55,.18,[.055,.075,.12],0,.02);
+      part("sphere",0,1.10+sway,0,.59,.72,.365,jacket,0,ghost?.32:.08);
+      part("sphere",0,1.34+sway,.005,.55,.34,.36,jacketLight,0,ghost?.28:.05);
+      part("sphere",0,1.47+sway,.005,.37,.15,.29,jacketDark,0,.025);
+      part("box",0,1.16+sway,.354,.17,.20,.035,ghost?[.82,.78,1]:[.97,.94,.84],0,.22);
+      part("box",0,1.40+sway,.19,.30,.095,.12,jacketDark,0,.015);
+
+      // Sleeves, forearms and gloves swing opposite to the legs.
+      for(const [side,swing] of [[-1,armSwing],[1,-armSwing]]){
+        part("sphere",side*.40,1.13+sway,0,.235,.47,.245,jacket,swing*.72,ghost?.30:.025);
+        part("sphere",side*.43,.84+sway,.035,.19,.34,.205,jacketLight,swing*.38,ghost?.26:0);
+        part("sphere",side*.44,.625+sway,.075,.17,.17,.17,ghost?[.72,.69,.94]:skin,0,.015);
+      }
+
+      // Neck, face and hair give the runner a clear human profile.
+      part("sphere",0,1.56,.005,.17,.20,.17,skin);
+      part("sphere",0,1.79,.035,.39,.43,.36,skin,0,ghost?.28:.01);
+      part("sphere",0,1.97,-.035,.405,.235,.365,hair,0,ghost?.24:0);
+      part("sphere",-.18,1.82,-.015,.12,.235,.31,hair,0,ghost?.22:0);
+      part("sphere",.18,1.82,-.015,.12,.235,.31,hair,0,ghost?.22:0);
+      part("box",-.105,1.815,.354,.075,.055,.028,[.055,.075,.11],0,.04);
+      part("box",.105,1.815,.354,.075,.055,.028,[.055,.075,.11],0,.04);
+      part("sphere",0,1.735,.378,.045,.055,.035,skin);
+      part("box",0,1.66,.362,.105,.022,.025,[.28,.085,.10]);
+
+      if(ghost){
+        part("sphere",0,1.07,-.005,.68,1.95,.48,[.46,.34,.92],0,.24);
       }
     }
     function drawCar(x,z,seed=0){
@@ -268,24 +317,24 @@
       gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       const seconds=frame.time||0,aspect=width/Math.max(1,height);
       const projection=perspective(Math.PI/3.15,aspect,.1,135);
-      const targetX=(frame.laneX||0)*.10;
+      const targetX=lanePosition(frame.lane)*.10;
       const view=lookAt([targetX,4.35,8.0],[targetX*.25,1.2,-17],[0,1,0]);
       gl.uniformMatrix4fv(loc.view,false,view);gl.uniformMatrix4fv(loc.projection,false,projection);
       drawWorld();drawRoad(seconds,frame.speed||13);
       drawWorldObjects(frame.objects||[],seconds);
       for(const player of frame.remotePlayers||[]){
-        const laneX=[-2.35,0,2.35][clamp(Number(player.lane)||1,0,2)];
+        const laneX=lanePosition(player.lane);
         if(player.user_id===frame.userId)continue;
         drawRunner(laneX,2.6,Math.max(0,Number(player.jump)||0),seconds,[.47,.38,1],.86,true);
       }
-      drawRunner([ -2.35,0,2.35 ][clamp(Number(frame.lane)||1,0,2)],2.25,frame.jump||0,seconds,frame.runnerColor||[.10,.83,.94],1,false);
+      drawRunner(lanePosition(frame.lane),2.25,frame.jump||0,seconds,frame.runnerColor||[.10,.83,.94],1,false);
       drawMesh("box",0,-.20,10,9.3,.12,8,[.025,.04,.07]);
-      return { playerX:width*.5+([-2.35,0,2.35][clamp(Number(frame.lane)||1,0,2)]/10)*width*.72, playerY:height*.86 };
+      return { playerX:width*.5+(lanePosition(frame.lane)/10)*width*.72, playerY:height*.86 };
     }
     function setQuality(value){quality=clamp(Number(value)||1,.55,1.2);}
     function destroy(){for(const b of Object.values(buffers)){gl.deleteBuffer(b.position);gl.deleteBuffer(b.normal);gl.deleteBuffer(b.index);}gl.deleteProgram(program);}
     return {render,resize,setQuality,destroy,get size(){return {width,height};}};
   }
 
-  window.DontStop3DRenderer={create,palettes};
+  window.DontStop3DRenderer={create,palettes,laneIndex,lanePosition};
 })();
