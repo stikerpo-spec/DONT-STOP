@@ -588,7 +588,7 @@
       if ((match = value.match(/^(.+)\. Diese Welt ist jetzt für deine Runs verfügbar\.$/i))) return (maps.en.get(match[1] + '.') || match[1]) + '. This world is now available for your runs.';
       if ((match = value.match(/^DON’T STOP Version (.+) ist bereit\.$/i))) return 'DON’T STOP version ' + match[1] + ' is ready.';
       if (value === 'UPDATE INSTALLIERT') return 'UPDATE INSTALLED';
-      if ((match = value.match(/^UPDATE (.+)$/i))) return 'UPDATE ' + match[1];
+      if ((match = value.match(/^UPDATE (\d+\.\d+(?:\.\d+)?(?:[-+][\w.-]+)?)$/i))) return 'UPDATE ' + match[1];
     }
     if (lang === 'fr') {
       if ((match = value.match(/^LEVEL (\d+) \/ (\d+)$/i))) return 'NIVEAU ' + match[1] + ' / ' + match[2];
@@ -597,7 +597,7 @@
       if ((match = value.match(/^(.+)\. Diese Welt ist jetzt für deine Runs verfügbar\.$/i))) return (maps.fr.get(match[1] + '.') || match[1]) + '. Ce monde est désormais disponible pour vos courses.';
       if ((match = value.match(/^DON’T STOP Version (.+) ist bereit\.$/i))) return 'La version ' + match[1] + ' de DON’T STOP est prête.';
       if (value === 'UPDATE INSTALLIERT') return 'MISE À JOUR INSTALLÉE';
-      if ((match = value.match(/^UPDATE (.+)$/i))) return 'MISE À JOUR ' + match[1];
+      if ((match = value.match(/^UPDATE (\d+\.\d+(?:\.\d+)?(?:[-+][\w.-]+)?)$/i))) return 'MISE À JOUR ' + match[1];
     }
     return undefined;
   }
