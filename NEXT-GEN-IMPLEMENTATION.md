@@ -34,7 +34,7 @@ This branch is the first implementation step for a new 3D runner and online comm
 
 ## Important limits of this first prototype
 
-- The new 3D scene is procedural low-poly WebGL, not a fully asset-rich commercial 3D production.
+- The new 3D scene is procedural low-poly WebGL, not a fully asset-rich commercial 3D production. The player model is a stylized humanoid rather than a scanned or rigged commercial asset.
 - Online races are live ghost races: players appear on the same route, but each client still simulates its own obstacles and collisions. A server-authoritative race simulation, authoritative finish results, anti-cheat, ranked seasons and verified tournaments are not implemented.
 - Friend messaging, clan officer moderation, private clan invitations, advanced matchmaking and tournament brackets are not implemented.
 - The game requests private Supabase Realtime channels and RLS policies authorize room membership. For a strict private-only project configuration, disable **Allow public access** in Supabase Dashboard → Project Settings → Realtime Settings. That project-level setting has not been changed by this implementation.
@@ -58,7 +58,7 @@ The latest Supabase security check returned no warning-level findings. This is n
 
 ## Build status and release gates
 
-- **App version:** `1.4.0`.
+- **App version:** `1.4.1`.
 - **Windows:** the Electron `package.json` build file list includes the new 3D, story and online pages/controllers. The Windows workflow now creates a separate preview artifact from this feature branch. Only `main` can publish versioned production Windows releases or update the current download.
 - **Android bundle:** the feature-branch workflow copies the complete 3D, story and online pages/controllers into the Capacitor web bundle, checks all bundled files and checks local script references.
 - **Android preview:** the feature branch uses package ID `com.stikerpo.dontstop.preview` and a temporary CI-only signing key. The preview APK can be installed alongside the regular app, but it cannot update the production package or future preview builds. It is uploaded as a GitHub Actions artifact and is not published as a GitHub Release.
