@@ -2,7 +2,7 @@ name: Build DONT STOP Android
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/next-gen-3d-online-game]
   workflow_dispatch:
 
 permissions:
@@ -153,12 +153,16 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
         with:
-          packages: platform-tools build-tools;36.0.0 platforms;android-36
+          packages: |
+            platform-tools
+            build-tools;36.0.0
+            platforms;android-36
           accept-android-sdk-licenses: true
       - name: Build unsigned APK
         working-directory: android
         run: ./gradlew assembleRelease --no-daemon --stacktrace
       - name: Sign APK with Android certificate rotation
+        if: github.ref == 'refs/heads/main'
         shell: bash
         env:
           ANDROID_SIGNING_KEYSTORE_BASE64: ${{ secrets.ANDROID_SIGNING_KEYSTORE_BASE64 }}
@@ -221,8 +225,8 @@ jobs:
             --key-pass env:ANDROID_SIGNING_KEY_PASSWORD
           test -s "$LINEAGE"
 
-          # Android 13+ (API 33+) accepts the rotated key. Older versions keep
-          # the legacy signer in the APK so installed copies can update in-place.
+          # Android 9+ (API 28+) accepts the rotated key. Android 7–8.1 keep
+          # the legacy signer in the APK so older installed copies can update in-place.
           "$APKSIGNER" sign \
             --ks "$OLD_KEYSTORE" \
             --ks-key-alias dontstop \
@@ -245,18 +249,62 @@ jobs:
           "$APKSIGNER" verify --verbose --print-certs "$SIGNED_APK"
           cp "$SIGNED_APK" "DONT-STOP-v${APP_VERSION}-build${GITHUB_RUN_NUMBER}.apk"
           cp "$SIGNED_APK" "DONT-STOP.apk"
+      - name: Sign preview APK with temporary CI-only certificate
+        if: github.ref == 'refs/heads/feature/next-gen-3d-online-game'
+        shell: bash
+        env:
+          APP_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          KEYSTORE="$RUNNER_TEMP/dontstop-preview-only.jks"
+          UNSIGNED_APK="android/app/build/outputs/apk/release/app-release-unsigned.apk"
+          SIGNED_APK="$RUNNER_TEMP/DONT-STOP-Android-Preview.apk"
+          PREVIEW_PASSWORD="$(openssl rand -hex 24)"
+          test -s "$UNSIGNED_APK"
+
+          keytool -genkeypair -noprompt \
+            -keystore "$KEYSTORE" \
+            -storetype JKS \
+            -storepass "$PREVIEW_PASSWORD" \
+            -keypass "$PREVIEW_PASSWORD" \
+            -alias dontstop-preview \
+            -keyalg RSA -keysize 3072 \
+            -validity 3650 \
+            -dname "CN=DONT STOP Preview, OU=Automated Test, O=stikerpo-spec, C=DE"
+
+          BUILD_TOOLS="$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
+          APKSIGNER="$ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner"
+          "$APKSIGNER" sign \
+            --ks "$KEYSTORE" \
+            --ks-key-alias dontstop-preview \
+            --ks-pass "pass:$PREVIEW_PASSWORD" \
+            --key-pass "pass:$PREVIEW_PASSWORD" \
+            --out "$SIGNED_APK" \
+            "$UNSIGNED_APK"
+          "$APKSIGNER" verify --verbose "$SIGNED_APK"
+          cp "$SIGNED_APK" "DONT-STOP-Android-Preview-v${APP_VERSION}-build${GITHUB_RUN_NUMBER}.apk"
       - name: Verify signed release files
+        if: github.ref == 'refs/heads/main'
         shell: bash
         run: |
           test -s "DONT-STOP-v${APP_VERSION}-build${GITHUB_RUN_NUMBER}.apk"
           test -s "DONT-STOP.apk"
       - name: Upload artifact
+        if: github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
         with:
           name: DONT-STOP-Android-${{ github.run_number }}
           path: "DONT-STOP-v${{ env.APP_VERSION }}-build${{ github.run_number }}.apk"
           if-no-files-found: error
+      - name: Upload Android preview artifact
+        if: github.ref == 'refs/heads/feature/next-gen-3d-online-game'
+        uses: actions/upload-artifact@v4
+        with:
+          name: DONT-STOP-Android-Preview-${{ github.run_number }}
+          path: "DONT-STOP-Android-Preview-v${{ env.APP_VERSION }}-build${{ github.run_number }}.apk"
+          if-no-files-found: error
       - name: Publish versioned Android release and update current download
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
