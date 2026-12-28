@@ -1,11 +1,12 @@
 {
-  "version": "1.4.1",
-  "title": "DON'T STOP 1.4.1",
+  "version": "1.4.2",
+  "title": "DON'T STOP 1.4.2",
   "downloads": {
     "windows": "https://github.com/stikerpo-spec/DONT-STOP/releases/download/windows-latest/DONT-STOP-Setup.exe",
     "android": "https://github.com/stikerpo-spec/DONT-STOP/releases/download/android-latest/DONT-STOP.apk"
   },
   "notes": [
+    "The main menu now includes a localized, scrollable release history with the newest version highlighted first.",
     "Windows und die Website sind auf Version 1.4.1 aktualisiert. Das signierte Android-App-Update folgt nach Abschluss der sicheren Produktionssignatur; die neue 3D-Version ist auf Android bereits im Browser spielbar.",
     "Der 3D-Runner wurde als klar erkennbarer Low-Poly-Charakter mit Gesicht, Jacke, Armen, Beinen und animiertem Lauf überarbeitet.",
     "Die Linksbewegung funktioniert jetzt zuverlässig: Die linke Spur wird korrekt gerendert und nicht mehr mit der mittleren Spur verwechselt.",
@@ -19,6 +20,44 @@
     "Community-Ranglisten sind noch nicht Anti-Cheat-verifiziert; Online-Rennen sind eine erste Ghost-Race-Version und noch keine serverautoritativ simulierten Wettkämpfe."
   ],
   "categories": [
+    {
+      "title": "MAIN MENU RELEASE NOTES",
+      "summary": "A built-in release history is now available from the main menu.",
+      "details": [
+        "The newest version is highlighted at the top of the list.",
+        "Older updates remain available in a dedicated scrollable history.",
+        "All release-note headings and entries are available in German, English and French."
+      ],
+      "localized": {
+        "de": {
+          "title": "CHANGELOG IM HAUPTMENÜ",
+          "summary": "Ein integrierter Versionsverlauf ist jetzt direkt im Hauptmenü verfügbar.",
+          "details": [
+            "Die neueste Version wird oben in der Liste hervorgehoben.",
+            "Ältere Updates bleiben in einem eigenen scrollbareren Verlauf verfügbar.",
+            "Alle Überschriften und Einträge sind auf Deutsch, Englisch und Französisch verfügbar."
+          ]
+        },
+        "en": {
+          "title": "MAIN MENU CHANGELOG",
+          "summary": "A built-in version history is now available directly in the main menu.",
+          "details": [
+            "The newest version is highlighted at the top of the list.",
+            "Older updates remain available in a dedicated scrollable history.",
+            "All headings and entries are available in German, English and French."
+          ]
+        },
+        "fr": {
+          "title": "JOURNAL DES MODIFICATIONS DU MENU",
+          "summary": "Un historique des versions est désormais intégré directement au menu principal.",
+          "details": [
+            "La version la plus récente est mise en évidence en haut de la liste.",
+            "Les anciennes mises à jour restent accessibles dans un historique avec défilement.",
+            "Tous les titres et toutes les notes sont disponibles en allemand, anglais et français."
+          ]
+        }
+      }
+    },
     {
       "title": "3D RUNNER",
       "summary": "Eine dreidimensionale Stadtstrecke mit eigener WebGL-Engine und verbessertem Runner-Charakter.",
