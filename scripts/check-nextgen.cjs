@@ -103,6 +103,12 @@ const edge = read('supabase/functions/ds-social/index.ts');
 assert.ok(migration.includes('enable row level security') && migration.includes('ds_nextgen_realtime_read'), 'Social tables need RLS and private Realtime authorization.');
 assert.ok(fixes.includes('ds_clan_members_self_read') && fixes.includes('ds_race_room_members_self_read'), 'Membership reads must avoid recursive RLS policies.');
 assert.ok(edge.includes('function authenticatedUser') && edge.includes('players_not_ready') && edge.includes('rpc/ds_leaderboard_entries'), 'The social Edge Function must verify user identity and enforce race readiness.');
+assert.ok(edge.includes('/rest/v1/rpc/ds_submit_competitive_score'), 'Competitive submissions must use the atomic database RPC.');
+assert.ok(!edge.includes('ds_competitive_scores?select=created_at'), 'The score cooldown must not use a client-side read-then-insert race.');
+const scoreMigration = read('supabase/migrations/20261228210000_atomic_leaderboard_score_submission.sql');
+assert.ok(scoreMigration.includes('pg_advisory_xact_lock') && scoreMigration.includes("interval '8 seconds'"), 'Competitive score cooldown must be serialized per player.');
+assert.ok(scoreMigration.includes('REVOKE ALL ON FUNCTION public.ds_submit_competitive_score') && scoreMigration.includes('TO service_role'), 'Score submission RPC must be server-only.');
+
 
 assert.ok(edge.includes('/rest/v1/rpc/ds_leave_race_room'), 'The social Edge Function must use atomic room leave and host handoff.');
 for (const rpc of ['ds_create_clan','ds_join_clan','ds_leave_clan']) {
