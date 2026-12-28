@@ -74,6 +74,32 @@ button{font:inherit}
 .daily-icon{display:grid;place-items:center;flex:0 0 45px;height:45px;border:1px solid rgba(255,208,112,.25);border-radius:13px;background:rgba(255,198,100,.1);font-size:22px}
 .daily-info{flex:1;min-width:0}.daily-info b{display:block;font-size:12px}.daily-info span{display:block;margin-top:4px;color:#8da2bd;font-size:10px}
 .small-link{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 11px;border:1px solid rgba(126,207,255,.2);border-radius:10px;background:rgba(68,134,212,.13);color:#c9ecff;font-size:9px;font-weight:950;white-space:nowrap}
+
+.release-notes-panel{margin-top:22px;padding:21px;border:1px solid rgba(133,201,255,.17);border-radius:20px;background:linear-gradient(145deg,rgba(13,28,48,.97),rgba(6,14,26,.98));box-shadow:0 18px 48px rgba(0,0,0,.22)}
+.release-notes-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:14px;border-bottom:1px solid rgba(160,207,255,.1)}
+.release-notes-title-group{display:flex;align-items:center;gap:12px;min-width:0}
+.release-notes-trophy{display:grid;place-items:center;flex:0 0 39px;width:39px;height:39px;border:1px solid rgba(255,207,116,.22);border-radius:12px;background:rgba(255,207,116,.09);font-size:19px}
+.release-notes-head h2{margin:0;color:#f1f7ff;font-size:15px;font-weight:1000;letter-spacing:.045em}
+.release-notes-head p{margin:4px 0 0;color:#8298b4;font-size:10px;line-height:1.45}
+.release-notes-count{flex:0 0 auto;padding:6px 9px;border:1px solid rgba(126,207,255,.16);border-radius:8px;background:rgba(68,134,212,.08);color:#94b6d6;font-size:8px;font-weight:950;letter-spacing:.1em;white-space:nowrap}
+.release-notes-scroll{max-height:480px;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth;padding-right:10px;outline:none}
+.release-notes-scroll:focus-visible{outline:2px solid rgba(91,227,239,.48);outline-offset:3px;border-radius:8px}
+.release-notes-scroll::-webkit-scrollbar{width:7px}
+.release-notes-scroll::-webkit-scrollbar-track{background:rgba(148,185,225,.05);border-radius:99px}
+.release-notes-scroll::-webkit-scrollbar-thumb{background:rgba(112,164,215,.35);border-radius:99px}
+.release-entry{padding:16px 0 15px;border-bottom:1px solid rgba(160,207,255,.09)}
+.release-entry:last-child{border-bottom:0}
+.release-entry-head{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.release-version{color:#ffd05f;font-size:11px;font-weight:1000;font-variant-numeric:tabular-nums}
+.release-latest-badge{padding:4px 8px;border-radius:5px;background:#d9ad36;color:#211b0d;font-size:8px;font-weight:1000;letter-spacing:.1em}
+.release-category{margin:0 0 7px;color:#eef6ff;font-size:14px;font-weight:950;letter-spacing:-.02em}
+.release-bullets{margin:0;padding:0 0 0 17px}
+.release-bullets li{margin:6px 0;padding-left:1px;color:#91a5bd;font-size:10px;line-height:1.58}
+.release-bullets li::marker{color:#f4c85e}
+.release-notes-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid rgba(160,207,255,.08);color:#7087a3;font-size:9px}
+.release-scroll-indicator{color:#82dff0;font-size:15px;font-weight:900}
+@media(max-width:620px){.release-notes-panel{padding:15px;border-radius:17px}.release-notes-head{align-items:flex-start}.release-notes-head p{max-width:250px}.release-notes-count{margin-top:3px;font-size:7px}.release-notes-scroll{max-height:420px;padding-right:6px}.release-entry{padding:14px 0}.release-category{font-size:13px}.release-bullets li{font-size:10px}}
+
 .home-footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:20px 2px 8px;color:#71849e;font-size:9px}
 .home-footer a{color:#9fc1e4}
 .discord-join{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:0 16px;border:1px solid rgba(160,168,255,.38);border-radius:12px;background:linear-gradient(115deg,#5865f2,#4752c4);color:#fff;font-size:10px;font-weight:1000;letter-spacing:.08em;white-space:nowrap;box-shadow:0 9px 24px rgba(88,101,242,.23);transition:transform .15s,filter .15s}
@@ -175,6 +201,19 @@ html:not(.native) .wallet{display:none}
         <a class="small-link" href="./progress.html" style="margin-top:8px">TAGESAUFTRAG ANSEHEN ↗</a>
       </div>
     </section>
+
+    <section class="release-notes-panel" data-release-notes data-i18n-skip role="region" aria-label="Release notes">
+      <div class="release-notes-head">
+        <div class="release-notes-title-group">
+          <span class="release-notes-trophy" aria-hidden="true">🏆</span>
+          <div><h2 data-release-title>RELEASE NOTES</h2><p data-release-subtitle>New features, fixes and previous updates in one place.</p></div>
+        </div>
+        <span class="release-notes-count" data-release-count>7 VERSIONS</span>
+      </div>
+      <div class="release-notes-scroll" data-release-list role="region" aria-label="Release history" tabindex="0"></div>
+      <div class="release-notes-foot"><span data-release-footnote>Scroll down to explore older versions.</span><span class="release-scroll-indicator" aria-hidden="true">↕</span></div>
+    </section>
+
     <footer class="home-footer"><span>DON’T STOP · KEEP MOVING</span><span><a href="./progress.html">GARAGE</a> · <a href="./game.html">SPIEL</a> · <a class="home-admin-link" href="./admin.html">ADMIN</a></span><a class="discord-join" href="https://discord.gg/JNr2xUZfkn" target="_blank" rel="noopener noreferrer" data-discord-invite><span aria-hidden="true">◈</span><span>DISCORD BEITRETEN</span><span aria-hidden="true">↗</span></a></footer>
   </section>
 
@@ -186,6 +225,18 @@ html:not(.native) .wallet{display:none}
       <article class="download"><h3>🖥️ Windows</h3><p>Installiere DON’T STOP auf deinem PC und starte direkt deinen nächsten Run.</p><a class="download-btn" href="https://github.com/stikerpo-spec/DONT-STOP/releases/download/windows-latest/DONT-STOP-Setup.exe">WINDOWS HERUNTERLADEN</a></article>
       <article class="download"><h3>📱 Android</h3><p>Die neue 3D-Version kannst du schon direkt im Browser spielen. Das signierte App-Update folgt noch.</p><a class="download-btn" href="./game-3d.html">3D JETZT IM BROWSER SPIELEN</a><a class="small-link" style="display:inline-block;margin-top:10px" href="https://github.com/stikerpo-spec/DONT-STOP/releases/download/android-latest/DONT-STOP.apk">BISHERIGE ANDROID-APP HERUNTERLADEN (1.3.37)</a></article>
     </div>
+
+    <section class="release-notes-panel" data-release-notes data-i18n-skip role="region" aria-label="Release notes">
+      <div class="release-notes-head">
+        <div class="release-notes-title-group">
+          <span class="release-notes-trophy" aria-hidden="true">🏆</span>
+          <div><h2 data-release-title>RELEASE NOTES</h2><p data-release-subtitle>New features, fixes and previous updates in one place.</p></div>
+        </div>
+        <span class="release-notes-count" data-release-count>7 VERSIONS</span>
+      </div>
+      <div class="release-notes-scroll" data-release-list role="region" aria-label="Release history" tabindex="0"></div>
+      <div class="release-notes-foot"><span data-release-footnote>Scroll down to explore older versions.</span><span class="release-scroll-indicator" aria-hidden="true">↕</span></div>
+    </section>
     <a class="discord-join" href="https://discord.gg/JNr2xUZfkn" target="_blank" rel="noopener noreferrer" data-discord-invite><span aria-hidden="true">◈</span><span>DISCORD BEITRETEN</span><span aria-hidden="true">↗</span></a>
     <div class="legal"><a href="./terms.html">Nutzungsbedingungen</a><a href="./privacy.html">Datenschutzerklärung</a></div>
     <a class="release-link" href="./admin.html">🔐 ADMIN CONTROL ↗</a><a class="release-link" href="https://github.com/stikerpo-spec/DONT-STOP/releases">ALLE VERSIONEN &amp; ÄNDERUNGSPROTOKOLLE ↗</a>
@@ -237,6 +288,44 @@ html:not(.native) .wallet{display:none}
   }
 })();
 </script>
+
+<script>
+(() => {
+  const RELEASE_NOTE_HISTORY = [{"version":"1.4.2","latest":true,"category":{"de":"HAUPTMENÜ & VERLAUF","en":"MAIN MENU & HISTORY","fr":"MENU PRINCIPAL & HISTORIQUE"},"items":[{"de":"Ein eigener Release-Notes-Bereich ist jetzt direkt im Hauptmenü eingebaut.","en":"A dedicated Release Notes section is now built directly into the main menu.","fr":"Une rubrique Notes de version est désormais intégrée directement au menu principal."},{"de":"Die neueste Version steht immer oben und ist deutlich markiert.","en":"The newest version always appears first and is clearly highlighted.","fr":"La version la plus récente apparaît toujours en premier et est clairement mise en évidence."},{"de":"Ältere Updates bleiben in einem eigenen, scrollbareren Verlauf verfügbar.","en":"Older updates remain available in a dedicated, scrollable history.","fr":"Les anciennes mises à jour restent accessibles dans un historique avec défilement."},{"de":"Alle Überschriften und Einträge sind auf Deutsch, Englisch und Französisch verfügbar.","en":"All headings and entries are available in German, English and French.","fr":"Tous les titres et toutes les notes sont disponibles en allemand, anglais et français."},{"de":"Das Scrollen funktioniert mit Maus, Touch und Tastatur.","en":"Scrolling works with a mouse, touch input and the keyboard.","fr":"Le défilement fonctionne avec la souris, l’écran tactile et le clavier."}]},{"version":"1.4.1","category":{"de":"3D-RUNNER & STEUERUNG","en":"3D RUNNER & CONTROLS","fr":"RUNNER 3D & COMMANDES"},"items":[{"de":"Der Runner und die Ghost-Racer nutzen jetzt ein deutlich detaillierteres Low-Poly-Charaktermodell.","en":"The runner and ghost racers now use a more detailed low-poly character model.","fr":"Le runner et les coureurs fantômes utilisent désormais un modèle de personnage low-poly plus détaillé."},{"de":"Die linke Spur, die Kamera und der Trail werden jetzt korrekt auf allen drei Spuren dargestellt.","en":"The left lane, camera and trail now line up correctly across all three lanes.","fr":"La voie de gauche, la caméra et la traînée sont maintenant correctement alignées sur les trois voies."},{"de":"Regressionstests prüfen die Spurpositionen sowie die linke Tastatur- und Button-Steuerung.","en":"Regression tests cover lane positions and left movement using the keyboard and on-screen button.","fr":"Des tests de régression vérifient les voies ainsi que le déplacement à gauche au clavier et avec le bouton."},{"de":"Bestehende Spielstände und der Classic Runner bleiben erhalten.","en":"Existing saves and the classic runner are preserved.","fr":"Les sauvegardes existantes et le runner classique sont conservés."}]},{"version":"1.4.0","category":{"de":"3D, STORY & ONLINE","en":"3D, STORY & ONLINE","fr":"3D, HISTOIRE & EN LIGNE"},"items":[{"de":"Neuer WebGL-3D-Runner mit prozeduraler Low-Poly-Stadt, Fahrzeugen, Hindernissen und sammelbaren Coins.","en":"Added a WebGL 3D runner with a procedural low-poly city, vehicles, obstacles and collectible coins.","fr":"Ajout d’un runner 3D WebGL avec une ville low-poly générée, des véhicules, des obstacles et des pièces à collecter."},{"de":"Eine Story-Kampagne mit fünf Kapiteln, Zielen, gespeicherter Freischaltung und Belohnungen kam hinzu.","en":"Added a five-chapter story campaign with objectives, saved unlocks and rewards.","fr":"Ajout d’une campagne de cinq chapitres avec objectifs, déblocages sauvegardés et récompenses."},{"de":"Der Online-Hub bietet Spielersuche, Freunde, öffentliche Clans, private Lobbys und Live-Ghost-Rennen.","en":"The online hub adds player search, friends, public clans, private lobbies and live ghost races.","fr":"Le hub en ligne propose la recherche de joueurs, les amis, les clans publics, les salons privés et les courses fantômes en direct."},{"de":"Die Community-Rangliste nutzt Plausibilitätsprüfungen, ist aber noch nicht vollständig gegen Cheats abgesichert.","en":"The community leaderboard uses plausibility checks, but is not yet fully protected against cheating.","fr":"Le classement communautaire utilise des contrôles de plausibilité, mais ne dispose pas encore d’une protection complète contre la triche."},{"de":"Der Classic Runner und bestehende Spielstände bleiben verfügbar.","en":"The classic runner and existing saves remain available.","fr":"Le runner classique et les sauvegardes existantes restent disponibles."}]},{"version":"1.3.37","category":{"de":"LOKALISIERUNG","en":"LOCALIZATION","fr":"LOCALISATION"},"items":[{"de":"Deutsch, Englisch und Französisch wurden für Gameplay, Konten, Meldungen und Admin-Bereich vervollständigt.","en":"Completed German, English and French translations for gameplay, accounts, notices and the Admin area.","fr":"Les traductions allemande, anglaise et française ont été complétées pour le jeu, les comptes, les notifications et l’administration."},{"de":"Dynamische Spielmeldungen, Daily Challenges, Belohnungen und Combo-Texte passen sich der gewählten Sprache an.","en":"Dynamic gameplay messages, daily challenges, rewards and combo labels now follow the selected language.","fr":"Les messages dynamiques, les défis quotidiens, les récompenses et les combos suivent désormais la langue sélectionnée."},{"de":"Neue Regressionstests prüfen die Sprachunterstützung in allen drei Sprachen.","en":"Added regression checks for localization across all three languages.","fr":"Ajout de tests de régression pour vérifier la localisation dans les trois langues."}]},{"version":"1.3.36","category":{"de":"BUILD-FEHLERBEHEBUNG","en":"BUILD FIX","fr":"CORRECTION DE BUILD"},"items":[{"de":"Ein Build-Fehler durch ein Apostroph in der gemeinsamen Konto-Oberfläche wurde behoben.","en":"Fixed a build validation issue caused by an apostrophe in the shared account interface.","fr":"Correction d’une erreur de validation du build causée par une apostrophe dans l’interface de compte partagée."},{"de":"Die globalen Admin- und Event-Funktionen aus v1.3.35 bleiben erhalten.","en":"The global Admin and event features from v1.3.35 remain in place.","fr":"Les fonctions globales d’administration et d’événements de la version 1.3.35 sont conservées."}]},{"version":"1.3.35","category":{"de":"GLOBALER ADMIN-BEREICH & EVENTS","en":"GLOBAL ADMIN & EVENTS","fr":"ADMINISTRATION GLOBALE & ÉVÉNEMENTS"},"items":[{"de":"Sicherer globaler Admin-Bereich mit Events, Ankündigungen und Spielerverwaltung ergänzt.","en":"Added a secure global Admin area for events, announcements and player management.","fr":"Ajout d’un espace d’administration globale sécurisé pour les événements, les annonces et la gestion des joueurs."},{"de":"Spielerkonten und Spielstände lassen sich geräteübergreifend synchronisieren.","en":"Player accounts and save data can sync across devices.","fr":"Les comptes joueurs et les sauvegardes peuvent être synchronisés entre plusieurs appareils."},{"de":"Coins und Gems können gezielt an alle Konten oder einzelne Spieler vergeben werden.","en":"Coins and gems can be granted to all accounts or to individual players.","fr":"Les pièces et les gemmes peuvent être attribuées à tous les comptes ou à des joueurs précis."},{"de":"Globale Events und tägliche Belohnungen sind gegen doppelte Einlösungen abgesichert.","en":"Global events and daily rewards are protected against duplicate claims.","fr":"Les événements mondiaux et les récompenses quotidiennes sont protégés contre les réclamations en double."}]},{"version":"1.3.34","category":{"de":"TAGESAUFTRÄGE & KOSMETIK","en":"DAILY CHALLENGES & COSMETICS","fr":"DÉFIS QUOTIDIENS & COSMÉTIQUES"},"items":[{"de":"Rotierende Tagesaufträge mit gespeicherter Fortschrittsanzeige und Coin-Belohnungen ergänzt.","en":"Added rotating daily contracts with saved progress and coin rewards.","fr":"Ajout de contrats quotidiens renouvelés avec progression sauvegardée et récompenses en pièces."},{"de":"Animierte Trail-Effekte für FIRE, LIGHTNING, PLASMA, RAINBOW, GALAXY und VOID hinzugefügt.","en":"Added animated trail effects for FIRE, LIGHTNING, PLASMA, RAINBOW, GALAXY and VOID.","fr":"Ajout d’effets de traînée animés FIRE, LIGHTNING, PLASMA, RAINBOW, GALAXY et VOID."},{"de":"Ein eigener Pausenbutton für Touch-Geräte kam hinzu.","en":"Added a dedicated pause button for touch devices.","fr":"Ajout d’un bouton pause dédié aux appareils tactiles."},{"de":"Bestehende Coins, Level, Upgrades, Runner, Trails und Spielstände bleiben erhalten.","en":"Existing coins, levels, upgrades, runners, trails and saved runs are preserved.","fr":"Les pièces, niveaux, améliorations, runners, traînées et parties sauvegardées sont conservés."}]}];
+  const COPY = {"de":{"title":"ÄNDERUNGSPROTOKOLL","subtitle":"Neue Funktionen, Verbesserungen und ältere Updates an einem Ort.","latest":"NEUESTE","versions":"VERSIONEN","region":"Änderungsprotokoll","history":"Versionsverlauf","footnote":"Nach unten scrollen, um ältere Versionen zu sehen."},"en":{"title":"RELEASE NOTES","subtitle":"New features, fixes and previous updates in one place.","latest":"LATEST","versions":"VERSIONS","region":"Release notes","history":"Release history","footnote":"Scroll down to explore older versions."},"fr":{"title":"NOTES DE VERSION","subtitle":"Nouveautés, corrections et anciennes mises à jour au même endroit.","latest":"RÉCENT","versions":"VERSIONS","region":"Notes de version","history":"Historique des versions","footnote":"Faites défiler pour consulter les anciennes versions."}};
+  const language = () => {
+    const current = window.DontStopI18n?.language || document.documentElement.lang || 'en';
+    return COPY[current] ? current : 'en';
+  };
+  function renderPanel(root) {
+    const lang = language(), copy = COPY[lang];
+    root.setAttribute('aria-label',copy.region);
+    root.querySelector('[data-release-title]').textContent = copy.title;
+    root.querySelector('[data-release-subtitle]').textContent = copy.subtitle;
+    root.querySelector('[data-release-count]').textContent = RELEASE_NOTE_HISTORY.length+' '+copy.versions;
+    root.querySelector('[data-release-footnote]').textContent = copy.footnote;
+    const list = root.querySelector('[data-release-list]');
+    list.setAttribute('aria-label',copy.history);
+    const fragment = document.createDocumentFragment();
+    RELEASE_NOTE_HISTORY.forEach(release => {
+      const entry = document.createElement('article');
+      entry.className = 'release-entry'+(release.latest?' is-latest':'');
+      const head = document.createElement('div'); head.className = 'release-entry-head';
+      const version = document.createElement('span'); version.className = 'release-version'; version.textContent = 'v'+release.version; head.appendChild(version);
+      if (release.latest) { const badge = document.createElement('span'); badge.className = 'release-latest-badge'; badge.textContent = copy.latest; head.appendChild(badge); }
+      const category = document.createElement('h3'); category.className = 'release-category'; category.textContent = release.category[lang]||release.category.en;
+      const bullets = document.createElement('ul'); bullets.className = 'release-bullets';
+      release.items.forEach(item => { const li = document.createElement('li'); li.textContent = item[lang]||item.en; bullets.appendChild(li); });
+      entry.append(head,category,bullets); fragment.appendChild(entry);
+    });
+    list.replaceChildren(fragment); list.scrollTop = 0;
+  }
+  function renderAll(){document.querySelectorAll('[data-release-notes]').forEach(renderPanel);}
+  window.addEventListener('dontstop:languagechange',renderAll);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',renderAll,{once:true});else renderAll();
+})();
+</script>
+
 <script src="./build-info.js"></script><script src="./update.js"></script>
 <script>
 document.addEventListener('click', event => {
