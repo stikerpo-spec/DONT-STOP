@@ -1,3 +1,13 @@
+## v1.4.0 — Next-Generation 3D & Online Foundation
+
+- Added a separate WebGL 3D endless-runner experience with a procedural low-poly city, lanes, buildings, cars, barriers, construction obstacles, coins and a runner model.
+- Added five story chapters with objectives, saved unlock progression and coin rewards.
+- Added an online hub for player search, friend requests, public clans, race lobbies and community leaderboards.
+- Added private Supabase Realtime race channels that synchronize lightweight runner states for live ghost races.
+- Added server-side social actions, room readiness checks, leaderboard aggregation and plausibility/rate checks for community score submissions.
+- Community leaderboard scores are not yet anti-cheat verified; multiplayer is currently a live ghost-race prototype, not a server-authoritative physics simulation.
+- Preserved the classic runner and existing local/cloud saves. New 3D, story and online pages are included in the Windows and Android package manifests.
+
 ## v1.3.37 — Complete Game Localization
 - Completed missing German, English and French translations across gameplay, HUD messages, combos, progression, rewards, accounts, global notices and the Admin page.
 - Added localization for dynamically generated gameplay messages, chest prompts, daily challenge and hardcore mode messages.
