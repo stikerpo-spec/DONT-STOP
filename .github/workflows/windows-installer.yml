@@ -47,7 +47,6 @@ jobs:
           $package.build.appId = $package.build.appId + '.preview'
           $package.build.productName = "DON'T STOP Preview"
           $package.build.nsis.shortcutName = "DON'T STOP Preview"
-          $package.build.nsis.uninstallDisplayName = "DON'T STOP Preview"
           $package.build.artifactName = 'DONT-STOP-Setup.exe'
           $package | ConvertTo-Json -Depth 100 | Set-Content -Path package.json -NoNewline
       - name: Build Windows installer
