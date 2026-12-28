@@ -10,7 +10,7 @@
   "scripts": {
     "start": "node src/index.cjs",
     "commands:deploy": "node deploy-commands.cjs",
-    "check": "node --check src/index.cjs && node --check src/commands.cjs && node --check src/changelog.cjs && node --check deploy-commands.cjs",
+    "check": "node --check src/index.cjs && node --check src/commands.cjs && node --check src/changelog.cjs && node --check deploy-commands.cjs && node --check src/server-setup.cjs",
     "test": "node --test"
   },
   "dependencies": {
