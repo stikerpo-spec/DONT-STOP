@@ -208,8 +208,8 @@
             add('antenna',{x:x+side*w*.17,y:h+.55,z,w:.10,h:1.25,d:.10,color:accent});
             add('roof',{x:x-side*w*.18,y:h+.20,z,w:.55,d:.55,color:secondary});
           }
-          if(!industrial&&i%2===0){
-            const floors=Math.min(skyline?5:3,Math.max(2,Math.floor(h/3.0)));
+          if(!industrial&&i%3===0){
+            const floors=Math.min(skyline?3:2,Math.max(2,Math.floor(h/3.0)));
             for(let row=0;row<floors;row++){
               const windowY=.85+row*(h/(floors+1));
               for(const column of [-1,1]){
@@ -223,15 +223,15 @@
             }
           }
           if(industrial){
-            add('factory-pipe',{x:x+side*w*.30,y:h+.50,z:z-d*.18,w:.32,h:1.25+rand()*.65,d:.32,color:mixColor(color,[.38,.43,.48],.48)});
-            if(i%3===0){
+            if(i%2===0)add('factory-pipe',{x:x+side*w*.30,y:h+.50,z:z-d*.18,w:.32,h:1.25+rand()*.65,d:.32,color:mixColor(color,[.38,.43,.48],.48)});
+            if(i%6===0){
               add('container',{x:side*(9.2+rand()*.25),y:.82,z:z+2.6,w:2.0,h:1.55,d:3.2,color:rand()>.5?[.72,.27,.12]:[.16,.39,.48]});
               add('container',{x:side*(9.25+rand()*.25),y:2.40,z:z+2.6,w:2.0,h:1.52,d:3.2,color:rand()>.5?[.16,.34,.42]:[.70,.39,.13]});
             }
-            if(i%7===1)add('crane',{x:side*10.0,y:0,z:z-1,w:1.0,h:9.0,d:1.0,color:[.28,.34,.39],side});
-            if(i%5===0)add('smoke',{x:x+side*.6,y:h+1.6,z,w:.62,h:.70,d:.62,color:[.34,.37,.40],phase:rand()*8});
+            if(i%8===1)add('crane',{x:side*10.0,y:0,z:z-1,w:1.0,h:9.0,d:1.0,color:[.28,.34,.39],side});
+            if(i%6===0)add('smoke',{x:x+side*.6,y:h+1.6,z,w:.62,h:.70,d:.62,color:[.34,.37,.40],phase:rand()*8});
           }else if(skyline){
-            if(i%4===0){
+            if(side===1&&i%4===0){
               add('skybridge',{x:0,y:6.4+rand()*2,z:z-2,w:10.8,h:.55,d:.75,color:mixColor(accent,[.30,.42,.58],.55)});
               add('skybridge-rail',{x:0,y:7.0+rand()*2,z:z-2,w:10.7,h:.12,d:.14,color:secondary});
             }
@@ -243,8 +243,8 @@
           }
         }
       }
-      for(let i=0;i<12;i++){
-        const z=-i*8.6-5;
+      for(let i=0;i<9;i++){
+        const z=-i*10.0-5;
         for(const side of [-1,1]){
           add('lamp',{x:side*5.25,y:2.55,z,w:.13,h:5.1,d:.13,color:[.20,.32,.44]});
           add('lamp-light',{x:side*5.25,y:5.02,z,w:.50,h:.16,d:.50,color:accent,phase:i*.7});
@@ -286,7 +286,7 @@
           drawMesh('box',item.x,item.y-item.h*.32,z+.145,item.w*.66,.055,.035,item.accent,0,0,0,.5);
         }else if(item.kind==='container'){
           drawMesh('box',item.x,item.y,z,item.w,item.h,item.d,item.color);
-          const ribStep=quality<.72?2:1;for(let rib=-2;rib<=2;rib+=ribStep)drawMesh('box',item.x+rib*.32,item.y,z+item.d*.505,.045,item.h*.9,.035,mixColor(item.color,[.86,.89,.92],.36));
+          const ribStep=quality<.72?2:1;for(let rib=-1;rib<=1;rib+=ribStep)drawMesh('box',item.x+rib*.42,item.y,z+item.d*.505,.045,item.h*.9,.035,mixColor(item.color,[.86,.89,.92],.36));
         }else if(item.kind==='crane'){
           drawMesh('box',item.x,item.y+item.h*.5,z,item.w,item.h,item.d,item.color);
           drawMesh('box',item.x-item.side*item.h*.44,item.y+item.h*.92,z,item.h*.95,.25,.35,activeDistrict.secondary);
@@ -334,23 +334,23 @@
         drawMesh('box',side*6.42,-.20,-48,.045,.04,112,activeDistrict.secondary,0,0,0,.12);
       }
       const offset=(seconds*speed*.38)%5.1;
-      for(const x of [-1.52,1.52])for(let i=0;i<20;i++){
+      for(const x of [-1.52,1.52])for(let i=0;i<12;i++){
         const z=-i*5.1+offset-2.0;
         drawMesh('box',x,-.175,z,.065,.035,2.4,[.70,.79,.88],0,0,0,.08);
       }
       const crossing=(seconds*speed*.25)%24;
-      for(let bar=0;bar<7;bar++){
+      for(let bar=0;bar<5;bar++){
         const z=-bar*.42-crossing+1;
         if(z<4&&z>-95)drawMesh('box',(bar-3)*1.24,-.17,z,.82,.035,.24,[.56,.68,.78]);
       }
-      for(let i=0;i<15;i++){
-        const z=-i*7.2+((seconds*speed*.45)%7.2);
+      for(let i=0;i<9;i++){
+        const z=-i*11.8+((seconds*speed*.45)%11.8);
         drawMesh('box',0,-.18,z,9.7,.045,.10,activeDistrict.accent,0,0,0,.10);
       }
       if(activeDistrict.roadStyle==='industrial'){
         const hazard=[1,.66,.16];
         const offset=(seconds*speed*.24)%10.5;
-        const detailCount=quality<.72?4:8;
+        const detailCount=quality<.72?3:6;
         for(let i=0;i<detailCount;i++){
           const z=-i*10.5+offset-3;
           for(const side of [-1,1]){
@@ -360,7 +360,7 @@
         }
       }else if(activeDistrict.roadStyle==='skyline'){
         const offset=(seconds*speed*.38)%5.4;
-        const detailCount=quality<.72?8:15;
+        const detailCount=quality<.72?5:10;
         for(let i=0;i<detailCount;i++){
           const z=-i*5.4+offset-2;
           drawMesh('box',0,-.155,z,.12,.045,.36,activeDistrict.accent,0,0,0,.30);
@@ -368,7 +368,7 @@
         }
       }else{
         const offset=(seconds*speed*.35)%12;
-        const detailCount=quality<.72?4:7;
+        const detailCount=quality<.72?2:4;
         for(let i=0;i<detailCount;i++){
           const z=-i*12+offset-4;
           drawMesh('box',-4.45,-.15,z,.07,.04,.72,activeDistrict.secondary,0,0,0,.22);
@@ -386,7 +386,7 @@
     }
     function drawWeather(seconds,speed,district){
       if(district==='skyline')return;
-      const count=quality<.72?8:quality<.9?13:20,isIndustrial=district==='industrial';
+      const count=quality<.72?7:quality<.9?10:14,isIndustrial=district==='industrial';
       for(let i=0;i<count;i++){
         const x=((i*37.7)%16.4)-8.2;
         const y=isIndustrial?1.8+((i*17)%42)/10:2.8+((i*13)%48)/10;
