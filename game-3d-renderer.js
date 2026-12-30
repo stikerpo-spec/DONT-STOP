@@ -313,26 +313,26 @@
       }
     }
     function drawRoad(seconds,speed){
-      drawMesh('box',0,-.34 ,-48,10.2,.30,112,activePalette.road);
-      drawMesh('box',-4.92,-.31 ,-48,.22,.38,112,activeDistrict.accent,0,0,0,.16);
-      drawMesh('box',4.92,-.31 ,-48,.22,.38,112,activeDistrict.accent,0,0,0,.16);
+      drawMesh('box',0,-.34,-48,10.2,.30,112,activePalette.road);
+      drawMesh('box',-4.92,-.31,-48,.22,.38,112,activeDistrict.accent,0,0,0,.16);
+      drawMesh('box',4.92,-.31,-48,.22,.38,112,activeDistrict.accent,0,0,0,.16);
       for(const side of [-1,1]){
-        drawMesh('box',side*5.55,-.39 ,-48,.95,.22,112,activeDistrict.ground);
-        drawMesh('box',side*6.08,-.28 ,-48,.10,.22,112,mixColor(activeDistrict.accent,[.5,.58,.68],.55));
-        drawMesh('box',side*7.42,-.36 ,-48,1.85,.26,112,mixColor(activePalette.road,[.025,.035,.055],.35));
-        drawMesh('box',side*6.42,-.20 ,-48,.045,.04,112,activeDistrict.secondary,0,0,0,.12);
+        drawMesh('box',side*5.55,-.39,-48,.95,.22,112,activeDistrict.ground);
+        drawMesh('box',side*6.08,-.28,-48,.10,.22,112,mixColor(activeDistrict.accent,[.5,.58,.68],.55));
+        drawMesh('box',side*7.42,-.36,-48,1.85,.26,112,mixColor(activePalette.road,[.025,.035,.055],.35));
+        drawMesh('box',side*6.42,-.20,-48,.045,.04,112,activeDistrict.secondary,0,0,0,.12);
       }
       const offset=(seconds*speed*.38)%5.1;
-      for(const x of [-1.52,1.52])for(let i=0;i<15;i++){
+      for(const x of [-1.52,1.52])for(let i=0;i<20;i++){
         const z=-i*5.1+offset-2.0;
         drawMesh('box',x,-.175,z,.065,.035,2.4,[.70,.79,.88],0,0,0,.08);
       }
       const crossing=(seconds*speed*.25)%24;
       for(let bar=0;bar<7;bar++){
         const z=-bar*.42-crossing+1;
-        if(z<4&&z>-55)drawMesh('box',(bar-3)*1.24,-.17,z,.82,.035,.24,[.56,.68,.78]);
+        if(z<4&&z>-95)drawMesh('box',(bar-3)*1.24,-.17,z,.82,.035,.24,[.56,.68,.78]);
       }
-      for(let i=0;i<12;i++){
+      for(let i=0;i<15;i++){
         const z=-i*7.2+((seconds*speed*.45)%7.2);
         drawMesh('box',0,-.18,z,9.7,.045,.10,activeDistrict.accent,0,0,0,.10);
       }
