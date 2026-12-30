@@ -313,14 +313,14 @@
       }
     }
     function drawRoad(seconds,speed){
-      drawMesh('box',0,-.34,-34,10.2,.30,86,activePalette.road);
-      drawMesh('box',-4.92,-.31,-34,.22,.38,86,activeDistrict.accent,0,0,0,.16);
-      drawMesh('box',4.92,-.31,-34,.22,.38,86,activeDistrict.accent,0,0,0,.16);
+      drawMesh('box',0,-.34 ,-48,10.2,.30,112,activePalette.road);
+      drawMesh('box',-4.92,-.31 ,-48,.22,.38,112,activeDistrict.accent,0,0,0,.16);
+      drawMesh('box',4.92,-.31 ,-48,.22,.38,112,activeDistrict.accent,0,0,0,.16);
       for(const side of [-1,1]){
-        drawMesh('box',side*5.55,-.39,-34,.95,.22,86,activeDistrict.ground);
-        drawMesh('box',side*6.08,-.28,-34,.10,.22,86,mixColor(activeDistrict.accent,[.5,.58,.68],.55));
-        drawMesh('box',side*7.42,-.36,-34,1.85,.26,86,mixColor(activePalette.road,[.025,.035,.055],.35));
-        drawMesh('box',side*6.42,-.20,-34,.045,.04,86,activeDistrict.secondary,0,0,0,.12);
+        drawMesh('box',side*5.55,-.39 ,-48,.95,.22,112,activeDistrict.ground);
+        drawMesh('box',side*6.08,-.28 ,-48,.10,.22,112,mixColor(activeDistrict.accent,[.5,.58,.68],.55));
+        drawMesh('box',side*7.42,-.36 ,-48,1.85,.26,112,mixColor(activePalette.road,[.025,.035,.055],.35));
+        drawMesh('box',side*6.42,-.20 ,-48,.045,.04,112,activeDistrict.secondary,0,0,0,.12);
       }
       const offset=(seconds*speed*.38)%5.1;
       for(const x of [-1.52,1.52])for(let i=0;i<15;i++){
