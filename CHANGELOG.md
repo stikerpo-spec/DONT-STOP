@@ -9,6 +9,7 @@
 - Added distance fog, subtle camera sway and mobile-aware rendering detail limits.
 - Added distinct road identities for each district: neon edge strips, industrial safety markings and Skyline light lanes.
 - Added device-aware pixel-density tiers and distance-based detail culling to reduce unnecessary draw calls on mobile and distant scenery.
+- Added a subtle district-colored transition cue when entering each new region.
 - Preserved existing controls, lane positions, gameplay obstacles, story progression, online ghost racing and saved data.
 
 ## v1.4.2 — Main Menu Release History
