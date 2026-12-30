@@ -204,7 +204,7 @@
           const x=side*(8.0+rand()*3.3),color=colors[Math.floor(rand()*colors.length)];
           add('building',{x,y:h/2-.16,z,w,h,d,color,side});
           add('roof',{x,y:h-.02,z,w:w+.12,d:d+.12,color:mixColor(color,[.28,.38,.50],.25)});
-          if(skyline&&i%3===0){
+          if(skyline&&i%6===0){
             add('antenna',{x:x+side*w*.17,y:h+.55,z,w:.10,h:1.25,d:.10,color:accent});
             add('roof',{x:x-side*w*.18,y:h+.20,z,w:.55,d:.55,color:secondary});
           }
@@ -217,34 +217,32 @@
                 add('window',{x:frontX,y:windowY,z:z+d*.505,w:skyline ? .22 : .19,h:skyline ? .72 : .48,d:.045,color:windowColor,phase:rand()*8});
               }
             }
-          }else if(industrial){
-            for(let row=0;row<2;row++)for(const column of [-1,1]){
-              add('window',{x:x+column*w*.24,y:1.25+row*1.35,z:z+d*.505,w:.28,h:.38,d:.05,color:secondary,phase:rand()*8});
-            }
+          }else if(industrial&&i%4===0){
+            for(const column of [-1,1])add('window',{x:x+column*w*.24,y:1.35,z:z+d*.505,w:.30,h:.42,d:.05,color:secondary,phase:rand()*8});
           }
           if(industrial){
-            if(i%2===0)add('factory-pipe',{x:x+side*w*.30,y:h+.50,z:z-d*.18,w:.32,h:1.25+rand()*.65,d:.32,color:mixColor(color,[.38,.43,.48],.48)});
-            if(i%6===0){
+            if(i%3===0)add('factory-pipe',{x:x+side*w*.30,y:h+.50,z:z-d*.18,w:.32,h:1.25+rand()*.65,d:.32,color:mixColor(color,[.38,.43,.48],.48)});
+            if(i%10===0){
               add('container',{x:side*(9.2+rand()*.25),y:.82,z:z+2.6,w:2.0,h:1.55,d:3.2,color:rand()>.5?[.72,.27,.12]:[.16,.39,.48]});
               add('container',{x:side*(9.25+rand()*.25),y:2.40,z:z+2.6,w:2.0,h:1.52,d:3.2,color:rand()>.5?[.16,.34,.42]:[.70,.39,.13]});
             }
-            if(i%8===1)add('crane',{x:side*10.0,y:0,z:z-1,w:1.0,h:9.0,d:1.0,color:[.28,.34,.39],side});
-            if(i%6===0)add('smoke',{x:x+side*.6,y:h+1.6,z,w:.62,h:.70,d:.62,color:[.34,.37,.40],phase:rand()*8});
+            if(i===5)add('crane',{x:side*10.0,y:0,z:z-1,w:1.0,h:9.0,d:1.0,color:[.28,.34,.39],side});
+            if(i===0||i===12)add('smoke',{x:x+side*.6,y:h+1.6,z,w:.62,h:.70,d:.62,color:[.34,.37,.40],phase:rand()*8});
           }else if(skyline){
-            if(side===1&&i%4===0){
+            if(side===1&&i%6===0){
               add('skybridge',{x:0,y:6.4+rand()*2,z:z-2,w:10.8,h:.55,d:.75,color:mixColor(accent,[.30,.42,.58],.55)});
               add('skybridge-rail',{x:0,y:7.0+rand()*2,z:z-2,w:10.7,h:.12,d:.14,color:secondary});
             }
-            if(i%3===1)add('billboard',{x:x-side*(w*.15),y:h*.58,z:z+d*.53,w:1.5,h:.85,d:.12,color:secondary,accent});
+            if(i%6===1)add('billboard',{x:x-side*(w*.15),y:h*.58,z:z+d*.53,w:1.5,h:.85,d:.12,color:secondary,accent});
           }else{
-            if(i%3===1)add('billboard',{x:x-side*(w*.15),y:2.6,z:z+d*.53,w:1.65,h:.92,d:.12,color:secondary,accent});
-            if(i%4===0)add('tree',{x:side*(6.25+rand()*.2),y:0,z:z-1,color:[.10,.42,.34]});
-            if(i%5===2)add('awning',{x:x-side*(w*.12),y:1.45,z:z+d*.53,w:1.7,h:.18,d:.7,color:accent});
+            if(i%6===1)add('billboard',{x:x-side*(w*.15),y:2.6,z:z+d*.53,w:1.65,h:.92,d:.12,color:secondary,accent});
+            if(i%6===0)add('tree',{x:side*(6.25+rand()*.2),y:0,z:z-1,color:[.10,.42,.34]});
+            if(i%8===2)add('awning',{x:x-side*(w*.12),y:1.45,z:z+d*.53,w:1.7,h:.18,d:.7,color:accent});
           }
         }
       }
-      for(let i=0;i<9;i++){
-        const z=-i*10.0-5;
+      for(let i=0;i<7;i++){
+        const z=-i*12.5-5;
         for(const side of [-1,1]){
           add('lamp',{x:side*5.25,y:2.55,z,w:.13,h:5.1,d:.13,color:[.20,.32,.44]});
           add('lamp-light',{x:side*5.25,y:5.02,z,w:.50,h:.16,d:.50,color:accent,phase:i*.7});
@@ -381,7 +379,7 @@
         const phase=(seconds*speed*.48+i*37+(side>0?16:0))%92;
         const direction=side<0?1:-1;
         const z=direction>0?-97+phase:-5-phase;
-        drawCar(side*(7.42+(i%2)*.22),z,i+(side>0?2:0),direction);
+        drawCar(side*(7.42+(i%2)*.22),z,i+(side>0?2:0),direction,quality>=.8);
       }
     }
     function drawWeather(seconds,speed,district){
@@ -453,13 +451,13 @@
       part("box",0,1.66,.222,.105,.022,.025,[.28,.085,.10]);
 
     }
-    function drawCar(x,z,seed=0,direction=1){
+    function drawCar(x,z,seed=0,direction=1,detail=true){
       const body=seed%2?[.82,.20,.20]:[.11,.48,.75];
       drawMesh("box",x,.68,z,.96,.78,1.65,body,0,0,0,.04);
       drawMesh("box",x,1.15,z-direction*.18,.78,.52,.78,[.13,.19,.28]);
       drawMesh("box",x-.34,.72,z+direction*.82,.18,.16,.07,[1,.83,.34],0,0,0,.3);
       drawMesh("box",x+.34,.72,z+direction*.82,.18,.16,.07,[1,.83,.34],0,0,0,.3);
-      for(const side of [-1,1])for(const end of [-1,1]){
+      if(detail)for(const side of [-1,1])for(const end of [-1,1]){
         drawMesh("sphere",x+side*.52,.33,z+end*.55,.26,.34,.34,[.025,.035,.05],0,0,Math.PI/2);
       }
     }
