@@ -76,6 +76,8 @@ const homeHtml = read('index.html');
 assert.equal((homeHtml.match(/<section class="release-notes-panel" data-release-notes/g) || []).length, 2, 'The app and website home screens must both show the built-in release history.');
 assert.ok(homeHtml.includes('const RELEASE_NOTE_HISTORY =') && homeHtml.includes('"version":"1.5.0"') && homeHtml.includes('"version":"1.4.2"') && homeHtml.includes('"version":"1.3.34"'), 'The release history must show the latest and older versions.');
 assert.ok(homeHtml.indexOf('"version":"1.5.0"') < homeHtml.indexOf('"version":"1.4.2"'), 'The main-menu release history must put v1.5.0 first.');
+assert.ok(homeHtml.includes('Every district has its own road markings.'), 'The v1.5.0 main-menu notes must include district road styling and performance.');
+
 assert.equal((homeHtml.match(/"latest":true/g) || []).length, 1, 'Only the current release may carry the latest badge.');
 
 assert.ok(homeHtml.includes('"de":"') && homeHtml.includes('"en":"') && homeHtml.includes('"fr":"'), 'Release history entries must be localized in DE/EN/FR.');
@@ -101,6 +103,9 @@ assert.ok(renderer.includes("drawMesh('box',0,-.34,-48,10.2,.30,112,activePalett
 assert.ok(renderer.includes("roadStyle:'neon'") && renderer.includes("roadStyle:'industrial'") && renderer.includes("roadStyle:'skyline'"), 'Each district must have its own road identity.');
 assert.ok(renderer.includes("activeDistrict.roadStyle==='industrial'") && renderer.includes("activeDistrict.roadStyle==='skyline'"), 'Industrial and Skyline road markings must be district-specific.');
 assert.ok(renderer.includes("window.navigator?.hardwareConcurrency") && renderer.includes("window.navigator?.deviceMemory"), 'Initial rendering quality must account for available device resources.');
+assert.ok(renderer.includes("window.matchMedia?.('(pointer: coarse)')") && renderer.includes("antialias:!isLowResource"), 'Touch-first and low-resource devices must use a lighter WebGL context.');
+assert.ok(renderer.includes("let quality=isSmallScreen?0.68:(isLowResource?0.82:1)"), 'The default rendering quality must follow the device tier.');
+
 assert.ok(renderer.includes("const dprLimit=quality>=0.95?1.6:quality>=0.78?1.3:1.05"), 'Rendering pixel density must adapt to the selected quality tier.');
 assert.ok(renderer.includes("z < -58 && (item.kind==='window'||item.kind==='billboard'"), 'Distant scenery must shed small details while retaining building silhouettes.');
 assert.ok(renderer.includes("if(quality<.72)") && renderer.includes("item.kind==='billboard'&&index%2!==0"), 'Low-end devices must reduce decorative detail.');
