@@ -2,7 +2,7 @@ name: Build DONT STOP Windows
 
 on:
   push:
-    branches: [main, feature/next-gen-3d-online-game]
+    branches: [main, feature/next-gen-3d-online-game, feature/world-2.0-1.5.0]
   workflow_dispatch:
 
 concurrency:
@@ -36,10 +36,10 @@ jobs:
       - name: Create build metadata
         shell: pwsh
         run: |
-          $channel = if ($env:GITHUB_REF -eq 'refs/heads/feature/next-gen-3d-online-game') { 'preview' } else { 'production' }
+          $channel = if ($env:GITHUB_REF -eq 'refs/heads/main') { 'production' } else { 'preview' }
           Set-Content -Path build-info.js -Value "window.DontStopBuild = { version: '$env:APP_VERSION', channel: '$channel', commit: '${env:GITHUB_SHA}', run: ${env:GITHUB_RUN_NUMBER} };"
       - name: Configure isolated Windows preview app identity
-        if: github.ref == 'refs/heads/feature/next-gen-3d-online-game'
+        if: github.ref != 'refs/heads/main'
         shell: pwsh
         run: |
           $package = Get-Content -Raw package.json | ConvertFrom-Json
@@ -57,7 +57,7 @@ jobs:
           if (!(Test-Path 'dist/DONT-STOP-Setup.exe')) { throw 'Windows installer missing' }
           if ((Get-Item 'dist/DONT-STOP-Setup.exe').Length -lt 50000) { throw 'Windows installer unexpectedly small' }
       - name: Smoke test isolated Windows preview installer
-        if: github.ref == 'refs/heads/feature/next-gen-3d-online-game'
+        if: github.ref != 'refs/heads/main'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -89,7 +89,7 @@ jobs:
           if-no-files-found: error
           overwrite: true
       - name: Upload Windows preview artifact
-        if: github.ref == 'refs/heads/feature/next-gen-3d-online-game'
+        if: github.ref != 'refs/heads/main'
         uses: actions/upload-artifact@v4
         with:
           name: DONT-STOP-Windows-Preview-${{ github.run_number }}
