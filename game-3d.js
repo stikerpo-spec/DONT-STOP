@@ -32,7 +32,7 @@
   let running=false, gameOver=false, raf=0, lastFrame=0, elapsed=0, score=0, runCoins=0, collectedCoins=0, dodged=0, combo=0, bestCombo=0;
   let lane=1, jumpStarted=0, jumpDuration=640, shieldCharges=0, invulnerableUntil=0, flashUntil=0, shakeUntil=0;
   let spawnTimer=1.25, saveTimer=0, objects=[], remotePlayers=[], realtime=null, roomInfo=null, multiplayerReady=false;
-  let feedbackUntil=0, mysterySignalSent=false, lastBroadcast=0;
+  let feedbackUntil=0, mysterySignalSent=false, lastBroadcast=0, lastDistrict='';
   const STORY_OBJECTIVES = {elapsed:()=>elapsed,dodged:()=>dodged,collectedCoins:()=>collectedCoins,combo:()=>bestCombo,score:()=>Math.floor(score)};
   const CHARACTER_COLORS = {starter:[.12,.76,.92],speedster:[.99,.48,.12],collector:[.20,.84,.48],ninja:[.55,.40,.96],robot:[.68,.78,.88],void:[.33,.16,.60]};
   const OBSTACLE_TYPES = ['car','barrier','construction'];
@@ -59,6 +59,14 @@
     if (mode === 'story') return STORY[storyChapter-1].world;
     return state.progression?.world || 'city';
   }
+  function currentDistrict() {
+    return window.DontStop3DRenderer?.districtAt?.(elapsed) || ['neon-city','industrial','skyline'][Math.floor(Math.max(0,elapsed)/48)%3];
+  }
+  const DISTRICT_LABELS = {
+    'neon-city':'NEON CITY',
+    industrial:'INDUSTRIAL DISTRICT',
+    skyline:'SKYLINE DISTRICT'
+  };
   function currentRunnerColor() {
     const id = state.progression?.character || 'starter';
     return CHARACTER_COLORS[id] || CHARACTER_COLORS.starter;
@@ -81,7 +89,10 @@
       modePill.hidden = false;
       modePill.textContent = mode==='story'?'📖 STORY · '+storyChapter+'/5':mode==='multiplayer'?'⚡ LIVE RACE':mode==='daily'?'🎯 DAILY CHALLENGE':mode==='hardcore'?'💀 HARDCORE':'🏁 3D RUN';
     }
-    if (worldPill) worldPill.textContent = currentWorld().toUpperCase().replace(/-/g,' ');
+    if (worldPill) {
+      const label=DISTRICT_LABELS[currentDistrict()]||'NEON CITY';
+      worldPill.textContent=window.DontStopI18n?.translate?.(label)||label;
+    }
     updateStoryHud();
   }
   function updateStoryHud() {
@@ -233,7 +244,7 @@
       }
       writeSave(patch);state=readSave();setStatus('GESPEICHERT');
       if(mode==='normal' && window.DontStopGlobal?.hasSession?.()){
-        window.DontStopGlobal.socialRequest('submit_score',{score:finalScore,duration_seconds:Math.max(3,Math.floor(elapsed)),dodges,coins_collected:collectedCoins,world:currentWorld(),mode:'normal'})
+        window.DontStopGlobal.socialRequest('submit_score',{score:finalScore,duration_seconds:Math.max(3,Math.floor(elapsed)),dodges,coins_collected:collectedCoins,world:currentWorld(),district:currentDistrict(),mode:'normal'})
           .then(result=>{ if(result?.ok) showFeedback('COMMUNITY SCORE SUBMITTED',1500); })
           .catch(error=>console.warn('Community score submission skipped:',error));
       }
@@ -255,7 +266,7 @@
     if(mode==='story')startBtn.textContent='RETRY CHAPTER';
     else startBtn.textContent='PLAY AGAIN';
     startBtn.hidden=false;resumeBtn.hidden=true;overlay.classList.remove('hidden');
-    updateHud();updateDailyHud();renderer.render({world:currentWorld(),time:elapsed,speed:gameSpeed(),lane,jump:0,objects,remotePlayers,userId:window.DontStopGlobal?.getUser?.()?.id||'',runnerColor:currentRunnerColor()});
+    updateHud();updateDailyHud();renderer.render({world:currentWorld(),district:currentDistrict(),time:elapsed,speed:gameSpeed(),lane,jump:0,objects,remotePlayers,userId:window.DontStopGlobal?.getUser?.()?.id||'',runnerColor:currentRunnerColor()});
   }
   function pauseRun() {
     if(!running)return;
@@ -268,7 +279,7 @@
     }
     if(leaveRaceBtn)leaveRaceBtn.hidden=mode!=='multiplayer';
     overlayText.textContent=mode==='multiplayer'?'Race paused. Resume when you are ready.':'Run saved. Press RESUME RUN to continue.';
-    renderer.render({world:currentWorld(),time:elapsed,speed:gameSpeed(),lane,jump:jumpLift(performance.now()),objects,remotePlayers,runnerColor:currentRunnerColor()});
+    renderer.render({world:currentWorld(),district:currentDistrict(),time:elapsed,speed:gameSpeed(),lane,jump:jumpLift(performance.now()),objects,remotePlayers,runnerColor:currentRunnerColor()});
   }
   function drawEffects(dt,now,playerScreen) {
     if(!fxCtx||!fxCanvas)return;
@@ -288,6 +299,12 @@
     if(!running)return;
     const dt=Math.min(.04,Math.max(0,(now-lastFrame)/1000));lastFrame=now;
     elapsed+=dt;score+=dt*(80+Number(state.selectedLevel||1)*12+elapsed*1.2);
+    const districtNow=currentDistrict();
+    if(districtNow!==lastDistrict){
+      lastDistrict=districtNow;
+      const districtLabel=DISTRICT_LABELS[districtNow]||'NEON CITY';
+      showFeedback(window.DontStopI18n?.translate?.('ENTERING '+districtLabel)||'ENTERING '+districtLabel,1700);
+    }
     if(!mysterySignalSent&&elapsed>=7.07){mysterySignalSent=true;window.dispatchEvent(new CustomEvent('dontstop:mysterysignal'));}
     if(!updateObjects(dt,now))return;
     if(mode==='multiplayer'&&realtime&&now-lastBroadcast>90){
@@ -319,11 +336,12 @@
       if(mode==='normal'||mode==='story'||mode==='daily')writeSave({statistics:{...(state.statistics||{}),totalRuns:Number(state.statistics?.totalRuns||0)+1},progress:{...(state.progress||{}),lane,activeRun:{score:0,elapsed:0,runCoins:0,collectedCoins:0,dodged:0,lane,selectedLevel:Number(state.selectedLevel||1),mode,storyChapter,combo:0,bestCombo:0}}});
       state=readSave();
     }
+    lastDistrict=currentDistrict();
     jumpStarted=0;shieldCharges=Math.max(0,Number(activeUpgrades().shield||0));invulnerableUntil=0;
     spawnTimer=.95;saveTimer=0;lastBroadcast=0;mysterySignalSent=false;
     startBtn.hidden=true;resumeBtn.hidden=true;overlay.classList.add('hidden');
     updateHud();updateDailyHud();setStatus('GESPEICHERT');lastFrame=performance.now();
-    renderer.render({world:currentWorld(),time:elapsed,speed:gameSpeed(),lane,jump:0,objects,remotePlayers,runnerColor:currentRunnerColor()});
+    renderer.render({world:currentWorld(),district:currentDistrict(),time:elapsed,speed:gameSpeed(),lane,jump:0,objects,remotePlayers,runnerColor:currentRunnerColor()});
     raf=requestAnimationFrame(loop);
   }
   async function startRun(resume=false) {
@@ -454,7 +472,7 @@
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&mode!=='multiplayer')saveActiveRun();});
   document.addEventListener('click',event=>{const link=event.target.closest?.('[data-discord-invite]');if(!link)return;if(window.Capacitor?.isNativePlatform?.()&&window.Capacitor?.Plugins?.App?.openUrl){event.preventDefault();window.Capacitor.Plugins.App.openUrl({url:link.href}).catch(()=>{window.location.href=link.href;});}});
   detectResume();
-  updateHud();updateGuidance();renderer.render({world:currentWorld(),time:0,speed:gameSpeed(),lane,jump:0,objects,remotePlayers,runnerColor:currentRunnerColor()});
+  updateHud();updateGuidance();renderer.render({world:currentWorld(),district:currentDistrict(),time:0,speed:gameSpeed(),lane,jump:0,objects,remotePlayers,runnerColor:currentRunnerColor()});
   window.addEventListener('dontstop:account',handleAccountChange);
   window.addEventListener('dontstop:languagechange',()=>{updateHud();updateDailyHud();});
   window.DontStop3DGame={pause:pauseRun,getState:()=>({running,mode,score,elapsed,dodged,coins:runCoins,players:remotePlayers})};
