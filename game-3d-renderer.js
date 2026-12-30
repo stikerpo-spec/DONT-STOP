@@ -19,9 +19,9 @@
 
 
   const DISTRICTS = {
-    'neon-city': { label:'NEON CITY', accent:[0.12,0.86,1], secondary:[0.58,0.36,1], ground:[0.045,0.09,0.16] },
-    industrial:  { label:'INDUSTRIAL DISTRICT', accent:[1,0.48,0.16], secondary:[0.93,0.72,0.38], ground:[0.12,0.105,0.095] },
-    skyline:     { label:'SKYLINE DISTRICT', accent:[0.36,0.82,1], secondary:[0.63,0.48,1], ground:[0.055,0.10,0.18] }
+    'neon-city': { label:'NEON CITY', roadStyle:'neon', accent:[0.12,0.86,1], secondary:[0.58,0.36,1], ground:[0.045,0.09,0.16] },
+    industrial:  { label:'INDUSTRIAL DISTRICT', roadStyle:'industrial', accent:[1,0.48,0.16], secondary:[0.93,0.72,0.38], ground:[0.12,0.105,0.095] },
+    skyline:     { label:'SKYLINE DISTRICT', roadStyle:'skyline', accent:[0.36,0.82,1], secondary:[0.63,0.48,1], ground:[0.055,0.10,0.18] }
   };
   const DISTRICT_SEQUENCE = ['neon-city','industrial','skyline'];
   const DISTRICT_DURATION = 42;
@@ -161,9 +161,13 @@
     let width=1,height=1,dpr=1,currentWorld="",currentDistrict="",worldObjects=[];
     let activePalette=palettes.city;
     let activeDistrict=DISTRICTS['neon-city'];
-    let quality=window.matchMedia?.('(max-width: 700px)')?.matches?0.68:1;
+    const isSmallScreen=Boolean(window.matchMedia?.('(max-width: 700px)')?.matches);
+    const deviceCores=Number(window.navigator?.hardwareConcurrency||8);
+    const deviceMemory=Number(window.navigator?.deviceMemory||8);
+    let quality=isSmallScreen?0.68:(deviceCores<=4||deviceMemory<=4?0.82:1);
     function resize(){
-      dpr=Math.min(window.devicePixelRatio||1,quality>0.8?1.6:1.15);
+      const dprLimit=quality>=0.95?1.6:quality>=0.78?1.3:1.05;
+      dpr=Math.min(window.devicePixelRatio||1,dprLimit);
       const w=Math.max(1,Math.floor(canvas.clientWidth*dpr)),h=Math.max(1,Math.floor(canvas.clientHeight*dpr));
       if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
       width=w;height=h;gl.viewport(0,0,w,h);
@@ -256,7 +260,13 @@
       for(let index=0;index<worldObjects.length;index++){
         const item=worldObjects[index],z=scrollWorldZ(item.z,seconds,speed);
         if(z<-99||z>4)continue;
-        if(quality<.72&&item.kind==='window'&&(index%3!==0))continue;
+        if(z < -58 && (item.kind==='window'||item.kind==='billboard'||item.kind==='lamp-light'||item.kind==='signal'||item.kind==='awning'))continue;
+        if(quality<.72){
+          if(item.kind==='window'&&index%3!==0)continue;
+          if(item.kind==='billboard'&&index%2!==0)continue;
+          if(item.kind==='lamp-light'&&index%2!==0)continue;
+          if(item.kind==='smoke'&&index%2!==0)continue;
+        }
         if(item.kind==='building')drawMesh('box',item.x,item.y,z,item.w,item.h,item.d,item.color);
         else if(item.kind==='roof')drawMesh('box',item.x,item.y,z,item.w,.14,item.d,item.color);
         else if(item.kind==='window'){
@@ -335,6 +345,31 @@
       for(let i=0;i<15;i++){
         const z=-i*7.2+((seconds*speed*.45)%7.2);
         drawMesh('box',0,-.18,z,9.7,.045,.10,activeDistrict.accent,0,0,0,.10);
+      }
+      if(activeDistrict.roadStyle==='industrial'){
+        const hazard=[1,.66,.16];
+        const offset=(seconds*speed*.24)%10.5;
+        for(let i=0;i<8;i++){
+          const z=-i*10.5+offset-3;
+          for(const side of [-1,1]){
+            drawMesh('box',side*4.48,-.145,z,.10,.045,1.35,hazard,0,0,side*.12,.10);
+            drawMesh('box',side*6.55,-.155,z,.20,.045,.72,activeDistrict.secondary,0,0,0,.04);
+          }
+        }
+      }else if(activeDistrict.roadStyle==='skyline'){
+        const offset=(seconds*speed*.38)%5.4;
+        for(let i=0;i<17;i++){
+          const z=-i*5.4+offset-2;
+          drawMesh('box',0,-.155,z,.12,.045,.36,activeDistrict.accent,0,0,0,.30);
+          for(const side of [-1,1])drawMesh('box',side*4.48,-.155,z,.08,.04,.48,activeDistrict.secondary,0,0,0,.22);
+        }
+      }else{
+        const offset=(seconds*speed*.35)%12;
+        for(let i=0;i<8;i++){
+          const z=-i*12+offset-4;
+          drawMesh('box',-4.45,-.15,z,.07,.04,.72,activeDistrict.secondary,0,0,0,.22);
+          drawMesh('box',4.45,-.15,z,.07,.04,.72,activeDistrict.secondary,0,0,0,.22);
+        }
       }
     }
     function drawAmbientTraffic(seconds,speed){
