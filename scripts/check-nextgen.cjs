@@ -117,6 +117,9 @@ assert.ok(renderer.includes("z < -58 && (item.kind==='window'||item.kind==='bill
 assert.ok(renderer.includes("if(item.kind==='window')continue;") && renderer.includes("if(item.kind==='lamp-light')continue;"), 'Low-resource devices must skip nonessential window and lamp details.');
 assert.ok(renderer.includes("if(quality>=.8)for(let rib=-1;rib<=1;rib++)"), 'Container rib geometry must be omitted on mobile rendering tiers.');
 assert.ok(renderer.includes("if(quality>=.8)drawMesh('sphere',item.x,item.y+item.h*.56"), 'Small antenna beacons must be omitted on mobile rendering tiers.');
+assert.ok(renderer.includes("if(i===5)add('crane'") && renderer.includes("if(i%10===0){"), 'Industrial scenery must limit crane and container density.');
+assert.ok(renderer.includes("if(side===1&&i%6===0){"), 'Skyline bridges must be generated once per segment, not once per building side.');
+assert.ok(renderer.includes("if(quality>=.8)for(let rib=-1;rib<=1;rib++)"), 'Container ribs must be omitted on the mobile tier.');
 
 assert.ok(renderer.includes("if(quality<.72)") && renderer.includes("item.kind==='billboard'&&index%2!==0"), 'Low-end devices must reduce decorative detail.');
 assert.ok(renderer.includes("const detailCount=quality<.72?5:10"), 'Skyline road detail density must scale down on mobile devices.');
