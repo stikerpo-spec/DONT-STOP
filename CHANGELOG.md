@@ -1,3 +1,13 @@
+## v1.5.0 — WORLD 2.0: Three Districts & Moving Environments
+
+- Rebuilt the procedural 3D environment with three rotating districts: Neon City, Industrial District and Skyline District.
+- Added district-specific building silhouettes, illuminated windows, storefront signs, trees, factories, pipes, stacked containers, cranes, smoke, glass towers, rooftop antennas, skybridges and illuminated gateways.
+- World scenery now scrolls and loops in sync with run speed instead of remaining static.
+- Added moving traffic on side roads, raised sidewalks, curbs, service lanes, reflective road markers and animated crossings.
+- Added animated windows, signs and traffic lights, plus district-aware rain and industrial dust.
+- Added distance fog, subtle camera sway and mobile-aware rendering detail limits.
+- Preserved existing controls, lane positions, gameplay obstacles, story progression, online ghost racing and saved data.
+
 ## v1.4.2 — Main Menu Release History
 
 - Added a built-in Release Notes section to the app and website home screens.
