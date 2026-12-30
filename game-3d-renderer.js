@@ -138,7 +138,11 @@
   }
 
   function create(canvas) {
-    const gl=canvas.getContext("webgl",{alpha:false,antialias:true,powerPreference:"high-performance"});
+    const isSmallScreen=Boolean(window.matchMedia?.('(max-width: 700px)')?.matches||window.matchMedia?.('(pointer: coarse)')?.matches);
+    const deviceCores=Number(window.navigator?.hardwareConcurrency||8);
+    const deviceMemory=Number(window.navigator?.deviceMemory||8);
+    const isLowResource=isSmallScreen||deviceCores<=4||deviceMemory<=4;
+    const gl=canvas.getContext("webgl",{alpha:false,antialias:!isLowResource,powerPreference:"high-performance"});
     if(!gl)throw new Error("WebGL is not available on this device.");
     const program=createProgram(gl);
     const loc={
@@ -161,10 +165,7 @@
     let width=1,height=1,dpr=1,currentWorld="",currentDistrict="",worldObjects=[];
     let activePalette=palettes.city;
     let activeDistrict=DISTRICTS['neon-city'];
-    const isSmallScreen=Boolean(window.matchMedia?.('(max-width: 700px)')?.matches);
-    const deviceCores=Number(window.navigator?.hardwareConcurrency||8);
-    const deviceMemory=Number(window.navigator?.deviceMemory||8);
-    let quality=isSmallScreen?0.68:(deviceCores<=4||deviceMemory<=4?0.82:1);
+    let quality=isSmallScreen?0.68:(isLowResource?0.82:1);
     function resize(){
       const dprLimit=quality>=0.95?1.6:quality>=0.78?1.3:1.05;
       dpr=Math.min(window.devicePixelRatio||1,dprLimit);
