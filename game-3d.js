@@ -314,7 +314,7 @@
     updateHud();updateDailyHud();updateGuidance();
     const world=currentWorld();
     const screen=renderer.render({
-      world,time:elapsed,speed:gameSpeed(),lane,jump:jumpLift(now),objects,remotePlayers,
+      world,district:currentDistrict(),time:elapsed,speed:gameSpeed(),lane,jump:jumpLift(now),objects,remotePlayers,
       userId:window.DontStopGlobal?.getUser?.()?.id||'',runnerColor:currentRunnerColor(),laneX:LANES[lane]
     });
     drawEffects(dt,now,screen);
