@@ -60,7 +60,7 @@
     return state.progression?.world || 'city';
   }
   function currentDistrict() {
-    return window.DontStop3DRenderer?.districtAt?.(elapsed) || ['neon-city','industrial','skyline'][Math.floor(Math.max(0,elapsed)/48)%3];
+    return window.DontStop3DRenderer?.districtAt?.(elapsed) || ['neon-city','industrial','skyline'][Math.floor(Math.max(0,elapsed)/42)%3];
   }
   const DISTRICT_LABELS = {
     'neon-city':'NEON CITY',
