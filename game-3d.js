@@ -244,7 +244,7 @@
       }
       writeSave(patch);state=readSave();setStatus('GESPEICHERT');
       if(mode==='normal' && window.DontStopGlobal?.hasSession?.()){
-        window.DontStopGlobal.socialRequest('submit_score',{score:finalScore,duration_seconds:Math.max(3,Math.floor(elapsed)),dodges,coins_collected:collectedCoins,world:currentWorld(),district:currentDistrict(),mode:'normal'})
+        window.DontStopGlobal.socialRequest('submit_score',{score:finalScore,duration_seconds:Math.max(3,Math.floor(elapsed)),dodges,coins_collected:collectedCoins,world:currentWorld(),mode:'normal'})
           .then(result=>{ if(result?.ok) showFeedback('COMMUNITY SCORE SUBMITTED',1500); })
           .catch(error=>console.warn('Community score submission skipped:',error));
       }
