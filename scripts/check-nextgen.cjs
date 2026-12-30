@@ -88,6 +88,9 @@ assert.ok(gameHtml.includes('id="world3d"'), 'The 3D canvas is missing.');
 assert.ok(gameHtml.includes('src="./game-3d-renderer.js"') && gameHtml.includes('src="./game-3d.js"'), 'The 3D renderer and game controller must load.');
 assert.ok(gameHtml.indexOf('src="./global-api.js"') < gameHtml.indexOf('src="./game-3d.js"'), 'Global API must load before the 3D controller.');
 assert.ok(renderer.includes("getContext('webgl'") || renderer.includes('getContext("webgl"'), 'The new game must use WebGL.');
+const rendererSandbox = { window: {} };
+vm.runInNewContext(renderer, rendererSandbox);
+const laneMath = rendererSandbox.window.DontStop3DRenderer;
 assert.deepEqual(Array.from(laneMath.districtSequence), ['neon-city','industrial','skyline'], 'World 2.0 must expose all three districts in order.');
 assert.equal(laneMath.districtAt(0), 'neon-city', 'A new run must begin in Neon City.');
 assert.equal(laneMath.districtAt(41.99), 'neon-city', 'Neon City must remain active until its district interval ends.');
@@ -123,12 +126,9 @@ assert.ok(game.includes("districtFlashColor=districtNow==='industrial'"), 'Distr
 assert.ok(i18n.includes("['INDUSTRIEGEBIET','INDUSTRIAL DISTRICT','ZONE INDUSTRIELLE']"), 'Industrial District must be localized in DE/EN/FR.');
 assert.ok(i18n.includes("['SKYLINE-VIERTEL','SKYLINE DISTRICT','QUARTIER DES TOURS']"), 'Skyline District must be localized in DE/EN/FR.');
 assert.ok(i18n.includes("['NEON CITY ERREICHT','ENTERING NEON CITY','ENTRÉE DANS NEON CITY']"), 'Neon City entry feedback must be localized.');
-assert.ok(renderer.includes("matches?0.68:1") && renderer.includes("quality<.72?1:2"), 'The renderer must reduce pixel ratio and ambient details on smaller screens.');
+assert.ok(renderer.includes("let quality=isSmallScreen?0.68:(isLowResource?0.82:1)") && renderer.includes("quality<.72?1:2"), 'The renderer must select adaptive device tiers and reduce ambient details on smaller screens.');
 
 
-const rendererSandbox = { window: {} };
-vm.runInNewContext(renderer, rendererSandbox);
-const laneMath = rendererSandbox.window.DontStop3DRenderer;
 assert.equal(laneMath.laneIndex(0), 0, 'Lane index 0 must remain the left lane instead of falling back to the middle.');
 assert.equal(laneMath.lanePosition(0), -2.35, 'The left lane must render at the left world coordinate.');
 assert.equal(laneMath.lanePosition(1), 0, 'The middle lane must render at the centre world coordinate.');
