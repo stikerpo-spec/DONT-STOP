@@ -4,6 +4,7 @@
 - Added district-specific building silhouettes, illuminated windows, storefront signs, trees, factories, pipes, stacked containers, cranes, smoke, glass towers, rooftop antennas, skybridges and illuminated gateways.
 - World scenery now scrolls and loops in sync with run speed instead of remaining static.
 - Added moving traffic on side roads, raised sidewalks, curbs, service lanes, reflective road markers and animated crossings.
+- Added opposite-direction side-road traffic with correctly oriented headlights; ambient traffic remains separate from gameplay collisions.
 - Added animated windows, signs and traffic lights, plus district-aware rain and industrial dust.
 - Added distance fog, subtle camera sway and mobile-aware rendering detail limits.
 - Added distinct road identities for each district: neon edge strips, industrial safety markings and Skyline light lanes.
