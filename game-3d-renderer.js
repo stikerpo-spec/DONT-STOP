@@ -349,7 +349,8 @@
       if(activeDistrict.roadStyle==='industrial'){
         const hazard=[1,.66,.16];
         const offset=(seconds*speed*.24)%10.5;
-        for(let i=0;i<8;i++){
+        const detailCount=quality<.72?4:8;
+        for(let i=0;i<detailCount;i++){
           const z=-i*10.5+offset-3;
           for(const side of [-1,1]){
             drawMesh('box',side*4.48,-.145,z,.10,.045,1.35,hazard,0,0,side*.12,.10);
@@ -358,14 +359,16 @@
         }
       }else if(activeDistrict.roadStyle==='skyline'){
         const offset=(seconds*speed*.38)%5.4;
-        for(let i=0;i<17;i++){
+        const detailCount=quality<.72?8:15;
+        for(let i=0;i<detailCount;i++){
           const z=-i*5.4+offset-2;
           drawMesh('box',0,-.155,z,.12,.045,.36,activeDistrict.accent,0,0,0,.30);
           for(const side of [-1,1])drawMesh('box',side*4.48,-.155,z,.08,.04,.48,activeDistrict.secondary,0,0,0,.22);
         }
       }else{
         const offset=(seconds*speed*.35)%12;
-        for(let i=0;i<8;i++){
+        const detailCount=quality<.72?4:7;
+        for(let i=0;i<detailCount;i++){
           const z=-i*12+offset-4;
           drawMesh('box',-4.45,-.15,z,.07,.04,.72,activeDistrict.secondary,0,0,0,.22);
           drawMesh('box',4.45,-.15,z,.07,.04,.72,activeDistrict.secondary,0,0,0,.22);
