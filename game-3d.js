@@ -32,7 +32,7 @@
   let running=false, gameOver=false, raf=0, lastFrame=0, elapsed=0, score=0, runCoins=0, collectedCoins=0, dodged=0, combo=0, bestCombo=0;
   let lane=1, jumpStarted=0, jumpDuration=640, shieldCharges=0, invulnerableUntil=0, flashUntil=0, shakeUntil=0;
   let spawnTimer=1.25, saveTimer=0, objects=[], remotePlayers=[], realtime=null, roomInfo=null, multiplayerReady=false;
-  let feedbackUntil=0, mysterySignalSent=false, lastBroadcast=0, lastDistrict='';
+  let feedbackUntil=0, mysterySignalSent=false, lastBroadcast=0, lastDistrict='', districtFlashUntil=0, districtFlashColor='80,232,255';
   const STORY_OBJECTIVES = {elapsed:()=>elapsed,dodged:()=>dodged,collectedCoins:()=>collectedCoins,combo:()=>bestCombo,score:()=>Math.floor(score)};
   const CHARACTER_COLORS = {starter:[.12,.76,.92],speedster:[.99,.48,.12],collector:[.20,.84,.48],ninja:[.55,.40,.96],robot:[.68,.78,.88],void:[.33,.16,.60]};
   const OBSTACLE_TYPES = ['car','barrier','construction'];
@@ -292,6 +292,12 @@
       trailFx.update(dt);trailFx.draw(fxCtx);
     }
     if(now<flashUntil){fxCtx.fillStyle='rgba(255,45,65,.14)';fxCtx.fillRect(0,0,w,h);}
+    if(now<districtFlashUntil){
+      const progress=1-(districtFlashUntil-now)/620;
+      const alpha=.10*Math.max(0,Math.sin(Math.PI*progress));
+      fxCtx.fillStyle='rgba('+districtFlashColor+','+alpha.toFixed(3)+')';
+      fxCtx.fillRect(0,0,w,h);
+    }
     if(now<feedbackUntil&&feedback){feedback.classList.add('visible');}
     else feedback?.classList.remove('visible');
   }
@@ -302,6 +308,8 @@
     const districtNow=currentDistrict();
     if(districtNow!==lastDistrict){
       lastDistrict=districtNow;
+      districtFlashUntil=now+620;
+      districtFlashColor=districtNow==='industrial'?'255,176,77':districtNow==='skyline'?'93,166,255':'80,232,255';
       const districtLabel=DISTRICT_LABELS[districtNow]||'NEON CITY';
       showFeedback(window.DontStopI18n?.translate?.('ENTERING '+districtLabel)||'ENTERING '+districtLabel,1700);
     }
@@ -336,7 +344,7 @@
       if(mode==='normal'||mode==='story'||mode==='daily')writeSave({statistics:{...(state.statistics||{}),totalRuns:Number(state.statistics?.totalRuns||0)+1},progress:{...(state.progress||{}),lane,activeRun:{score:0,elapsed:0,runCoins:0,collectedCoins:0,dodged:0,lane,selectedLevel:Number(state.selectedLevel||1),mode,storyChapter,combo:0,bestCombo:0}}});
       state=readSave();
     }
-    lastDistrict=currentDistrict();
+    lastDistrict=currentDistrict();districtFlashUntil=0;
     jumpStarted=0;shieldCharges=Math.max(0,Number(activeUpgrades().shield||0));invulnerableUntil=0;
     spawnTimer=.95;saveTimer=0;lastBroadcast=0;mysterySignalSent=false;
     startBtn.hidden=true;resumeBtn.hidden=true;overlay.classList.add('hidden');
