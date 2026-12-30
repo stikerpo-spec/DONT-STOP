@@ -114,8 +114,12 @@ assert.ok(renderer.includes("let quality=isSmallScreen?0.68:(isLowResource?0.82:
 
 assert.ok(renderer.includes("const dprLimit=quality>=0.95?1.6:quality>=0.78?1.3:1.05"), 'Rendering pixel density must adapt to the selected quality tier.');
 assert.ok(renderer.includes("z < -58 && (item.kind==='window'||item.kind==='billboard'"), 'Distant scenery must shed small details while retaining building silhouettes.');
+assert.ok(renderer.includes("if(item.kind==='window')continue;") && renderer.includes("if(item.kind==='lamp-light')continue;"), 'Low-resource devices must skip nonessential window and lamp details.');
+assert.ok(renderer.includes("if(quality>=.8)for(let rib=-1;rib<=1;rib++)"), 'Container rib geometry must be omitted on mobile rendering tiers.');
+assert.ok(renderer.includes("if(quality>=.8)drawMesh('sphere',item.x,item.y+item.h*.56"), 'Small antenna beacons must be omitted on mobile rendering tiers.');
+
 assert.ok(renderer.includes("if(quality<.72)") && renderer.includes("item.kind==='billboard'&&index%2!==0"), 'Low-end devices must reduce decorative detail.');
-assert.ok(renderer.includes("const detailCount=quality<.72?8:15"), 'Skyline road detail density must scale down on mobile devices.');
+assert.ok(renderer.includes("const detailCount=quality<.72?5:10"), 'Skyline road detail density must scale down on mobile devices.');
 
 
 assert.ok(game.includes('function currentDistrict()') && game.includes('district:currentDistrict()'), 'The game controller must supply a deterministic district to the renderer.');
