@@ -378,9 +378,10 @@
     }
     function drawAmbientTraffic(seconds,speed){
       for(const side of [-1,1])for(let i=0;i<(quality<.72?1:2);i++){
-        const travel=(seconds*speed*.48+i*37+(side>0?16:0))%92;
-        let z=-travel;if(z>-5)z-=92;
-        drawCar(side*(7.42+(i%2)*.22),z,i+(side>0?2:0));
+        const phase=(seconds*speed*.48+i*37+(side>0?16:0))%92;
+        const direction=side<0?1:-1;
+        const z=direction>0?-97+phase:-5-phase;
+        drawCar(side*(7.42+(i%2)*.22),z,i+(side>0?2:0),direction);
       }
     }
     function drawWeather(seconds,speed,district){
@@ -452,12 +453,12 @@
       part("box",0,1.66,.222,.105,.022,.025,[.28,.085,.10]);
 
     }
-    function drawCar(x,z,seed=0){
+    function drawCar(x,z,seed=0,direction=1){
       const body=seed%2?[.82,.20,.20]:[.11,.48,.75];
       drawMesh("box",x,.68,z,.96,.78,1.65,body,0,0,0,.04);
-      drawMesh("box",x,1.15,z-.18,.78,.52,.78,[.13,.19,.28]);
-      drawMesh("box",x-.34,.72,z+.82,.18,.16,.07,[1,.83,.34],0,0,0,.3);
-      drawMesh("box",x+.34,.72,z+.82,.18,.16,.07,[1,.83,.34],0,0,0,.3);
+      drawMesh("box",x,1.15,z-direction*.18,.78,.52,.78,[.13,.19,.28]);
+      drawMesh("box",x-.34,.72,z+direction*.82,.18,.16,.07,[1,.83,.34],0,0,0,.3);
+      drawMesh("box",x+.34,.72,z+direction*.82,.18,.16,.07,[1,.83,.34],0,0,0,.3);
       for(const side of [-1,1])for(const end of [-1,1]){
         drawMesh("sphere",x+side*.52,.33,z+end*.55,.26,.34,.34,[.025,.035,.05],0,0,Math.PI/2);
       }
