@@ -261,10 +261,11 @@
         if(z<-99||z>4)continue;
         if(z < -58 && (item.kind==='window'||item.kind==='billboard'||item.kind==='lamp-light'||item.kind==='signal'||item.kind==='awning'))continue;
         if(quality<.72){
-          if(item.kind==='window'&&index%3!==0)continue;
+          if(item.kind==='window')continue;
           if(item.kind==='billboard'&&index%2!==0)continue;
-          if(item.kind==='lamp-light'&&index%2!==0)continue;
-          if(item.kind==='smoke'&&index%2!==0)continue;
+          if(item.kind==='lamp-light')continue;
+          if(item.kind==='smoke')continue;
+          if(item.kind==='awning')continue;
         }
         if(item.kind==='building')drawMesh('box',item.x,item.y,z,item.w,item.h,item.d,item.color);
         else if(item.kind==='roof')drawMesh('box',item.x,item.y,z,item.w,.14,item.d,item.color);
@@ -275,8 +276,10 @@
           drawMesh('box',item.x,item.y,z,item.w,item.h,item.d,item.color);
           drawMesh('box',item.x+Math.sign(item.x)*.34,item.y+2.35,z,.72,.10,.18,activeDistrict.accent,0,0,-Math.sign(item.x)*.18,.18);
         }else if(item.kind==='lamp-light'){
-          const pulse=.38+.2*(.5+.5*Math.sin(seconds*2.1+(item.phase||0)));
-          drawMesh('sphere',item.x,item.y,z,item.w,item.h,item.d,item.color,0,0,0,pulse);
+          if(quality>=.8){
+            const pulse=.38+.2*(.5+.5*Math.sin(seconds*2.1+(item.phase||0)));
+            drawMesh('sphere',item.x,item.y,z,item.w,item.h,item.d,item.color,0,0,0,pulse);
+          }
         }else if(item.kind==='billboard'){
           drawMesh('box',item.x,item.y,z,item.w+.18,item.h+.18,.16,[.035,.055,.10]);
           const pulse=.22+.28*(.5+.5*Math.sin(seconds*3+(item.x||0)));
@@ -284,7 +287,7 @@
           drawMesh('box',item.x,item.y-item.h*.32,z+.145,item.w*.66,.055,.035,item.accent,0,0,0,.5);
         }else if(item.kind==='container'){
           drawMesh('box',item.x,item.y,z,item.w,item.h,item.d,item.color);
-          const ribStep=quality<.72?2:1;for(let rib=-1;rib<=1;rib+=ribStep)drawMesh('box',item.x+rib*.42,item.y,z+item.d*.505,.045,item.h*.9,.035,mixColor(item.color,[.86,.89,.92],.36));
+          if(quality>=.8)for(let rib=-1;rib<=1;rib++)drawMesh('box',item.x+rib*.42,item.y,z+item.d*.505,.045,item.h*.9,.035,mixColor(item.color,[.86,.89,.92],.36));
         }else if(item.kind==='crane'){
           drawMesh('box',item.x,item.y+item.h*.5,z,item.w,item.h,item.d,item.color);
           drawMesh('box',item.x-item.side*item.h*.44,item.y+item.h*.92,z,item.h*.95,.25,.35,activeDistrict.secondary);
@@ -303,7 +306,7 @@
           drawMesh('box',item.x,item.y,z,item.w,item.h,item.d,item.color,0,0,0,.12);
         }else if(item.kind==='antenna'){
           drawMesh('box',item.x,item.y,z,item.w,item.h,item.d,item.color);
-          drawMesh('sphere',item.x,item.y+item.h*.56,z,.28,.28,.28,activeDistrict.accent,0,0,0,.65);
+          if(quality>=.8)drawMesh('sphere',item.x,item.y+item.h*.56,z,.28,.28,.28,activeDistrict.accent,0,0,0,.65);
         }else if(item.kind==='awning')drawMesh('box',item.x,item.y,z,item.w,item.h,item.d,item.color,0,0,0,.18);
         else if(item.kind==='tree'){
           drawMesh('box',item.x,.85,z,.18,1.7,.18,[.27,.20,.14]);
@@ -317,7 +320,8 @@
           drawMesh('box',item.x,1.4,z,item.w,2.8,item.d,[.14,.18,.23]);
           const phase=Math.floor(seconds*1.4+(item.phase||0))%3;
           const signalColors=[[1,.18,.18],[1,.68,.12],[.18,.95,.48]];
-          for(let lamp=0;lamp<3;lamp++)drawMesh('sphere',item.x,item.y+2.25-lamp*.62,z+.12,.20,.20,.12,signalColors[lamp],0,0,0,lamp===phase ? .75 : .08);
+          if(quality<.8)drawMesh('sphere',item.x,item.y+2.25-phase*.62,z+.12,.20,.20,.12,signalColors[phase],0,0,0,.75);
+          else for(let lamp=0;lamp<3;lamp++)drawMesh('sphere',item.x,item.y+2.25-lamp*.62,z+.12,.20,.20,.12,signalColors[lamp],0,0,0,lamp===phase ? .75 : .08);
         }
       }
     }
