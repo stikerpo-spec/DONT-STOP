@@ -85,10 +85,10 @@ assert.ok(gameHtml.indexOf('src="./global-api.js"') < gameHtml.indexOf('src="./g
 assert.ok(renderer.includes("getContext('webgl'") || renderer.includes('getContext("webgl"'), 'The new game must use WebGL.');
 assert.deepEqual(Array.from(laneMath.districtSequence), ['neon-city','industrial','skyline'], 'World 2.0 must expose all three districts in order.');
 assert.equal(laneMath.districtAt(0), 'neon-city', 'A new run must begin in Neon City.');
-assert.equal(laneMath.districtAt(47.99), 'neon-city', 'Neon City must remain active until its district interval ends.');
-assert.equal(laneMath.districtAt(48), 'industrial', 'The run must transition into the Industrial District.');
-assert.equal(laneMath.districtAt(96), 'skyline', 'The run must transition into the Skyline District.');
-assert.equal(laneMath.districtAt(144), 'neon-city', 'The district route must loop predictably.');
+assert.equal(laneMath.districtAt(41.99), 'neon-city', 'Neon City must remain active until its district interval ends.');
+assert.equal(laneMath.districtAt(42), 'industrial', 'The run must transition into the Industrial District.');
+assert.equal(laneMath.districtAt(84), 'skyline', 'The run must transition into the Skyline District.');
+assert.equal(laneMath.districtAt(126), 'neon-city', 'The district route must loop predictably.');
 assert.ok(renderer.includes('function drawAmbientTraffic') && renderer.includes('function drawWeather'), 'World 2.0 must animate side-road traffic and district weather.');
 assert.ok(renderer.includes('function scrollWorldZ') && renderer.includes('drawWorld(seconds,frame.speed||13)'), 'World scenery must scroll with the runner speed.');
 assert.ok(renderer.includes('uFogColor') && renderer.includes('smoothstep(30.0,98.0,vFogDepth)'), 'The 3D renderer must blend distant scenery with atmospheric fog.');
