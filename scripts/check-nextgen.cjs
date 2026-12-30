@@ -94,6 +94,12 @@ assert.ok(renderer.includes('function scrollWorldZ') && renderer.includes('drawW
 assert.ok(renderer.includes('uFogColor') && renderer.includes('smoothstep(30.0,98.0,vFogDepth)'), 'The 3D renderer must blend distant scenery with atmospheric fog.');
 assert.ok(renderer.includes("add('crane'") && renderer.includes("add('skybridge'") && renderer.includes("add('container'"), 'The districts must include signature architectural landmarks.');
 assert.ok(game.includes('function currentDistrict()') && game.includes('district:currentDistrict()'), 'The game controller must supply a deterministic district to the renderer.');
+assert.equal((game.match(/district:currentDistrict\(\)/g)||[]).length, 5, 'Every 3D render state must use the current district.');
+assert.ok(i18n.includes("['INDUSTRIEGEBIET','INDUSTRIAL DISTRICT','ZONE INDUSTRIELLE']"), 'Industrial District must be localized in DE/EN/FR.');
+assert.ok(i18n.includes("['SKYLINE-VIERTEL','SKYLINE DISTRICT','QUARTIER DES TOURS']"), 'Skyline District must be localized in DE/EN/FR.');
+assert.ok(i18n.includes("['NEON CITY ERREICHT','ENTERING NEON CITY','ENTRÉE DANS NEON CITY']"), 'Neon City entry feedback must be localized.');
+assert.ok(renderer.includes("matches?0.68:1") && renderer.includes("quality<.72?1:2"), 'The renderer must reduce pixel ratio and ambient details on smaller screens.');
+
 
 const rendererSandbox = { window: {} };
 vm.runInNewContext(renderer, rendererSandbox);
