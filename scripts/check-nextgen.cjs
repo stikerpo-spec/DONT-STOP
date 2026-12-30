@@ -18,22 +18,23 @@ const i18n = read('i18n.js');
 const pkg = require('../package.json');
 const androidWorkflow = read('.github/workflows/android-build.yml');
 const windowsWorkflow = read('.github/workflows/windows-installer.yml');
-assert.ok(windowsWorkflow.includes('branches: [main, feature/next-gen-3d-online-game]'), 'Windows preview workflow must run on the next-gen branch.');
-assert.ok(windowsWorkflow.includes("if: github.ref == 'refs/heads/feature/next-gen-3d-online-game'"), 'Windows preview artifact must be isolated to the feature branch.');
+assert.ok(windowsWorkflow.includes('feature/world-2.0-1.5.0'), 'Windows preview workflow must run on the World 2.0 branch.');
+assert.ok(windowsWorkflow.includes("if: github.ref != 'refs/heads/main'"), 'Windows preview artifact must be isolated from production.');
 assert.ok(windowsWorkflow.includes('DONT-STOP-Windows-Preview-'), 'Windows feature branch must upload a separate preview artifact.');
 assert.ok(windowsWorkflow.includes("if: github.ref == 'refs/heads/main'"), 'Windows production release must remain main-only.');
 for (const workflow of [androidWorkflow,windowsWorkflow]) {
   assert.ok(workflow.includes('group: ${{ github.workflow }}-${{ github.ref }}'), 'Build workflows must group runs by workflow and branch.');
   assert.ok(workflow.includes('cancel-in-progress: true'), 'Superseded builds on a branch must be cancelled.');
 }
-assert.ok(androidWorkflow.includes("if: github.ref == 'refs/heads/feature/next-gen-3d-online-game'"), 'Android preview signing must be restricted to the feature branch.');
+assert.ok(androidWorkflow.includes("if: github.ref != 'refs/heads/main'"), 'Android preview signing must be restricted to feature branches.');
 assert.ok(androidWorkflow.includes("config.appId = config.appId + '.preview'") && androidWorkflow.includes("config.appId !== 'com.stikerpo.dontstop'"), 'Android preview must append an isolated suffix to the existing production package ID.');
 assert.ok(pkg.build.appId === 'com.stikerpo.dontstop.desktop', 'The committed Windows app ID must remain the production identity.');
 assert.ok(windowsWorkflow.includes("$package.build.appId = $package.build.appId + '.preview'") && windowsWorkflow.includes('DON\'T STOP Preview'), 'Windows preview must use an isolated app ID and product name.');
 assert.ok(androidWorkflow.includes("channel: '${channel}'") && windowsWorkflow.includes("channel: '$channel'"), 'Both workflows must mark preview builds in build metadata.');
 assert.ok(update.includes("build.channel === 'preview'") && update.includes("if (!isNative() || build.channel === 'preview') return;"), 'Preview builds must not offer production-app updates.');
 const releaseManifest = JSON.parse(read('update-manifest.json'));
-assert.equal(releaseManifest.androidUpdateAvailable, false, 'Android production updates must stay disabled until a signed v1.4.1 APK is published.');
+assert.equal(releaseManifest.androidUpdateAvailable, false, 'Android production updates must stay disabled until the signed v1.5.0 APK is published.');
+assert.equal(releaseManifest.version, '1.5.0', 'The World 2.0 update manifest must match package version 1.5.0.');
 assert.ok(update.includes('isAndroidNative()&&latest.androidUpdateAvailable===false'), 'The Android updater must respect the production release gate.');
 assert.ok(androidWorkflow.includes('dump badging') && androidWorkflow.includes("com.stikerpo.dontstop.preview") && androidWorkflow.includes("assets/public/build-info.js"), 'Android preview must verify its package ID and preview channel inside the signed APK.');
 assert.ok(windowsWorkflow.includes('Smoke test isolated Windows preview installer') && windowsWorkflow.includes('resources/app.asar') && windowsWorkflow.includes("'/S'"), 'Windows preview must be silently installed and its packaged app bundle verified in CI.');
@@ -64,7 +65,7 @@ assert.ok(!androidWorkflow.includes('SIGNING_STORE_PASSWORD: dontstop-dev-2026')
 
 
 
-assert.equal(pkg.version, '1.4.2', 'The next-gen package version must be 1.4.2.');
+assert.equal(pkg.version, '1.5.0', 'The World 2.0 package version must be 1.5.0.');
 for (const file of ['game-3d.html','game-3d.js','game-3d-renderer.js','online-realtime.js','story.html','story.js','online.html','online.js']) {
   assert.ok(pkg.build.files.includes(file), 'Windows build must package '+file);
 }
@@ -82,6 +83,18 @@ assert.ok(gameHtml.includes('id="world3d"'), 'The 3D canvas is missing.');
 assert.ok(gameHtml.includes('src="./game-3d-renderer.js"') && gameHtml.includes('src="./game-3d.js"'), 'The 3D renderer and game controller must load.');
 assert.ok(gameHtml.indexOf('src="./global-api.js"') < gameHtml.indexOf('src="./game-3d.js"'), 'Global API must load before the 3D controller.');
 assert.ok(renderer.includes("getContext('webgl'") || renderer.includes('getContext("webgl"'), 'The new game must use WebGL.');
+assert.deepEqual(Array.from(laneMath.districtSequence), ['neon-city','industrial','skyline'], 'World 2.0 must expose all three districts in order.');
+assert.equal(laneMath.districtAt(0), 'neon-city', 'A new run must begin in Neon City.');
+assert.equal(laneMath.districtAt(47.99), 'neon-city', 'Neon City must remain active until its district interval ends.');
+assert.equal(laneMath.districtAt(48), 'industrial', 'The run must transition into the Industrial District.');
+assert.equal(laneMath.districtAt(96), 'skyline', 'The run must transition into the Skyline District.');
+assert.equal(laneMath.districtAt(144), 'neon-city', 'The district route must loop predictably.');
+assert.ok(renderer.includes('function drawAmbientTraffic') && renderer.includes('function drawWeather'), 'World 2.0 must animate side-road traffic and district weather.');
+assert.ok(renderer.includes('function scrollWorldZ') && renderer.includes('drawWorld(seconds,frame.speed||13)'), 'World scenery must scroll with the runner speed.');
+assert.ok(renderer.includes('uFogColor') && renderer.includes('smoothstep(30.0,98.0,vFogDepth)'), 'The 3D renderer must blend distant scenery with atmospheric fog.');
+assert.ok(renderer.includes("add('crane'") && renderer.includes("add('skybridge'") && renderer.includes("add('container'"), 'The districts must include signature architectural landmarks.');
+assert.ok(game.includes('function currentDistrict()') && game.includes('district:currentDistrict()'), 'The game controller must supply a deterministic district to the renderer.');
+
 const rendererSandbox = { window: {} };
 vm.runInNewContext(renderer, rendererSandbox);
 const laneMath = rendererSandbox.window.DontStop3DRenderer;
