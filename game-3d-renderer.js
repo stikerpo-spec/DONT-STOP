@@ -249,7 +249,7 @@
       for(const z of [-25,-78])add('gateway',{x:0,y:0,z,w:10.1,h:5.2,d:.32,color:accent,secondary});
     }
     function scrollWorldZ(baseZ,seconds,speed){
-      const offset=(Math.max(0,seconds)*Math.max(8,Number(speed)||13)*.30)%WORLD_LOOP_LENGTH;
+      const offset=(Math.max(0,seconds)*Math.max(8,Number(speed)||13)*.38)%WORLD_LOOP_LENGTH;
       return ((baseZ+offset+WORLD_LOOP_LENGTH*4)%WORLD_LOOP_LENGTH)-WORLD_LOOP_LENGTH;
     }
     function drawWorld(seconds,speed){
@@ -275,7 +275,7 @@
           drawMesh('box',item.x,item.y-item.h*.32,z+.145,item.w*.66,.055,.035,item.accent,0,0,0,.5);
         }else if(item.kind==='container'){
           drawMesh('box',item.x,item.y,z,item.w,item.h,item.d,item.color);
-          for(let rib=quality<.72?-2:-2;rib<=(quality<.72?2:2);rib+=quality<.72?2:1)drawMesh('box',item.x+rib*.32,item.y,z+item.d*.505,.045,item.h*.9,.035,mixColor(item.color,[.86,.89,.92],.36));
+          const ribStep=quality<.72?2:1;for(let rib=-2;rib<=2;rib+=ribStep)drawMesh('box',item.x+rib*.32,item.y,z+item.d*.505,.045,item.h*.9,.035,mixColor(item.color,[.86,.89,.92],.36));
         }else if(item.kind==='crane'){
           drawMesh('box',item.x,item.y+item.h*.5,z,item.w,item.h,item.d,item.color);
           drawMesh('box',item.x-item.h*.44,item.y+item.h*.92,z,item.h*.95,.25,.35,activeDistrict.secondary);
