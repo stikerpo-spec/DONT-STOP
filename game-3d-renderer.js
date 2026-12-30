@@ -17,6 +17,18 @@
     volcano: { sky:[0.24,0.045,0.035], road:[0.15,0.065,0.055], neon:[1,0.30,0.12], buildings:[[0.25,0.10,0.10],[0.35,0.11,0.07],[0.20,0.08,0.12],[0.38,0.17,0.10]], accent:[1,0.27,0.08] }
   };
 
+
+  const DISTRICTS = {
+    'neon-city': { label:'NEON CITY', accent:[0.12,0.86,1], secondary:[0.58,0.36,1], ground:[0.045,0.09,0.16] },
+    industrial:  { label:'INDUSTRIAL DISTRICT', accent:[1,0.48,0.16], secondary:[0.93,0.72,0.38], ground:[0.12,0.105,0.095] },
+    skyline:     { label:'SKYLINE DISTRICT', accent:[0.36,0.82,1], secondary:[0.63,0.48,1], ground:[0.055,0.10,0.18] }
+  };
+  const DISTRICT_SEQUENCE = ['neon-city','industrial','skyline'];
+  const DISTRICT_DURATION = 48;
+  const WORLD_LOOP_LENGTH = 108;
+  const districtAt = seconds => DISTRICT_SEQUENCE[Math.floor(Math.max(0,Number(seconds)||0)/DISTRICT_DURATION)%DISTRICT_SEQUENCE.length];
+  const mixColor = (a,b,t) => a.map((v,i)=>v*(1-t)+b[i]*t);
+
   function identity() { return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]); }
   function multiply(a,b) {
     const out = new Float32Array(16);
@@ -116,9 +128,9 @@
   }
   function createProgram(gl) {
     const vertex=compile(gl,gl.VERTEX_SHADER,
-      "attribute vec3 aPosition;attribute vec3 aNormal;uniform mat4 uModel;uniform mat4 uView;uniform mat4 uProjection;varying vec3 vNormal;void main(){vNormal=mat3(uModel)*aNormal;gl_Position=uProjection*uView*uModel*vec4(aPosition,1.0);}");
+      "attribute vec3 aPosition;attribute vec3 aNormal;uniform mat4 uModel;uniform mat4 uView;uniform mat4 uProjection;varying vec3 vNormal;varying float vFogDepth;void main(){vec4 viewPosition=uView*uModel*vec4(aPosition,1.0);vNormal=mat3(uModel)*aNormal;vFogDepth=max(0.0,-viewPosition.z);gl_Position=uProjection*viewPosition;}");
     const fragment=compile(gl,gl.FRAGMENT_SHADER,
-      "precision mediump float;uniform vec3 uColor;uniform float uGlow;varying vec3 vNormal;void main(){vec3 normal=normalize(vNormal);float light=max(dot(normal,normalize(vec3(-0.35,0.82,0.44))),0.0);float shade=0.48+light*0.62;vec3 color=uColor*shade+uColor*uGlow;gl_FragColor=vec4(color,1.0);}");
+      "precision mediump float;uniform vec3 uColor;uniform vec3 uFogColor;uniform float uGlow;varying vec3 vNormal;varying float vFogDepth;void main(){vec3 normal=normalize(vNormal);float light=max(dot(normal,normalize(vec3(-0.35,0.82,0.44))),0.0);float shade=0.44+light*0.68;vec3 lit=uColor*shade+uColor*uGlow;float fog=smoothstep(30.0,98.0,vFogDepth);vec3 color=mix(lit,uFogColor,fog*0.78);gl_FragColor=vec4(color,1.0);}");
     const program=gl.createProgram();if(!program)throw new Error("Unable to create WebGL program.");
     gl.attachShader(program,vertex);gl.attachShader(program,fragment);gl.linkProgram(program);
     if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program)||"Program linking failed.");
@@ -133,7 +145,7 @@
       position:gl.getAttribLocation(program,"aPosition"),normal:gl.getAttribLocation(program,"aNormal"),
       model:gl.getUniformLocation(program,"uModel"),view:gl.getUniformLocation(program,"uView"),
       projection:gl.getUniformLocation(program,"uProjection"),color:gl.getUniformLocation(program,"uColor"),
-      glow:gl.getUniformLocation(program,"uGlow")
+      glow:gl.getUniformLocation(program,"uGlow"),fogColor:gl.getUniformLocation(program,"uFogColor")
     };
     gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);
     const geometries={box:boxGeometry(),sphere:sphereGeometry(),torus:torusGeometry(),cone:coneGeometry()};
@@ -146,9 +158,10 @@
       buffers[name]={position,normal,index,count:geo.indices.length};
     }
 
-    let width=1,height=1,dpr=1,currentWorld="",worldObjects=[];
+    let width=1,height=1,dpr=1,currentWorld="",currentDistrict="",worldObjects=[];
     let activePalette=palettes.city;
-    let quality=1;
+    let activeDistrict=DISTRICTS['neon-city'];
+    let quality=window.matchMedia?.('(max-width: 700px)')?.matches?0.82:1;
     function resize(){
       dpr=Math.min(window.devicePixelRatio||1,quality>0.8?1.6:1.15);
       const w=Math.max(1,Math.floor(canvas.clientWidth*dpr)),h=Math.max(1,Math.floor(canvas.clientHeight*dpr));
@@ -165,53 +178,182 @@
       gl.drawElements(gl.TRIANGLES,b.count,gl.UNSIGNED_SHORT,0);
     }
     function seeded(seed){let s=seed>>>0;return ()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
-    function buildWorld(world){
-      if(currentWorld===world)return;
-      currentWorld=world;activePalette=palettes[world]||palettes.city;worldObjects=[];
-      const rand=seeded(world.split("").reduce((a,c)=>a+c.charCodeAt(0),1729));
-      const colors=activePalette.buildings;
-      for(let side of [-1,1]){
-        for(let i=0;i<18;i++){
-          const z=-i*5.7-3-rand()*2,x=side*(7.8+rand()*5.4),h=4+rand()*15,w=2.2+rand()*2.2,d=2.2+rand()*2.0;
-          const color=colors[Math.floor(rand()*colors.length)];
-          worldObjects.push({kind:"building",x,y:h/2-0.18,z,w,h,d,color});
-          if(i%2===0){
-            for(let row=0;row<Math.min(5,Math.floor(h/2.5));row++){
-              const windowColor=rand()>0.5?[0.25,0.68,0.92]:[0.95,0.62,0.25];
-              worldObjects.push({kind:"window",x:x-side*(w*.18),y:0.65+row*1.35,z:z+d*.51,w:.18,h:.42,d:.04,color:windowColor});
-              worldObjects.push({kind:"window",x:x+side*(w*.18),y:0.65+row*1.35,z:z+d*.51,w:.18,h:.42,d:.04,color:windowColor});
+
+    function buildWorld(world,district='neon-city'){
+      if(currentWorld===world&&currentDistrict===district)return;
+      currentWorld=world;currentDistrict=district;
+      const base=palettes[world]||palettes.city;
+      activeDistrict=DISTRICTS[district]||DISTRICTS['neon-city'];
+      activePalette={...base,neon:mixColor(base.neon,activeDistrict.accent,.66),accent:activeDistrict.accent,road:mixColor(base.road,activeDistrict.ground,.34)};
+      worldObjects=[];
+      const rand=seeded((world+':'+district).split("").reduce((a,c)=>a+c.charCodeAt(0),1729));
+      const colors=activePalette.buildings,accent=activeDistrict.accent,secondary=activeDistrict.secondary;
+      const industrial=district==='industrial',skyline=district==='skyline';
+      const add=(kind,props)=>worldObjects.push({kind,...props});
+      for(const side of [-1,1]){
+        for(let i=0;i<17;i++){
+          const z=-i*6.25-4-rand()*1.4;
+          const h=industrial?4.8+rand()*4.8:skyline?12+rand()*16:6+rand()*15;
+          const w=industrial?3.2+rand()*2.6:skyline?2.25+rand()*2.0:2.4+rand()*2.4;
+          const d=industrial?4.0+rand()*2.0:3.0+rand()*2.2;
+          const x=side*(8.0+rand()*3.3),color=colors[Math.floor(rand()*colors.length)];
+          add('building',{x,y:h/2-.16,z,w,h,d,color,side});
+          add('roof',{x,y:h-.02,z,w:w+.12,d:d+.12,color:mixColor(color,[.28,.38,.50],.25)});
+          if(skyline&&i%3===0){
+            add('antenna',{x:x+side*w*.17,y:h+.55,z,w:.10,h:1.25,d:.10,color:accent});
+            add('roof',{x:x-side*w*.18,y:h+.20,z,w:.55,d:.55,color:secondary});
+          }
+          if(!industrial&&i%2===0){
+            const floors=Math.min(skyline?5:3,Math.max(2,Math.floor(h/3.0)));
+            for(let row=0;row<floors;row++){
+              const windowY=.85+row*(h/(floors+1));
+              for(const column of [-1,1]){
+                const frontX=x+column*w*.19,windowColor=rand()>.42?accent:secondary;
+                add('window',{x:frontX,y:windowY,z:z+d*.505,w:skyline ? .22 : .19,h:skyline ? .72 : .48,d:.045,color:windowColor,phase:rand()*8});
+              }
             }
+          }else if(industrial){
+            for(let row=0;row<2;row++)for(const column of [-1,1]){
+              add('window',{x:x+column*w*.24,y:1.25+row*1.35,z:z+d*.505,w:.28,h:.38,d:.05,color:secondary,phase:rand()*8});
+            }
+          }
+          if(industrial){
+            add('factory-pipe',{x:x+side*w*.30,y:h+.50,z:z-d*.18,w:.32,h:1.25+rand()*.65,d:.32,color:mixColor(color,[.38,.43,.48],.48)});
+            if(i%3===0){
+              add('container',{x:side*(6.4+rand()*.25),y:.82,z:z-2.4,w:2.0,h:1.55,d:3.2,color:rand()>.5?[.72,.27,.12]:[.16,.39,.48]});
+              add('container',{x:side*(6.45+rand()*.25),y:2.40,z:z-2.4,w:2.0,h:1.52,d:3.2,color:rand()>.5?[.16,.34,.42]:[.70,.39,.13]});
+            }
+            if(i%7===1)add('crane',{x:side*10.0,y:0,z:z-1,w:1.0,h:9.0,d:1.0,color:[.28,.34,.39]});
+            if(i%5===0)add('smoke',{x:x+side*.6,y:h+1.6,z,w:.62,h:.70,d:.62,color:[.34,.37,.40],phase:rand()*8});
+          }else if(skyline){
+            if(i%4===0){
+              add('skybridge',{x:0,y:6.4+rand()*2,z:z-2,w:10.8,h:.55,d:.75,color:mixColor(accent,[.30,.42,.58],.55)});
+              add('skybridge-rail',{x:0,y:7.0+rand()*2,z:z-2,w:10.7,h:.12,d:.14,color:secondary});
+            }
+            if(i%3===1)add('billboard',{x:x-side*(w*.15),y:h*.58,z:z+d*.53,w:1.5,h:.85,d:.12,color:secondary,accent});
+          }else{
+            if(i%3===1)add('billboard',{x:x-side*(w*.15),y:2.6,z:z+d*.53,w:1.65,h:.92,d:.12,color:secondary,accent});
+            if(i%4===0)add('tree',{x:side*(6.25+rand()*.2),y:0,z:z-1,color:[.10,.42,.34]});
+            if(i%5===2)add('awning',{x:x-side*(w*.12),y:1.45,z:z+d*.53,w:1.7,h:.18,d:.7,color:accent});
           }
         }
       }
-      for(let i=0;i<13;i++){
-        const z=-i*8-4;
-        for(let side of [-1,1]){
-          worldObjects.push({kind:"lamp",x:side*5.1,y:2.5,z,w:.16,h:5,d:.16,color:[0.25,0.38,0.52]});
-          worldObjects.push({kind:"lampLight",x:side*5.1,y:5.0,z,w:.5,h:.13,d:.5,color:activePalette.neon});
+      for(let i=0;i<12;i++){
+        const z=-i*8.6-5;
+        for(const side of [-1,1]){
+          add('lamp',{x:side*5.25,y:2.55,z,w:.13,h:5.1,d:.13,color:[.20,.32,.44]});
+          add('lamp-light',{x:side*5.25,y:5.02,z,w:.50,h:.16,d:.50,color:accent,phase:i*.7});
+          if(!industrial&&i%3===0)add('signal',{x:side*4.85,y:0,z:z-2.0,w:.18,h:3.0,d:.18,color:accent,phase:i*.9});
+        }
+      }
+      for(const z of [-25,-78])add('gateway',{x:0,y:0,z,w:10.1,h:5.2,d:.32,color:accent,secondary});
+    }
+    function scrollWorldZ(baseZ,seconds,speed){
+      const offset=(Math.max(0,seconds)*Math.max(8,Number(speed)||13)*.30)%WORLD_LOOP_LENGTH;
+      return ((baseZ+offset+WORLD_LOOP_LENGTH*4)%WORLD_LOOP_LENGTH)-WORLD_LOOP_LENGTH;
+    }
+    function drawWorld(seconds,speed){
+      for(let index=0;index<worldObjects.length;index++){
+        const item=worldObjects[index],z=scrollWorldZ(item.z,seconds,speed);
+        if(z<-99||z>4)continue;
+        if(quality<.72&&item.kind==='window'&&(index%3!==0))continue;
+        if(item.kind==='building')drawMesh('box',item.x,item.y,z,item.w,item.h,item.d,item.color);
+        else if(item.kind==='roof')drawMesh('box',item.x,item.y,z,item.w,.14,item.d,item.color);
+        else if(item.kind==='window'){
+          const pulse=.20+.22*(.5+.5*Math.sin(seconds*1.55+(item.phase||0)));
+          drawMesh('box',item.x,item.y,z,item.w,item.h,item.d,item.color,0,0,0,pulse);
+        }else if(item.kind==='lamp'){
+          drawMesh('box',item.x,item.y,z,item.w,item.h,item.d,item.color);
+          drawMesh('box',item.x+Math.sign(item.x)*.34,item.y+2.35,z,.72,.10,.18,activeDistrict.accent,0,0,-Math.sign(item.x)*.18,.18);
+        }else if(item.kind==='lamp-light'){
+          const pulse=.38+.2*(.5+.5*Math.sin(seconds*2.1+(item.phase||0)));
+          drawMesh('sphere',item.x,item.y,z,item.w,item.h,item.d,item.color,0,0,0,pulse);
+        }else if(item.kind==='billboard'){
+          drawMesh('box',item.x,item.y,z,item.w+.18,item.h+.18,.16,[.035,.055,.10]);
+          const pulse=.22+.28*(.5+.5*Math.sin(seconds*3+(item.x||0)));
+          drawMesh('box',item.x,item.y,z+.10,item.w,item.h,.06,item.color,0,0,0,pulse);
+          drawMesh('box',item.x,item.y-item.h*.32,z+.145,item.w*.66,.055,.035,item.accent,0,0,0,.5);
+        }else if(item.kind==='container'){
+          drawMesh('box',item.x,item.y,z,item.w,item.h,item.d,item.color);
+          for(let rib=-2;rib<=2;rib++)drawMesh('box',item.x+rib*.32,item.y,z+item.d*.505,.045,item.h*.9,.035,mixColor(item.color,[.86,.89,.92],.36));
+        }else if(item.kind==='crane'){
+          drawMesh('box',item.x,item.y+item.h*.5,z,item.w,item.h,item.d,item.color);
+          drawMesh('box',item.x-item.h*.44,item.y+item.h*.92,z,item.h*.95,.25,.35,activeDistrict.secondary);
+          drawMesh('box',item.x+item.h*.02,item.y+item.h*.60,z,.15,item.h*.78,.15,item.color);
+          drawMesh('box',item.x+item.h*.18,item.y+item.h*.34,z,.10,item.h*.34,.10,activeDistrict.secondary);
+        }else if(item.kind==='factory-pipe'){
+          drawMesh('box',item.x,item.y,z,item.w,item.h,item.d,item.color);
+          drawMesh('box',item.x,item.y+item.h*.48,z,item.w*1.35,.15,item.d*1.35,activeDistrict.secondary);
+        }else if(item.kind==='smoke'){
+          const drift=Math.sin(seconds*.45+(item.phase||0))*.28,puff=.8+.12*Math.sin(seconds*1.4+(item.phase||0));
+          drawMesh('sphere',item.x+drift,item.y+Math.sin(seconds*.7+(item.phase||0))*.22,z,item.w*puff,item.h*puff,item.d*puff,item.color,0,0,0,.03);
+        }else if(item.kind==='skybridge'){
+          drawMesh('box',item.x,item.y,z,item.w,item.h,item.d,item.color,0,0,0,.05);
+          drawMesh('box',item.x,item.y-item.h*.70,z,item.w,.10,.12,activeDistrict.secondary,0,0,0,.12);
+        }else if(item.kind==='skybridge-rail'){
+          drawMesh('box',item.x,item.y,z,item.w,item.h,item.d,item.color,0,0,0,.12);
+        }else if(item.kind==='antenna'){
+          drawMesh('box',item.x,item.y,z,item.w,item.h,item.d,item.color);
+          drawMesh('sphere',item.x,item.y+item.h*.56,z,.28,.28,.28,activeDistrict.accent,0,0,0,.65);
+        }else if(item.kind==='awning')drawMesh('box',item.x,item.y,z,item.w,item.h,item.d,item.color,0,0,0,.18);
+        else if(item.kind==='tree'){
+          drawMesh('box',item.x,.85,z,.18,1.7,.18,[.27,.20,.14]);
+          drawMesh('sphere',item.x,2.0,z,.95,1.65,.90,item.color);
+        }else if(item.kind==='gateway'){
+          drawMesh('box',item.x-item.w*.47,item.h*.46,z,.34,item.h,.42,item.color,0,0,0,.35);
+          drawMesh('box',item.x+item.w*.47,item.h*.46,z,.34,item.h,.42,item.color,0,0,0,.35);
+          drawMesh('box',item.x,item.h*.94,z,item.w,.34,.48,item.color,0,0,0,.42);
+          drawMesh('box',item.x,item.h*.94+.22,z+.26,item.w*.52,.14,.08,item.secondary,0,0,0,.7);
+        }else if(item.kind==='signal'){
+          drawMesh('box',item.x,1.4,z,item.w,2.8,item.d,[.14,.18,.23]);
+          const phase=Math.floor(seconds*1.4+(item.phase||0))%3;
+          const signalColors=[[1,.18,.18],[1,.68,.12],[.18,.95,.48]];
+          for(let lamp=0;lamp<3;lamp++)drawMesh('sphere',item.x,item.y+2.25-lamp*.62,z+.12,.20,.20,.12,signalColors[lamp],0,0,0,lamp===phase ? .75 : .08);
         }
       }
     }
-    function drawWorld(){
-      for(const item of worldObjects){
-        if(item.kind==="building")drawMesh("box",item.x,item.y,item.z,item.w,item.h,item.d,item.color);
-        else if(item.kind==="window")drawMesh("box",item.x,item.y,item.z,item.w,item.h,item.d,item.color,0,0,0,.38);
-        else if(item.kind==="lamp")drawMesh("box",item.x,item.y,item.z,item.w,item.h,item.d,item.color);
-        else drawMesh("sphere",item.x,item.y,item.z,item.w,item.h,item.d,item.color,0,0,0,.62);
+    function drawRoad(seconds,speed){
+      drawMesh('box',0,-.34,-34,10.2,.30,86,activePalette.road);
+      drawMesh('box',-4.92,-.31,-34,.22,.38,86,activeDistrict.accent,0,0,0,.16);
+      drawMesh('box',4.92,-.31,-34,.22,.38,86,activeDistrict.accent,0,0,0,.16);
+      for(const side of [-1,1]){
+        drawMesh('box',side*5.55,-.39,-34,.95,.22,86,activeDistrict.ground);
+        drawMesh('box',side*6.08,-.28,-34,.10,.22,86,mixColor(activeDistrict.accent,[.5,.58,.68],.55));
+        drawMesh('box',side*7.42,-.36,-34,1.85,.26,86,mixColor(activePalette.road,[.025,.035,.055],.35));
+        drawMesh('box',side*6.42,-.20,-34,.045,.04,86,activeDistrict.secondary,0,0,0,.12);
+      }
+      const offset=(seconds*speed*.38)%5.1;
+      for(const x of [-1.52,1.52])for(let i=0;i<15;i++){
+        const z=-i*5.1+offset-2.0;
+        drawMesh('box',x,-.175,z,.065,.035,2.4,[.70,.79,.88],0,0,0,.08);
+      }
+      const crossing=(seconds*speed*.25)%24;
+      for(let bar=0;bar<7;bar++){
+        const z=-bar*.42-crossing+1;
+        if(z<4&&z>-55)drawMesh('box',(bar-3)*1.24,-.17,z,.82,.035,.24,[.56,.68,.78]);
+      }
+      for(let i=0;i<12;i++){
+        const z=-i*7.2+((seconds*speed*.45)%7.2);
+        drawMesh('box',0,-.18,z,9.7,.045,.10,activeDistrict.accent,0,0,0,.10);
       }
     }
-    function drawRoad(now,speed){
-      drawMesh("box",0,-.34,-34,9.3,.28,82,activePalette.road);
-      drawMesh("box",-4.72,-.34,-34,.22,.33,82,activePalette.neon,0,0,0,.2);
-      drawMesh("box",4.72,-.34,-34,.22,.33,82,activePalette.neon,0,0,0,.2);
-      const offset=(now*speed*.38)%5.1;
-      for(const x of [-1.52,1.52]){
-        for(let i=0;i<15;i++){
-          const z=-i*5.1+offset-2.0;
-          drawMesh("box",x,-.175,z,.065,.035,2.4,[0.58,0.71,0.80],0,0,0,.10);
-        }
+    function drawAmbientTraffic(seconds,speed){
+      for(const side of [-1,1])for(let i=0;i<2;i++){
+        const travel=(seconds*speed*.48+i*37+(side>0?16:0))%92;
+        let z=-travel;if(z>-5)z-=92;
+        drawCar(side*(6.65+(i%2)*.24),z,i+(side>0?2:0));
       }
-      drawMesh("box",0,-.18,7.0,9.5,.06,.22,activePalette.neon,0,0,0,.25);
+    }
+    function drawWeather(seconds,speed,district){
+      if(district==='skyline')return;
+      const count=quality<.72?8:quality<.9?13:20,isIndustrial=district==='industrial';
+      for(let i=0;i<count;i++){
+        const x=((i*37.7)%16.4)-8.2;
+        const y=isIndustrial?1.8+((i*17)%42)/10:2.8+((i*13)%48)/10;
+        const travel=(i*19.4+seconds*speed*(isIndustrial ? .42 : .82))%82,z=-travel;
+        const tint=isIndustrial?[.88,.53,.26]:[.46,.78,.95];
+        drawMesh('box',x,y,z,isIndustrial ? .045 : .025,isIndustrial ? .045 : .025,isIndustrial ? .48 : 1.12,tint,.18,0,.10,isIndustrial ? .06 : .22);
+      }
     }
     function drawRunner(x,z,jump,now,color=[0.1,0.85,0.95],scaleFactor=1,ghost=false){
       const s=clamp(Number(scaleFactor)||1,.72,1.12);
@@ -311,15 +453,22 @@
       }
     }
     function render(frame){
-      const world=frame.world||"city";buildWorld(world);resize();
+      const world=frame.world||"city";
+      const district=frame.district||districtAt(frame.time||0);
+      buildWorld(world,district);resize();
       gl.clearColor(activePalette.sky[0],activePalette.sky[1],activePalette.sky[2],1);
       gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       const seconds=frame.time||0,aspect=width/Math.max(1,height);
       const projection=perspective(Math.PI/3.15,aspect,.1,135);
       const targetX=lanePosition(frame.lane)*.10;
-      const view=lookAt([targetX,4.35,8.0],[targetX*.25,1.2,-17],[0,1,0]);
+      const cameraSway=Math.sin(seconds*.68)*.045;
+      const view=lookAt([targetX+cameraSway,4.35,8.0],[targetX*.25+cameraSway*.3,1.2,-17],[0,1,0]);
       gl.uniformMatrix4fv(loc.view,false,view);gl.uniformMatrix4fv(loc.projection,false,projection);
-      drawWorld();drawRoad(seconds,frame.speed||13);
+      gl.uniform3fv(loc.fogColor,activePalette.sky);
+      drawRoad(seconds,frame.speed||13);
+      drawWorld(seconds,frame.speed||13);
+      drawAmbientTraffic(seconds,frame.speed||13);
+      drawWeather(seconds,frame.speed||13,district);
       drawWorldObjects(frame.objects||[],seconds);
       for(const player of frame.remotePlayers||[]){
         const laneX=lanePosition(player.lane);
@@ -335,5 +484,5 @@
     return {render,resize,setQuality,destroy,get size(){return {width,height};}};
   }
 
-  window.DontStop3DRenderer={create,palettes,laneIndex,lanePosition};
+  window.DontStop3DRenderer={create,palettes,districts:DISTRICTS,districtSequence:DISTRICT_SEQUENCE,districtAt,laneIndex,lanePosition};
 })();
