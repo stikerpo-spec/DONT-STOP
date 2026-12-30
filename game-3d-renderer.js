@@ -223,7 +223,7 @@
               add('container',{x:side*(9.2+rand()*.25),y:.82,z:z+2.6,w:2.0,h:1.55,d:3.2,color:rand()>.5?[.72,.27,.12]:[.16,.39,.48]});
               add('container',{x:side*(9.25+rand()*.25),y:2.40,z:z+2.6,w:2.0,h:1.52,d:3.2,color:rand()>.5?[.16,.34,.42]:[.70,.39,.13]});
             }
-            if(i%7===1)add('crane',{x:side*10.0,y:0,z:z-1,w:1.0,h:9.0,d:1.0,color:[.28,.34,.39]});
+            if(i%7===1)add('crane',{x:side*10.0,y:0,z:z-1,w:1.0,h:9.0,d:1.0,color:[.28,.34,.39],side});
             if(i%5===0)add('smoke',{x:x+side*.6,y:h+1.6,z,w:.62,h:.70,d:.62,color:[.34,.37,.40],phase:rand()*8});
           }else if(skyline){
             if(i%4===0){
@@ -278,7 +278,7 @@
           const ribStep=quality<.72?2:1;for(let rib=-2;rib<=2;rib+=ribStep)drawMesh('box',item.x+rib*.32,item.y,z+item.d*.505,.045,item.h*.9,.035,mixColor(item.color,[.86,.89,.92],.36));
         }else if(item.kind==='crane'){
           drawMesh('box',item.x,item.y+item.h*.5,z,item.w,item.h,item.d,item.color);
-          drawMesh('box',item.x-item.h*.44,item.y+item.h*.92,z,item.h*.95,.25,.35,activeDistrict.secondary);
+          drawMesh('box',item.x-item.side*item.h*.44,item.y+item.h*.92,z,item.h*.95,.25,.35,activeDistrict.secondary);
           drawMesh('box',item.x+item.h*.02,item.y+item.h*.60,z,.15,item.h*.78,.15,item.color);
           drawMesh('box',item.x+item.h*.18,item.y+item.h*.34,z,.10,item.h*.34,.10,activeDistrict.secondary);
         }else if(item.kind==='factory-pipe'){
