@@ -10,7 +10,8 @@
     "A procedural environment overhaul adds distinctive architecture, factory facilities, stacked shipping containers, cranes, glass towers, rooftop details, skybridges and illuminated gateways.",
     "The scenery now scrolls with the run, with ambient side-road traffic, animated windows and signs, traffic lights, rain and industrial dust.",
     "Roads now include raised sidewalks, curbs, service lanes, reflective lane markers and animated crossing details.",
-    "Distance fog, camera sway and mobile-aware rendering quality improve depth and performance while preserving the original gameplay controls and save data."
+    "Distance fog, camera sway and mobile-aware rendering quality improve depth and performance while preserving the original gameplay controls and save data.",
+    "Each district now has its own road markings, with neon edge lights, industrial safety striping and Skyline light lanes; distant scenery and mobile detail levels are optimized for smoother rendering."
   ],
   "categories": [
     {
@@ -30,7 +31,8 @@
             "Neon City erhält beleuchtete Hochhäuser, Leuchtreklamen, Geschäfte, Bäume, animierte Fenster und leuchtende Stadttore.",
             "Der Industrial District bietet Fabriken, Rohre, gestapelte Container, Kräne, aufsteigenden Rauch und warme Wettereffekte.",
             "Der Skyline District ergänzt Glastürme, Dachantennen, Hochbrücken und eine kühle blaue Skyline-Atmosphäre.",
-            "Alle Gebiete behalten die ausgewählte Welt-Farbpalette und das Thema der Story-Kapitel bei."
+            "Alle Gebiete behalten die ausgewählte Welt-Farbpalette und das Thema der Story-Kapitel bei.",
+            "Jeder Stadtteil erhält eigene Straßenmarkierungen: Neon-Lichtstreifen, gelbe Industriesicherheitsmarkierungen und futuristische Lichtspuren im Skyline-Viertel."
           ]
         },
         "en": {
@@ -40,7 +42,8 @@
             "Neon City adds illuminated high-rises, storefront signs, trees, animated windows and glowing entry gates.",
             "Industrial District adds factories, pipes, stacked shipping containers, cranes, drifting smoke and warm weather particles.",
             "Skyline District adds glass towers, rooftop antennas, elevated skybridges and a cool blue skyline atmosphere.",
-            "All districts preserve the current selected world palette and story chapter theme."
+            "All districts preserve the current selected world palette and story chapter theme.",
+            "Each district has its own road markings: neon light strips, industrial safety markings and futuristic light lanes in Skyline."
           ]
         },
         "fr": {
@@ -50,7 +53,8 @@
             "Neon City propose des gratte-ciel illuminés, des enseignes, des commerces, des arbres, des fenêtres animées et des portails lumineux.",
             "Le quartier industriel ajoute des usines, des tuyaux, des conteneurs empilés, des grues, de la fumée et des effets météorologiques chauds.",
             "Le quartier des tours propose des immeubles de verre, des antennes sur les toits, des passerelles aériennes et une atmosphère bleutée.",
-            "Tous les quartiers conservent la palette du monde sélectionné et le thème du chapitre de l’histoire."
+            "Tous les quartiers conservent la palette du monde sélectionné et le thème du chapitre de l’histoire.",
+            "Chaque quartier possède son propre marquage routier : bandes lumineuses néon, marquages de sécurité industriels et voies lumineuses futuristes dans Skyline."
           ]
         }
       }
@@ -72,7 +76,8 @@
             "Gebäude, Fenster, Straßenobjekte und Stadttore bewegen sich passend zum Tempo und laufen sauber in Schleifen weiter.",
             "Neue Fahrzeuge auf Nebenstraßen, Service-Spuren, Gehwege, erhöhte Bordsteine, reflektierende Spurmarkierungen und Übergänge.",
             "Animierte Reklamen, Ampeln und Fenster beleben die Umgebung, ohne die Kollisionsregeln der Hindernisse zu verändern.",
-            "Je nach Stadtteil sorgen Regen und industrieller Staub für zusätzliche Bewegung."
+            "Je nach Stadtteil sorgen Regen und industrieller Staub für zusätzliche Bewegung.",
+            "Die Straßenoptik passt sich dem Stadtteil an und nutzt eigene Markierungen statt überall dieselben Streifen zu wiederholen."
           ]
         },
         "en": {
@@ -82,7 +87,8 @@
             "Buildings, windows, street furniture and gateways scroll and loop with the run speed.",
             "Added side-road traffic, service lanes, sidewalks, raised curbs, reflective lane markings and crossings.",
             "Animated signs, traffic lights and windows add life without changing obstacle collision rules.",
-            "District-aware rain and industrial dust add environmental motion."
+            "District-aware rain and industrial dust add environmental motion.",
+            "Road styling changes with the district and uses dedicated markings instead of repeating the same pattern everywhere."
           ]
         },
         "fr": {
@@ -92,7 +98,8 @@
             "Les bâtiments, fenêtres, éléments de rue et portails défilent et bouclent selon la vitesse de course.",
             "Ajout de trafic sur les voies latérales, de voies de service, de trottoirs, de bordures surélevées, de marquages réfléchissants et de passages.",
             "Les enseignes, feux et fenêtres animés donnent vie au décor sans modifier les règles de collision.",
-            "La pluie et la poussière industrielle ajoutent des effets de mouvement selon le quartier."
+            "La pluie et la poussière industrielle ajoutent des effets de mouvement selon le quartier.",
+            "Le style de la route change selon le quartier avec des marquages dédiés au lieu de répéter le même motif partout."
           ]
         }
       }
@@ -112,7 +119,8 @@
           "details": [
             "Entfernungsnebel lässt weit entfernte Gebäude harmonisch in die Atmosphäre der ausgewählten Welt übergehen.",
             "Mobilgeräte erhalten angepasste Detailstufen und begrenzte Pixeldichten, um die Grafikleistung zu kontrollieren.",
-            "Bestehende Spurpositionen, Hindernisobjekte, Kollisionslogik, Fortschritt, Upgrades und Spielstände bleiben unverändert."
+            "Bestehende Spurpositionen, Hindernisobjekte, Kollisionslogik, Fortschritt, Upgrades und Spielstände bleiben unverändert.",
+            "Entfernte Fassaden behalten ihre Silhouette, während kleine Fenster-, Reklame- und Lichtelemente früh ausgeblendet werden."
           ]
         },
         "en": {
@@ -121,7 +129,8 @@
           "details": [
             "Distance fog blends distant buildings into the selected world atmosphere.",
             "Mobile-aware detail and pixel-ratio limits help control rendering cost.",
-            "Existing lane positions, obstacle objects, collision logic, progression, upgrades and saved runs remain unchanged."
+            "Existing lane positions, obstacle objects, collision logic, progression, upgrades and saved runs remain unchanged.",
+            "Distant buildings keep their silhouettes while small window, billboard and light details are culled earlier."
           ]
         },
         "fr": {
@@ -130,7 +139,8 @@
           "details": [
             "Le brouillard de distance fond les bâtiments éloignés dans l’atmosphère du monde sélectionné.",
             "Le niveau de détail et la densité de pixels sont adaptés aux appareils mobiles pour maîtriser le coût du rendu.",
-            "Les voies, obstacles, collisions, progression, améliorations et sauvegardes existants restent inchangés."
+            "Les voies, obstacles, collisions, progression, améliorations et sauvegardes existants restent inchangés.",
+            "Les bâtiments éloignés conservent leur silhouette tandis que les petits détails des fenêtres, enseignes et lumières sont masqués plus tôt."
           ]
         }
       }
