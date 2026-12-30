@@ -9,6 +9,11 @@
   // Each row is: original German text, English text, French text.
   // German text is also the fallback source for older game content.
   const rows = [
+    ['EINFAHRT INS SKYLINE-VIERTEL','ENTERING SKYLINE DISTRICT','ENTRÉE DANS LE QUARTIER DES TOURS'],
+    ['EINFAHRT IN DAS INDUSTRIEGEBIET','ENTERING INDUSTRIAL DISTRICT','ENTRÉE DANS LA ZONE INDUSTRIELLE'],
+    ['ENTERING NEON CITY','ENTERING NEON CITY','ENTRÉE DANS NEON CITY'],
+    ['SKYLINE-VIERTEL','SKYLINE DISTRICT','QUARTIER DES TOURS'],
+    ['INDUSTRIEGEBIET','INDUSTRIAL DISTRICT','ZONE INDUSTRIELLE'],
     ['⚙ SETTINGS','⚙ SETTINGS','⚙ PARAMÈTRES'],
     ['DISCORD BEITRETEN','JOIN DISCORD','REJOINDRE DISCORD'],
     ['Hauptmenü','Main menu','Menu principal'],
@@ -354,7 +359,7 @@
     ['SPEED DEMON','SPEED DEMON','DÉMON DE VITESSE'],
     ['PRESTIGE MASTER','PRESTIGE MASTER','MAÎTRE DU PRESTIGE'],
     ['THE IMPOSSIBLE','THE IMPOSSIBLE','L’IMPOSSIBLE'],
-    ['NEON CITY','NEON CITY','NEON CITY'],
+    ['NEON CITY','NEON CITY','VILLE NÉON'],
     ['LANGUAGES & SETTINGS','LANGUAGES & SETTINGS','LANGUES ET PARAMÈTRES'],
     ['DON’T STOP now supports English, German and French across the game.','DON’T STOP now supports English, German and French across the game.','DON’T STOP prend désormais en charge l’anglais, l’allemand et le français dans tout le jeu.'],
     ['English is now the default language for new players.','English is now the default language for new players.','L’anglais est désormais la langue par défaut pour les nouveaux joueurs.'],
