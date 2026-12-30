@@ -75,6 +75,9 @@ for (const file of ['game-3d-renderer.js','online-realtime.js','game-3d.js','sto
 const homeHtml = read('index.html');
 assert.equal((homeHtml.match(/<section class="release-notes-panel" data-release-notes/g) || []).length, 2, 'The app and website home screens must both show the built-in release history.');
 assert.ok(homeHtml.includes('const RELEASE_NOTE_HISTORY =') && homeHtml.includes('"version":"1.5.0"') && homeHtml.includes('"version":"1.4.2"') && homeHtml.includes('"version":"1.3.34"'), 'The release history must show the latest and older versions.');
+assert.ok(homeHtml.indexOf('"version":"1.5.0"') < homeHtml.indexOf('"version":"1.4.2"'), 'The main-menu release history must put v1.5.0 first.');
+assert.equal((homeHtml.match(/"latest":true/g) || []).length, 1, 'Only the current release may carry the latest badge.');
+
 assert.ok(homeHtml.includes('"de":"') && homeHtml.includes('"en":"') && homeHtml.includes('"fr":"'), 'Release history entries must be localized in DE/EN/FR.');
 assert.ok(i18n.includes("node.parentElement?.closest?.('[data-i18n-skip]')"), 'Localized release-note panels must be protected from automatic phrase translation.');
 assert.ok(update.includes('category.localized[language]'), 'The installed-update dialog must support localized release notes.');
@@ -93,6 +96,9 @@ assert.ok(renderer.includes('function drawAmbientTraffic') && renderer.includes(
 assert.ok(renderer.includes('function scrollWorldZ') && renderer.includes('drawWorld(seconds,frame.speed||13)'), 'World scenery must scroll with the runner speed.');
 assert.ok(renderer.includes('uFogColor') && renderer.includes('smoothstep(30.0,98.0,vFogDepth)'), 'The 3D renderer must blend distant scenery with atmospheric fog.');
 assert.ok(renderer.includes("add('crane'") && renderer.includes("add('skybridge'") && renderer.includes("add('container'"), 'The districts must include signature architectural landmarks.');
+assert.ok(renderer.includes("item.x-item.side*item.h*.44") && renderer.includes("color:[.28,.34,.39],side"), 'Industrial crane booms must mirror toward the road on both sides.');
+assert.ok(renderer.includes("drawMesh('box',0,-.34,-48,10.2,.30,112,activePalette.road)"), 'The road must extend to the same distant horizon as the World 2.0 scenery.');
+
 assert.ok(game.includes('function currentDistrict()') && game.includes('district:currentDistrict()'), 'The game controller must supply a deterministic district to the renderer.');
 assert.equal((game.match(/district:currentDistrict\(\)/g)||[]).length, 5, 'Every 3D render state must use the current district.');
 assert.ok(i18n.includes("['INDUSTRIEGEBIET','INDUSTRIAL DISTRICT','ZONE INDUSTRIELLE']"), 'Industrial District must be localized in DE/EN/FR.');
