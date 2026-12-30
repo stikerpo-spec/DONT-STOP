@@ -74,7 +74,7 @@ for (const file of ['game-3d-renderer.js','online-realtime.js','game-3d.js','sto
 }
 const homeHtml = read('index.html');
 assert.equal((homeHtml.match(/<section class="release-notes-panel" data-release-notes/g) || []).length, 2, 'The app and website home screens must both show the built-in release history.');
-assert.ok(homeHtml.includes('const RELEASE_NOTE_HISTORY =') && homeHtml.includes('"version":"1.4.2"') && homeHtml.includes('"version":"1.3.34"'), 'The release history must show the latest and older versions.');
+assert.ok(homeHtml.includes('const RELEASE_NOTE_HISTORY =') && homeHtml.includes('"version":"1.5.0"') && homeHtml.includes('"version":"1.4.2"') && homeHtml.includes('"version":"1.3.34"'), 'The release history must show the latest and older versions.');
 assert.ok(homeHtml.includes('"de":"') && homeHtml.includes('"en":"') && homeHtml.includes('"fr":"'), 'Release history entries must be localized in DE/EN/FR.');
 assert.ok(i18n.includes("node.parentElement?.closest?.('[data-i18n-skip]')"), 'Localized release-note panels must be protected from automatic phrase translation.');
 assert.ok(update.includes('category.localized[language]'), 'The installed-update dialog must support localized release notes.');
