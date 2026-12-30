@@ -11,7 +11,8 @@
     "The scenery now scrolls with the run, with ambient side-road traffic, animated windows and signs, traffic lights, rain and industrial dust.",
     "Roads now include raised sidewalks, curbs, service lanes, reflective lane markers and animated crossing details.",
     "Distance fog, camera sway and mobile-aware rendering quality improve depth and performance while preserving the original gameplay controls and save data.",
-    "Each district now has its own road markings, with neon edge lights, industrial safety striping and Skyline light lanes; distant scenery and mobile detail levels are optimized for smoother rendering."
+    "Each district now has its own road markings, with neon edge lights, industrial safety striping and Skyline light lanes; distant scenery and mobile detail levels are optimized for smoother rendering.",
+    "Ambient traffic now runs in opposite directions on the two side roads, with headlights oriented to each car's direction; it remains separate from gameplay collisions."
   ],
   "categories": [
     {
@@ -77,7 +78,8 @@
             "Neue Fahrzeuge auf Nebenstraßen, Service-Spuren, Gehwege, erhöhte Bordsteine, reflektierende Spurmarkierungen und Übergänge.",
             "Animierte Reklamen, Ampeln und Fenster beleben die Umgebung, ohne die Kollisionsregeln der Hindernisse zu verändern.",
             "Je nach Stadtteil sorgen Regen und industrieller Staub für zusätzliche Bewegung.",
-            "Die Straßenoptik passt sich dem Stadtteil an und nutzt eigene Markierungen statt überall dieselben Streifen zu wiederholen."
+            "Die Straßenoptik passt sich dem Stadtteil an und nutzt eigene Markierungen statt überall dieselben Streifen zu wiederholen.",
+            "Nebenverkehr fährt auf den beiden Seitenstraßen in entgegengesetzte Richtungen; die Scheinwerfer zeigen jeweils in Fahrtrichtung. Dieser Verkehr beeinflusst keine Spielerkollisionen."
           ]
         },
         "en": {
@@ -88,7 +90,8 @@
             "Added side-road traffic, service lanes, sidewalks, raised curbs, reflective lane markings and crossings.",
             "Animated signs, traffic lights and windows add life without changing obstacle collision rules.",
             "District-aware rain and industrial dust add environmental motion.",
-            "Road styling changes with the district and uses dedicated markings instead of repeating the same pattern everywhere."
+            "Road styling changes with the district and uses dedicated markings instead of repeating the same pattern everywhere.",
+            "Side-road traffic now travels in opposite directions on the two sides, with headlights facing each car's direction. It does not affect player collisions."
           ]
         },
         "fr": {
@@ -99,7 +102,8 @@
             "Ajout de trafic sur les voies latérales, de voies de service, de trottoirs, de bordures surélevées, de marquages réfléchissants et de passages.",
             "Les enseignes, feux et fenêtres animés donnent vie au décor sans modifier les règles de collision.",
             "La pluie et la poussière industrielle ajoutent des effets de mouvement selon le quartier.",
-            "Le style de la route change selon le quartier avec des marquages dédiés au lieu de répéter le même motif partout."
+            "Le style de la route change selon le quartier avec des marquages dédiés au lieu de répéter le même motif partout.",
+            "Le trafic latéral circule désormais dans des directions opposées de chaque côté, avec des phares orientés dans le sens de chaque véhicule. Il n’intervient pas dans les collisions du joueur."
           ]
         }
       }
