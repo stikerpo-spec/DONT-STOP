@@ -13,7 +13,8 @@
     "Distance fog, camera sway and mobile-aware rendering quality improve depth and performance while preserving the original gameplay controls and save data.",
     "Each district now has its own road markings, with neon edge lights, industrial safety striping and Skyline light lanes; distant scenery and mobile detail levels are optimized for smoother rendering.",
     "Ambient traffic now runs in opposite directions on the two side roads, with headlights oriented to each car's direction; it remains separate from gameplay collisions.",
-    "A short district-colored transition cue highlights each move between regions."
+    "A short district-colored transition cue highlights each move between regions.",
+    "Mobile level-of-detail now removes secondary window, lamp, container-rib and antenna details, while Skyline bridges are generated only once per segment."
   ],
   "categories": [
     {
@@ -81,7 +82,8 @@
             "Je nach Stadtteil sorgen Regen und industrieller Staub für zusätzliche Bewegung.",
             "Die Straßenoptik passt sich dem Stadtteil an und nutzt eigene Markierungen statt überall dieselben Streifen zu wiederholen.",
             "Nebenverkehr fährt auf den beiden Seitenstraßen in entgegengesetzte Richtungen; die Scheinwerfer zeigen jeweils in Fahrtrichtung. Dieser Verkehr beeinflusst keine Spielerkollisionen.",
-            "Beim Wechsel zwischen Stadtteilen blendet ein kurzer, farblich passender Übergang ein, damit der Gebietswechsel klar erkennbar ist."
+            "Beim Wechsel zwischen Stadtteilen blendet ein kurzer, farblich passender Übergang ein, damit der Gebietswechsel klar erkennbar ist.",
+            "Die Skyline-Brücken werden nur einmal pro Abschnitt aufgebaut, damit keine doppelten Geometrien übereinanderliegen."
           ]
         },
         "en": {
@@ -94,7 +96,8 @@
             "District-aware rain and industrial dust add environmental motion.",
             "Road styling changes with the district and uses dedicated markings instead of repeating the same pattern everywhere.",
             "Side-road traffic now travels in opposite directions on the two sides, with headlights facing each car's direction. It does not affect player collisions.",
-            "A short, district-colored transition cue makes each region change easier to recognize."
+            "A short, district-colored transition cue makes each region change easier to recognize.",
+            "Skyline skybridges are generated once per segment so duplicate geometry is not drawn on top of itself."
           ]
         },
         "fr": {
@@ -107,7 +110,8 @@
             "La pluie et la poussière industrielle ajoutent des effets de mouvement selon le quartier.",
             "Le style de la route change selon le quartier avec des marquages dédiés au lieu de répéter le même motif partout.",
             "Le trafic latéral circule désormais dans des directions opposées de chaque côté, avec des phares orientés dans le sens de chaque véhicule. Il n’intervient pas dans les collisions du joueur.",
-            "Un bref effet de transition aux couleurs du quartier rend chaque changement de région plus facile à reconnaître."
+            "Un bref effet de transition aux couleurs du quartier rend chaque changement de région plus facile à reconnaître.",
+            "Les passerelles de Skyline sont générées une seule fois par segment afin d’éviter le rendu de géométries en double."
           ]
         }
       }
@@ -128,7 +132,8 @@
             "Entfernungsnebel lässt weit entfernte Gebäude harmonisch in die Atmosphäre der ausgewählten Welt übergehen.",
             "Mobilgeräte erhalten angepasste Detailstufen und begrenzte Pixeldichten, um die Grafikleistung zu kontrollieren.",
             "Bestehende Spurpositionen, Hindernisobjekte, Kollisionslogik, Fortschritt, Upgrades und Spielstände bleiben unverändert.",
-            "Entfernte Fassaden behalten ihre Silhouette, während kleine Fenster-, Reklame- und Lichtelemente früh ausgeblendet werden."
+            "Entfernte Fassaden behalten ihre Silhouette, während kleine Fenster-, Reklame- und Lichtelemente früh ausgeblendet werden.",
+            "Auf Mobilgeräten werden zusätzliche Fenster-, Lampen-, Container- und Antennendetails reduziert; die großen Gebäudesilhouetten und die eigentliche Strecke bleiben erhalten."
           ]
         },
         "en": {
@@ -138,7 +143,8 @@
             "Distance fog blends distant buildings into the selected world atmosphere.",
             "Mobile-aware detail and pixel-ratio limits help control rendering cost.",
             "Existing lane positions, obstacle objects, collision logic, progression, upgrades and saved runs remain unchanged.",
-            "Distant buildings keep their silhouettes while small window, billboard and light details are culled earlier."
+            "Distant buildings keep their silhouettes while small window, billboard and light details are culled earlier.",
+            "Mobile devices reduce secondary window, lamp, container and antenna details while preserving the major building silhouettes and the playable road."
           ]
         },
         "fr": {
@@ -148,7 +154,8 @@
             "Le brouillard de distance fond les bâtiments éloignés dans l’atmosphère du monde sélectionné.",
             "Le niveau de détail et la densité de pixels sont adaptés aux appareils mobiles pour maîtriser le coût du rendu.",
             "Les voies, obstacles, collisions, progression, améliorations et sauvegardes existants restent inchangés.",
-            "Les bâtiments éloignés conservent leur silhouette tandis que les petits détails des fenêtres, enseignes et lumières sont masqués plus tôt."
+            "Les bâtiments éloignés conservent leur silhouette tandis que les petits détails des fenêtres, enseignes et lumières sont masqués plus tôt.",
+            "Sur mobile, les détails secondaires des fenêtres, lampes, conteneurs et antennes sont réduits, tandis que les silhouettes des bâtiments et la route jouable sont conservées."
           ]
         }
       }
