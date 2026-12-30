@@ -24,7 +24,7 @@
     skyline:     { label:'SKYLINE DISTRICT', accent:[0.36,0.82,1], secondary:[0.63,0.48,1], ground:[0.055,0.10,0.18] }
   };
   const DISTRICT_SEQUENCE = ['neon-city','industrial','skyline'];
-  const DISTRICT_DURATION = 48;
+  const DISTRICT_DURATION = 42;
   const WORLD_LOOP_LENGTH = 108;
   const districtAt = seconds => DISTRICT_SEQUENCE[Math.floor(Math.max(0,Number(seconds)||0)/DISTRICT_DURATION)%DISTRICT_SEQUENCE.length];
   const mixColor = (a,b,t) => a.map((v,i)=>v*(1-t)+b[i]*t);
@@ -220,8 +220,8 @@
           if(industrial){
             add('factory-pipe',{x:x+side*w*.30,y:h+.50,z:z-d*.18,w:.32,h:1.25+rand()*.65,d:.32,color:mixColor(color,[.38,.43,.48],.48)});
             if(i%3===0){
-              add('container',{x:side*(6.4+rand()*.25),y:.82,z:z-2.4,w:2.0,h:1.55,d:3.2,color:rand()>.5?[.72,.27,.12]:[.16,.39,.48]});
-              add('container',{x:side*(6.45+rand()*.25),y:2.40,z:z-2.4,w:2.0,h:1.52,d:3.2,color:rand()>.5?[.16,.34,.42]:[.70,.39,.13]});
+              add('container',{x:side*(9.2+rand()*.25),y:.82,z:z+2.6,w:2.0,h:1.55,d:3.2,color:rand()>.5?[.72,.27,.12]:[.16,.39,.48]});
+              add('container',{x:side*(9.25+rand()*.25),y:2.40,z:z+2.6,w:2.0,h:1.52,d:3.2,color:rand()>.5?[.16,.34,.42]:[.70,.39,.13]});
             }
             if(i%7===1)add('crane',{x:side*10.0,y:0,z:z-1,w:1.0,h:9.0,d:1.0,color:[.28,.34,.39]});
             if(i%5===0)add('smoke',{x:x+side*.6,y:h+1.6,z,w:.62,h:.70,d:.62,color:[.34,.37,.40],phase:rand()*8});
@@ -341,7 +341,7 @@
       for(const side of [-1,1])for(let i=0;i<(quality<.72?1:2);i++){
         const travel=(seconds*speed*.48+i*37+(side>0?16:0))%92;
         let z=-travel;if(z>-5)z-=92;
-        drawCar(side*(6.65+(i%2)*.24),z,i+(side>0?2:0));
+        drawCar(side*(7.42+(i%2)*.22),z,i+(side>0?2:0));
       }
     }
     function drawWeather(seconds,speed,district){
