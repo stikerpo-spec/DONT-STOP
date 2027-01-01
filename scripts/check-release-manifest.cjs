@@ -1,7 +1,37 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const { applyReleaseMetadata } = require('./update-release-manifest.cjs');
+
+const releaseManifest = JSON.parse(fs.readFileSync(path.join(__dirname, '../update-manifest.json'), 'utf8'));
+const updateSource = fs.readFileSync(path.join(__dirname, '../update.js'), 'utf8');
+const requiredLocales = ['de', 'en', 'fr'];
+assert.ok(Array.isArray(releaseManifest.categories) && releaseManifest.categories.length > 0,
+  'The release changelog must contain at least one category.');
+for (const [index, category] of releaseManifest.categories.entries()) {
+  assert.ok(typeof category.title === 'string' && category.title.trim(),
+    'Release changelog category ' + index + ' is missing its fallback title.');
+  assert.ok(typeof category.summary === 'string' && category.summary.trim(),
+    'Release changelog category ' + index + ' is missing its fallback summary.');
+  assert.ok(Array.isArray(category.details) && category.details.length > 0,
+    'Release changelog category ' + index + ' is missing its fallback details.');
+  for (const locale of requiredLocales) {
+    const localized = category.localized && category.localized[locale];
+    assert.ok(localized && typeof localized.title === 'string' && localized.title.trim(),
+      'Release changelog category ' + index + ' is missing its ' + locale + ' title.');
+    assert.ok(typeof localized.summary === 'string' && localized.summary.trim(),
+      'Release changelog category ' + index + ' is missing its ' + locale + ' summary.');
+    assert.ok(Array.isArray(localized.details) && localized.details.length > 0
+      && localized.details.every(detail => typeof detail === 'string' && detail.trim()),
+      'Release changelog category ' + index + ' is missing its ' + locale + ' detail text.');
+  }
+}
+assert.ok(updateSource.includes('category.localized && (category.localized[language] || category.localized.en)'),
+  'The What’s New dialog must select the current language from the release manifest.');
+assert.ok(updateSource.includes("details.setAttribute('data-i18n-skip','')"),
+  'Explicitly localized changelog content must not be overwritten by automatic phrase translation.');
 
 const source = {
   version: '1.5.0',
