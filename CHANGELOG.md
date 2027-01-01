@@ -14,7 +14,8 @@
 - Added device-aware pixel-density tiers and distance-based detail culling to reduce unnecessary draw calls on mobile and distant scenery.
 - Added mobile-specific simplification for secondary windows, lamp lights, container ribs and antenna beacons, and removed duplicate Skyline bridge meshes.
 - Added a subtle district-colored transition cue when entering each new region.
-- Preserved existing controls, lane positions, gameplay obstacles, story progression, online ghost racing and saved data.
+- Preserved existing controls, lane positions, gameplay obstacles, story progression, daily and hardcore challenges, online ghost racing and saved data.
+- Daily Challenges now use their scheduled level inside the 3D runner. Daily progress is tied to the challenge date, while Hardcore runs are counted and safely resumable.
 
 ## v1.4.2 — Main Menu Release History
 

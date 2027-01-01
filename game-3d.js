@@ -117,7 +117,9 @@
   }
   function saveActiveRun() {
     if (!running || gameOver || mode==='multiplayer') return true;
-    const activeRun={score:Math.floor(score),elapsed,runCoins,collectedCoins,dodged,lane,selectedLevel:Number(state.selectedLevel||1),mode,storyChapter,combo,bestCombo};
+    const dailyChallenge = mode==='daily' ? window.DontStopDailyChallenge?.challengeForDate?.() : null;
+    const activeRun={score:Math.floor(score),elapsed,runCoins,collectedCoins,dodged,lane,selectedLevel:Number(state.selectedLevel||1),mode,storyChapter,combo,bestCombo,
+      ...(dailyChallenge ? {dailyChallengeDate:dailyChallenge.date,dailyChallengeId:dailyChallenge.id} : {})};
     const ok=writeSave({progress:{...(state.progress||{}),lane,activeRun}});
     state=readSave();setStatus(ok?'GESPEICHERT':'SAVE FEHLER');return ok;
   }
@@ -333,7 +335,10 @@
   function resetRun(resume=false) {
     state=readSave();clearObjects();trailFx?.reset();gameOver=false;running=true;
     const active=state.progress?.activeRun;
-    if(resume&&active&&active.mode===mode){
+    const dailyChallenge=mode==='daily'?window.DontStopDailyChallenge?.challengeForDate?.():null;
+    const dailyRunMatches=mode!=='daily'||Boolean(dailyChallenge&&active?.dailyChallengeDate===dailyChallenge.date&&active?.dailyChallengeId===dailyChallenge.id);
+    if(resume&&active&&active.mode===mode&&dailyRunMatches){
+      state={...state,selectedLevel:clamp(Number(active.selectedLevel||dailyChallenge?.level||state.selectedLevel||1),1,20)};
       elapsed=Math.max(0,Number(active.elapsed||0));score=Math.max(0,Number(active.score||0));
       runCoins=Math.max(0,Number(active.runCoins||0));collectedCoins=Math.max(0,Number(active.collectedCoins||0));
       dodged=Math.max(0,Number(active.dodged||0));lane=clamp(Number(active.lane??1),0,2);
@@ -341,8 +346,12 @@
       storyChapter=clamp(Number(active.storyChapter||storyChapter),1,STORY.length);
     }else{
       elapsed=0;score=0;runCoins=0;collectedCoins=0;dodged=0;combo=0;bestCombo=0;lane=1;
-      if(mode==='normal'||mode==='story'||mode==='daily')writeSave({statistics:{...(state.statistics||{}),totalRuns:Number(state.statistics?.totalRuns||0)+1},progress:{...(state.progress||{}),lane,activeRun:{score:0,elapsed:0,runCoins:0,collectedCoins:0,dodged:0,lane,selectedLevel:Number(state.selectedLevel||1),mode,storyChapter,combo:0,bestCombo:0}}});
-      state=readSave();
+      const selectedLevel=mode==='daily'?clamp(Number(dailyChallenge?.level||state.selectedLevel||1),1,20):clamp(Number(state.selectedLevel||1),1,20);
+      state={...state,selectedLevel};
+      const activeRun={score:0,elapsed:0,runCoins:0,collectedCoins:0,dodged:0,lane,selectedLevel,mode,storyChapter,combo:0,bestCombo:0,
+        ...(dailyChallenge?{dailyChallengeDate:dailyChallenge.date,dailyChallengeId:dailyChallenge.id}:{})};
+      if(mode==='normal'||mode==='story'||mode==='daily'||mode==='hardcore')writeSave({statistics:{...(state.statistics||{}),totalRuns:Number(state.statistics?.totalRuns||0)+1},progress:{...(state.progress||{}),lane,activeRun}});
+      state={...readSave(),selectedLevel};
     }
     lastDistrict=currentDistrict();districtFlashUntil=0;
     jumpStarted=0;shieldCharges=Math.max(0,Number(activeUpgrades().shield||0));invulnerableUntil=0;
@@ -415,7 +424,9 @@
   }
   function detectResume() {
     const active=state.progress?.activeRun;
-    if(active&&Number(active.elapsed)>0&&active.mode===mode&&mode!=='multiplayer'){
+    const dailyChallenge=mode==='daily'?window.DontStopDailyChallenge?.challengeForDate?.():null;
+    const dailyRunMatches=mode!=='daily'||Boolean(dailyChallenge&&active?.dailyChallengeDate===dailyChallenge.date&&active?.dailyChallengeId===dailyChallenge.id);
+    if(active&&Number(active.elapsed)>0&&active.mode===mode&&mode!=='multiplayer'&&dailyRunMatches){
       resumeBtn.hidden=false;
       overlayText.textContent='Saved run · Level '+(active.selectedLevel||1)+' · '+Number(active.elapsed).toFixed(1)+' seconds · '+fmt(active.runCoins||0)+' coins.';
     }

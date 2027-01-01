@@ -174,6 +174,8 @@ assert.ok(game.includes("leftBtn.addEventListener('click',()=>move(-1))") && gam
 assert.ok(renderer.includes('drawWorld') && renderer.includes('drawRunner') && renderer.includes('drawObstacle'), 'The 3D renderer must draw the world, runner and obstacles.');
 assert.ok(game.includes('DontStop3DRenderer.create'), 'The playable 3D game must instantiate the renderer.');
 assert.ok(game.includes("mode==='story'") && game.includes('storyCampaign'), 'Story progression must use saved campaign state.');
+assert.ok(game.includes("mode==='normal'||mode==='story'||mode==='daily'||mode==='hardcore'"), 'Normal, story, daily and hardcore starts must initialize saved run state and run statistics.');
+assert.ok(game.includes('challengeForDate?.()') && game.includes('dailyChallengeDate') && game.includes('dailyChallengeId'), 'Daily challenge runs must use the current fixed level and bind saved progress to the correct challenge date.');
 assert.ok(game.includes("socialRequest('submit_score'"), 'Normal runs should submit community scores for signed-in accounts.');
 assert.ok(game.includes("realtime.sendState"), 'Multiplayer should broadcast player movement.');
 assert.ok(game.includes('function handleAccountChange(event)'), 'Multiplayer must respond to player account changes.');
