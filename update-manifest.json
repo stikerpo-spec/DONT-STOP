@@ -165,7 +165,7 @@
       "summary": "Story chapters, daily challenges, hardcore runs, online ghost races and saved progress all use the unified 3D runner.",
       "details": [
         "All five story chapters remain playable and retain their existing world palettes.",
-        "Online ghost racers, classic runner mode and existing progression data remain unchanged.",
+        "Story chapters, daily challenges, hardcore runs, online ghost races and existing progress now use the unified 3D runner.",
         "No new account permissions or server-side database changes are required."
       ],
       "localized": {
