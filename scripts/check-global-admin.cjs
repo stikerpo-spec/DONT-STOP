@@ -8,7 +8,7 @@ const globalApi = fs.readFileSync('global-api.js','utf8');
 const accountUi = fs.readFileSync('account-ui.js','utf8');
 const progression = fs.readFileSync('progression.js','utf8');
 const index = fs.readFileSync('index.html','utf8');
-const game = fs.readFileSync('game.html','utf8');
+const game = fs.readFileSync('game-3d.html','utf8');
 const progress = fs.readFileSync('progress.html','utf8');
 const pkg = require('../package.json');
 
