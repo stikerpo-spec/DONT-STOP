@@ -102,9 +102,9 @@ i18n.translateTree(node);
 assert.equal(node.nodeValue, 'Coffre ouvert : 500 pièces');
 
 i18n.setLanguage('de');
-assert.equal(i18n.translate('ANDROID-APP HERUNTERLADEN'), 'ANDROID-APP HERUNTERLADEN');
+assert.equal(i18n.translate('BISHERIGE ANDROID-APP HERUNTERLADEN (1.3.37)'), 'BISHERIGE ANDROID-APP HERUNTERLADEN (1.3.37)');
 i18n.setLanguage('en');
-assert.equal(i18n.translate('ANDROID-APP HERUNTERLADEN'), 'DOWNLOAD ANDROID APP');
+assert.equal(i18n.translate('BISHERIGE ANDROID-APP HERUNTERLADEN (1.3.37)'), 'DOWNLOAD PREVIOUS ANDROID APP (1.3.37)');
 i18n.setLanguage('fr');
-assert.equal(i18n.translate('ANDROID-APP HERUNTERLADEN'), 'TÉLÉCHARGER L’APPLICATION ANDROID');
+assert.equal(i18n.translate('BISHERIGE ANDROID-APP HERUNTERLADEN (1.3.37)'), 'TÉLÉCHARGER L’ANCIENNE APPLICATION ANDROID (1.3.37)');
 console.log('i18n regression checks passed: EN / DE / FR, dynamic messages and reused text nodes.');

@@ -486,7 +486,7 @@
     ["RETURN TO MAIN MENU","ZURÜCK ZUM HAUPTMENÜ","RETOURNER AU MENU PRINCIPAL"],
     ["JETZT IM BROWSER SPIELEN","PLAY IN BROWSER NOW","JOUER MAINTENANT DANS LE NAVIGATEUR"],
     ["Spiele DONT STOP direkt im Browser in der neuen World-2.0-Spielwelt. Das signierte Android-Update wird nach Abschluss der Release-Prüfung bereitgestellt.","Play DONT STOP directly in your browser in the new World 2.0 world. The signed Android update will be available after release checks are complete.","Jouez à DONT STOP directement dans votre navigateur dans le nouvel univers World 2.0. La mise à jour Android signée sera disponible après les vérifications de publication."],
-    ["ANDROID-APP HERUNTERLADEN","DOWNLOAD ANDROID APP","TÉLÉCHARGER L’APPLICATION ANDROID"],
+    ["BISHERIGE ANDROID-APP HERUNTERLADEN (1.3.37)","DOWNLOAD PREVIOUS ANDROID APP (1.3.37)","TÉLÉCHARGER L’ANCIENNE APPLICATION ANDROID (1.3.37)"],
     ["WORLD 2.0 · ENDLESS RUNNER","WORLD 2.0 · ENDLESS RUNNER","WORLD 2.0 · COURSE SANS FIN"],
     ["🏁 ENDLESS RUN","🏁 ENDLESS RUN","🏁 COURSE SANS FIN"],
     ["Saved run · Level ","Gespeicherter Run · Level ","Course sauvegardée · Niveau "],
