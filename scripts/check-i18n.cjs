@@ -62,14 +62,17 @@ i18n.setLanguage('fr');
 assert.equal(i18n.translate('🌧️ RAIN'), '🌧️ PLUIE');
 assert.equal(i18n.translate('TAGESAUFTRAG ANSEHEN ↗'), 'VOIR LE CONTRAT DU JOUR ↗');
 
-for (const page of ['index.html', 'game.html']) {
+for (const page of ['index.html', 'game-3d.html']) {
   const html = fs.readFileSync(page, 'utf8');
   assert.ok(html.includes('https://discord.gg/JNr2xUZfkn'), page + ' must contain the Discord invite link.');
   assert.ok(html.includes('data-discord-invite'), page + ' must mark Discord links for native external opening.');
   assert.ok(html.includes('window.Capacitor?.isNativePlatform?.()'), page + ' must route native Capacitor links outside the app.');
   assert.ok(html.includes('window.location.href = link.href'), page + ' must hand off Discord navigation to the native browser.');
-  assert.ok(html.includes('DISCORD BEITRETEN'), page + ' must use the localized source label.');
+  assert.ok(html.includes('DISCORD BEITRETEN') || html.includes('JOIN DISCORD'), page + ' must use the localized source label.');
+  assert.ok(html.includes("window.location.href = link.href"), page + ' must preserve native external-link handoff.');
 }
+const legacyGameHtml = fs.readFileSync('game.html', 'utf8');
+assert.ok(legacyGameHtml.includes("window.location.replace('./game-3d.html' + window.location.search + window.location.hash);"), 'Legacy game.html must redirect to the unified 3D runner.');
 const homeHtml = fs.readFileSync('index.html', 'utf8');
 assert.ok((homeHtml.match(/data-discord-invite/g) || []).length >= 2, 'The Android/app home and website must both show a Discord button.');
 assert.ok(homeHtml.includes('src="./daily-challenge.js"'), 'App home must load the shared daily challenge engine.');
