@@ -354,3 +354,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_PLATFORM: android
           RELEASE_SHA256: ${{ steps.publish.outputs.sha256 }}
+        run: node scripts/update-release-manifest.cjs
