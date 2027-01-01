@@ -21,6 +21,7 @@ const onlineHtml = read('online.html');
 const online = read('online.js');
 const api = read('global-api.js');
 const update = read('update.js');
+const releaseManifestScript = read('scripts/update-release-manifest.cjs');
 const androidUpdater = read('native/android/DontStopUpdater.java');
 const electronPreload = read('electron/preload.cjs');
 const i18n = read('i18n.js');
@@ -51,7 +52,8 @@ assert.ok(!JSON.stringify(releaseManifest.categories).toLowerCase().includes('cl
 assert.ok(androidWorkflow.indexOf('Publish versioned Android release and update current download') < androidWorkflow.indexOf('Update Android release checksum and enable updater'), 'Android update metadata must only be written after production assets are uploaded.');
 assert.equal((androidWorkflow.match(/Update Android release checksum and enable updater/g)||[]).length, 1, 'Android workflow must have exactly one post-publish manifest update step.');
 assert.ok(!/Enable Android update prompt after verified release/.test(androidWorkflow), 'The obsolete Android updater step must be removed.');
-assert.ok(androidWorkflow.includes('manifest.androidUpdateAvailable=true') && androidWorkflow.includes('[skip ci]'), 'Android update availability must be enabled after release without starting a second build loop.');
+assert.ok(releaseManifestScript.includes('manifest[platform + \'Sha256\'] = checksum') && releaseManifestScript.includes('if (platform === \'android\') manifest.androidUpdateAvailable = true;'), 'The shared release-manifest script must publish checksums and enable Android only after the APK upload.');
+assert.ok(releaseManifestScript.includes('[skip ci]') && releaseManifestScript.includes('status !== 409 && writeResponse.status !== 422'), 'Manifest checksum writes must avoid a rebuild loop and retry concurrent platform updates.');
 assert.ok(update.includes('isAndroidNative()&&latest.androidUpdateAvailable===false'), 'The Android updater must respect the production release gate.');
 assert.ok(update.includes("sha256:latest.downloads?.androidSha256||''") && update.includes("latest.downloads?.windowsSha256||''"), 'Native updaters must receive the published SHA-256 checksums.');
 assert.ok(androidUpdater.includes('ALLOWED_HOSTS.contains(host)') && androidUpdater.includes('setInstanceFollowRedirects(false)'), 'Android updater must validate each HTTPS release redirect against an explicit GitHub host allowlist.');
