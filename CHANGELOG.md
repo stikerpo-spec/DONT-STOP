@@ -1,6 +1,7 @@
 ## v1.5.0 — WORLD 2.0: Three Districts & Moving Environments
 
-- Made the WebGL runner the single standard gameplay mode across browser, Windows and Android entry points. The legacy `game.html` address now redirects to the same 3D game; no separate classic mode is exposed.
+- Made the WebGL runner the single standard gameplay mode across browser, Windows and Android entry points. Garage, Admin, Settings, Discord Activity, story, online and Electron launch paths now open the same 3D game.
+- Retired the old 2D engine from the Windows and Android release packages. The legacy `game.html` address remains as a lightweight redirect for old bookmarks and saved links; no separate classic mode is exposed.
 
 - Rebuilt the procedural 3D environment with three rotating districts: Neon City, Industrial District and Skyline District.
 - Added district-specific building silhouettes, illuminated windows, storefront signs, trees, factories, pipes, stacked containers, cranes, smoke, glass towers, rooftop antennas, skybridges and illuminated gateways.

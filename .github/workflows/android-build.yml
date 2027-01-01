@@ -49,7 +49,7 @@ jobs:
         run: |
           rm -rf www
           mkdir -p www/assets
-          cp index.html progress.html settings.html game.html game-3d.html story.html online.html admin.html i18n.js daily-challenge.js trail-effects.js game-stable.js mystery.js canvas-quality.js discord-native.js interaction-fix.js save.js auth.js update.js admin.js global-api.js account-ui.js progression.js levels20.js features.js build-info.js manifest.webmanifest icon.svg terms.html privacy.html game-3d-renderer.js game-3d.js online-realtime.js story.js online.js www/
+          cp index.html progress.html settings.html game.html game-3d.html story.html online.html admin.html i18n.js daily-challenge.js trail-effects.js mystery.js canvas-quality.js discord-native.js interaction-fix.js save.js auth.js update.js admin.js global-api.js account-ui.js progression.js levels20.js features.js build-info.js manifest.webmanifest icon.svg terms.html privacy.html game-3d-renderer.js game-3d.js online-realtime.js story.js online.js www/
           cp assets/*.svg www/assets/
       - name: Validate web bundle
         shell: bash
@@ -62,7 +62,6 @@ jobs:
           test -s www/settings.html
           test -s www/i18n.js
           test -s www/game.html
-          test -s www/game-stable.js
           test -s www/game-3d.html
           test -s www/game-3d-renderer.js
           test -s www/game-3d.js
@@ -346,3 +345,24 @@ jobs:
           else
             gh release create "$STABLE_TAG" "$VERSIONED" "$STABLE" --repo "$GITHUB_REPOSITORY" --title "DON'T STOP Android (Current)" --notes-file CHANGELOG.md --latest=false
           fi
+
+      - name: Enable Android update prompt after verified release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP_VERSION: ${{ steps.version.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          node -e "const fs=require('fs');const file='update-manifest.json';const manifest=JSON.parse(fs.readFileSync(file,'utf8'));manifest.androidUpdateAvailable=true;fs.writeFileSync(file,JSON.stringify(manifest,null,2)+'\\n');"
+          if git diff --quiet -- update-manifest.json; then
+            echo "Android update prompt is already enabled."
+            exit 0
+          fi
+          CONTENT=$(base64 -w 0 update-manifest.json)
+          BLOB_SHA=$(git rev-parse HEAD:update-manifest.json)
+          gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/update-manifest.json" \
+            -f message="Enable Android v${APP_VERSION} update prompt [skip ci]" \
+            -f content="$CONTENT" \
+            -f sha="$BLOB_SHA" \
+            -f branch=main

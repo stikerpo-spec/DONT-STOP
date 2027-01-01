@@ -72,7 +72,18 @@ for (const page of ['index.html', 'game-3d.html']) {
   assert.ok(html.includes("window.location.href = link.href"), page + ' must preserve native external-link handoff.');
 }
 const legacyGameHtml = fs.readFileSync('game.html', 'utf8');
+const adminHtml = fs.readFileSync('admin.html', 'utf8');
+const settingsHtml = fs.readFileSync('settings.html', 'utf8');
+const discordActivityHtml = fs.readFileSync('discord-activity.html', 'utf8');
+const garageJs = fs.readFileSync('garage.js', 'utf8');
+const progressionJs = fs.readFileSync('progression.js', 'utf8');
 assert.ok(legacyGameHtml.includes("window.location.replace('./game-3d.html' + window.location.search + window.location.hash);"), 'Legacy game.html must redirect to the unified 3D runner.');
+for (const [page,html] of [['admin.html',adminHtml],['settings.html',settingsHtml]]) {
+  assert.ok(html.includes('href="./game-3d.html"') && !html.includes('href="./game.html"'), page+' must navigate to the unified 3D runner.');
+}
+assert.ok(discordActivityHtml.includes('src="./game-3d.html"') && discordActivityHtml.includes('href="./game-3d.html"'), 'Discord Activity must open the unified 3D runner.');
+assert.ok(garageJs.includes("location.href='./game-3d.html?mode='+encodeURIComponent(mode);"), 'Garage challenges must launch the 3D runner.');
+assert.ok(progressionJs.includes("location.href='./game-3d.html?mode='+encodeURIComponent(mode);"), 'Progression challenges must launch the 3D runner.');
 const homeHtml = fs.readFileSync('index.html', 'utf8');
 assert.ok((homeHtml.match(/data-discord-invite/g) || []).length >= 2, 'The Android/app home and website must both show a Discord button.');
 assert.ok(homeHtml.includes('src="./daily-challenge.js"'), 'App home must load the shared daily challenge engine.');
@@ -90,4 +101,10 @@ i18n.setLanguage('fr');
 i18n.translateTree(node);
 assert.equal(node.nodeValue, 'Coffre ouvert : 500 pièces');
 
+i18n.setLanguage('de');
+assert.equal(i18n.translate('ANDROID-APP HERUNTERLADEN'), 'ANDROID-APP HERUNTERLADEN');
+i18n.setLanguage('en');
+assert.equal(i18n.translate('ANDROID-APP HERUNTERLADEN'), 'DOWNLOAD ANDROID APP');
+i18n.setLanguage('fr');
+assert.equal(i18n.translate('ANDROID-APP HERUNTERLADEN'), 'TÉLÉCHARGER L’APPLICATION ANDROID');
 console.log('i18n regression checks passed: EN / DE / FR, dynamic messages and reused text nodes.');

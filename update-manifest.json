@@ -162,7 +162,7 @@
     },
     {
       "title": "STORY, ONLINE & SAVES",
-      "summary": "The existing game modes and saved progress remain compatible with World 2.0.",
+      "summary": "Story chapters, daily challenges, hardcore runs, online ghost races and saved progress all use the unified 3D runner.",
       "details": [
         "All five story chapters remain playable and retain their existing world palettes.",
         "Online ghost racers, classic runner mode and existing progression data remain unchanged.",
@@ -171,28 +171,28 @@
       "localized": {
         "de": {
           "title": "STORY, ONLINE & SPIELSTÄNDE",
-          "summary": "Die bisherigen Spielmodi und gespeicherten Fortschritte bleiben mit World 2.0 kompatibel.",
+          "summary": "Story, Daily Challenges, Hardcore-Runs, Online-Ghost-Rennen und gespeicherte Fortschritte laufen alle im einheitlichen 3D-Runner.",
           "details": [
             "Alle fünf Story-Kapitel bleiben spielbar und behalten ihre bisherigen Welt-Farbpaletten.",
-            "Online-Ghost-Rennen, der Classic Runner und vorhandene Fortschrittsdaten bleiben erhalten.",
+            "Story, Daily Challenges, Hardcore-Runs, Online-Ghost-Rennen und bestehende Fortschritte laufen jetzt im einheitlichen 3D-Runner.",
             "Es werden keine neuen Kontoberechtigungen oder serverseitigen Datenbankänderungen benötigt."
           ]
         },
         "en": {
           "title": "STORY, ONLINE & SAVES",
-          "summary": "The existing game modes and saved progress remain compatible with World 2.0.",
+          "summary": "Story chapters, daily challenges, hardcore runs, online ghost races and saved progress all use the unified 3D runner.",
           "details": [
             "All five story chapters remain playable and retain their existing world palettes.",
-            "Online ghost racers, classic runner mode and existing progression data remain unchanged.",
+            "Story, daily challenges, hardcore runs, online ghost races and existing progress now use the unified 3D runner.",
             "No new account permissions or server-side database changes are required."
           ]
         },
         "fr": {
           "title": "HISTOIRE, EN LIGNE & SAUVEGARDES",
-          "summary": "Les modes de jeu existants et la progression sauvegardée restent compatibles avec World 2.0.",
+          "summary": "Les chapitres de l’histoire, les défis quotidiens, le mode hardcore, les courses fantômes en ligne et les sauvegardes utilisent tous le runner 3D unifié.",
           "details": [
             "Les cinq chapitres de l’histoire restent jouables et conservent leurs palettes de couleurs.",
-            "Les courses fantômes en ligne, le mode classique et la progression existante sont conservés.",
+            "L’histoire, les défis quotidiens, le mode hardcore, les courses fantômes en ligne et la progression utilisent désormais le runner 3D unifié.",
             "Aucune nouvelle autorisation de compte ni modification de base de données côté serveur n’est nécessaire."
           ]
         }
