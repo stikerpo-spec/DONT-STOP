@@ -48,7 +48,9 @@ assert.equal(releaseManifest.androidUpdateAvailable, false, 'Android production 
 assert.equal(releaseManifest.version, '1.5.0', 'The World 2.0 update manifest must match package version 1.5.0.');
 assert.equal(releaseManifest.androidUpdateAvailable, false, 'Android update prompt must remain closed in previews until a signed production APK has been published.');
 assert.ok(!JSON.stringify(releaseManifest.categories).toLowerCase().includes('classic runner'), 'New release notes must not claim that a separate classic runner remains available.');
-assert.ok(androidWorkflow.indexOf('Publish versioned Android release and update current download') < androidWorkflow.indexOf('Enable Android update prompt after verified release'), 'Android update prompts may only be enabled after production assets are uploaded.');
+assert.ok(androidWorkflow.indexOf('Publish versioned Android release and update current download') < androidWorkflow.indexOf('Update Android release checksum and enable updater'), 'Android update metadata must only be written after production assets are uploaded.');
+assert.equal((androidWorkflow.match(/Update Android release checksum and enable updater/g)||[]).length, 1, 'Android workflow must have exactly one post-publish manifest update step.');
+assert.ok(!/Enable Android update prompt after verified release/.test(androidWorkflow), 'The obsolete Android updater step must be removed.');
 assert.ok(androidWorkflow.includes('manifest.androidUpdateAvailable=true') && androidWorkflow.includes('[skip ci]'), 'Android update availability must be enabled after release without starting a second build loop.');
 assert.ok(update.includes('isAndroidNative()&&latest.androidUpdateAvailable===false'), 'The Android updater must respect the production release gate.');
 assert.ok(update.includes("sha256:latest.downloads?.androidSha256||''") && update.includes("latest.downloads?.windowsSha256||''"), 'Native updaters must receive the published SHA-256 checksums.');

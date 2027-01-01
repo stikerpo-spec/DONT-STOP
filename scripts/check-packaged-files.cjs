@@ -9,7 +9,7 @@ const androidWorkflow = fs.readFileSync(path.join(__dirname, '../.github/workflo
 const androidCopyMatch = androidWorkflow.match(/^\s*cp (.+) www\/$/m);
 assert.ok(androidCopyMatch, 'Android workflow must have a single explicit web-bundle copy command.');
 const androidCopyFiles = new Set(androidCopyMatch[1].split(/\s+/).filter(item => item && !item.includes('*')));
-const androidWildcardAssets = androidCopyMatch[1].includes('assets/*.svg');
+const androidWildcardAssets = androidWorkflow.includes('cp assets/*.svg www/assets/');
 const windowsFiles = new Set(pkg.build.files.filter(item => !item.includes('*')));
 
 const pages = [
