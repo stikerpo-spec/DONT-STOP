@@ -16,7 +16,7 @@ function downloadFile(url, destination, onProgress = () => {}, redirects = 0, ex
     try { parsed = new URL(url); } catch { return reject(new Error('Ungültige Update-URL.')); }
     if (parsed.protocol !== 'https:' || !ALLOWED_UPDATE_HOSTS.has(parsed.hostname)) return reject(new Error('Update-Quelle wurde aus Sicherheitsgründen abgelehnt.'));
     const expected = String(expectedSha256 || '').trim().toLowerCase();
-    if (expected && !/^[a-f0-9]{64}$/.test(expected)) return reject(new Error('Ungültiger Update-Prüfwert.'));
+    if (!/^[a-f0-9]{64}$/.test(expected)) return reject(new Error('Update-Prüfsumme fehlt oder ist ungültig.'));
     const request = https.get(parsed, { headers: { 'User-Agent': 'DONT-STOP-Updater/1.0', Accept: 'application/octet-stream' } }, response => {
       const status = response.statusCode || 0;
       if ([301,302,303,307,308].includes(status) && response.headers.location) {
@@ -46,7 +46,7 @@ function downloadFile(url, destination, onProgress = () => {}, redirects = 0, ex
           if (error) return fail(error);
           if (settled) return;
           const actual = digest.digest('hex');
-          if (expected && actual !== expected) return fail(new Error('Update-Datei konnte nicht verifiziert werden.'));
+          if (actual !== expected) return fail(new Error('Update-Datei konnte nicht verifiziert werden.'));
           settled = true;
           onProgress({ stage: 'downloaded', percent: 100, received, total: total || received });
           resolve(destination);
@@ -61,8 +61,9 @@ function downloadFile(url, destination, onProgress = () => {}, redirects = 0, ex
 ipcMain.handle('dont-stop:download-and-install', async (event, payload) => {
   if (process.platform !== 'win32') throw new Error('Der Windows-Updater ist nur unter Windows verfügbar.');
   const updateUrl = typeof payload === 'string' ? payload : String(payload?.url || '');
-  const expectedSha256 = typeof payload === 'object' && payload ? String(payload.sha256 || '') : '';
+  const expectedSha256 = typeof payload === 'object' && payload ? String(payload.sha256 || '').trim() : '';
   let parsed; try { parsed = new URL(updateUrl); } catch { throw new Error('Ungültige Update-URL.'); }
+  if (!/^[a-f0-9]{64}$/i.test(expectedSha256)) throw new Error('Update-Prüfsumme fehlt oder ist ungültig.');
   if (parsed.protocol !== 'https:' || parsed.hostname !== 'github.com' || parsed.pathname !== '/stikerpo-spec/DONT-STOP/releases/download/windows-latest/DONT-STOP-Setup.exe') throw new Error('Ungültige Update-Quelle.');
   const destination = path.join(os.tmpdir(), `DONT-STOP-update-${Date.now()}.exe`);
   const sendProgress = progress => {

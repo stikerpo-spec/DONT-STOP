@@ -109,7 +109,7 @@ public class DontStopUpdater extends Plugin {
             call.reject("Ungültige Update-Anfrage.");
             return;
         }
-        if (!expectedSha256.isEmpty() && !expectedSha256.matches("[a-f0-9]{64}")) {
+        if (!expectedSha256.matches("[a-f0-9]{64}")) {
             call.reject("Ungültiger Update-Prüfwert.");
             return;
         }
@@ -185,7 +185,7 @@ public class DontStopUpdater extends Plugin {
                 if (!part.exists() || part.length() < 1024) {
                     throw new IllegalStateException("Die APK wurde nicht vollständig heruntergeladen.");
                 }
-                if (!expectedSha256.isEmpty() && !expectedSha256.equals(toHex(digest.digest()))) {
+                if (!expectedSha256.equals(toHex(digest.digest()))) {
                     throw new IllegalStateException("Die APK-Prüfsumme stimmt nicht überein.");
                 }
 
