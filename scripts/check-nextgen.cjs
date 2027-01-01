@@ -98,7 +98,7 @@ assert.equal(laneMath.districtAt(42), 'industrial', 'The run must transition int
 assert.equal(laneMath.districtAt(84), 'skyline', 'The run must transition into the Skyline District.');
 assert.equal(laneMath.districtAt(126), 'neon-city', 'The district route must loop predictably.');
 assert.ok(renderer.includes('function drawAmbientTraffic') && renderer.includes('function drawWeather'), 'World 2.0 must animate side-road traffic and district weather.');
-assert.ok(renderer.includes('function drawCar(x,z,seed=0,direction=1)') && renderer.includes('const direction=side<0?1:-1;'), 'Side-road traffic must travel in both directions.');
+assert.ok(/function drawCar\\(x,z,seed=0,direction=1(?:,detail=true)?\\)/.test(renderer) && renderer.includes('const direction=side<0?1:-1;'), 'Side-road traffic must travel in both directions.');
 assert.ok(renderer.includes('z+direction*.82'), 'Traffic headlights must face the car travel direction.');
 
 assert.ok(renderer.includes('function scrollWorldZ') && renderer.includes('drawWorld(seconds,frame.speed||13)'), 'World scenery must scroll with the runner speed.');
