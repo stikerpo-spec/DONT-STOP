@@ -482,8 +482,12 @@
     ["SPIEL STARTEN","START GAME","COMMENCER"],
     ["Laufe durch drei lebendige Stadtteile: Neon City, Industrie und Skyline.","Run through three living districts: Neon City, Industrial and Skyline.","Cours à travers trois quartiers vivants : Neon City, industriel et Skyline."],
     ["ENDLESS RUN","ENDLESS RUN","COURSE SANS FIN"],
-    ["PLAY","SPIELEN","JOUER"],
+    ["SPIELEN","PLAY","JOUER"],
     ["RETURN TO MAIN MENU","ZURÜCK ZUM HAUPTMENÜ","RETOURNER AU MENU PRINCIPAL"],
+    ["JETZT IM BROWSER SPIELEN","PLAY IN BROWSER NOW","JOUER MAINTENANT DANS LE NAVIGATEUR"],
+    ["WORLD 2.0 · ENDLESS RUNNER","WORLD 2.0 · ENDLESS RUNNER","WORLD 2.0 · COURSE SANS FIN"],
+    ["🏁 ENDLESS RUN","🏁 ENDLESS RUN","🏁 COURSE SANS FIN"],
+    ["Saved run · Level ","Gespeicherter Run · Level ","Course sauvegardée · Niveau "],
     ["Die Spielwelt konnte nicht gestartet werden. Bitte öffne das Spiel auf einem Gerät mit WebGL-Unterstützung.","The game world could not start. Please open the game on a device with WebGL support.","Le monde du jeu n’a pas pu démarrer. Ouvre le jeu sur un appareil compatible WebGL."],
     ["Story-Fortschritt wird mit deinem bestehenden Spielstand gespeichert. Melde dich an, um ihn zwischen Geräten zu synchronisieren. Alle Kapitel werden im selben 3D-Runner wie das Hauptspiel gespielt.","Story progress is saved with your existing player save. Sign in to sync it between devices. Every chapter is played in the same 3D runner as the main game.","La progression de l’histoire est enregistrée avec ta sauvegarde existante. Connecte-toi pour la synchroniser entre tes appareils. Tous les chapitres se jouent dans le même runner 3D que le jeu principal."]
   ]);
