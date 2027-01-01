@@ -113,5 +113,6 @@ i18n.setLanguage('en');
 assert.equal(i18n.translate('ANDROID-APP HERUNTERLADEN'), 'DOWNLOAD ANDROID APP');
 i18n.setLanguage('fr');
 assert.equal(i18n.translate('ANDROID-APP HERUNTERLADEN'), 'TÉLÉCHARGER L’APPLICATION ANDROID');
+i18n.setLanguage('en');
 assert.equal(i18n.translate('Die Android-App 1.5.0 ist jetzt verfügbar.'), 'The Android app 1.5.0 is now available.');
 console.log('i18n regression checks passed: EN / DE / FR, dynamic messages and reused text nodes.');
