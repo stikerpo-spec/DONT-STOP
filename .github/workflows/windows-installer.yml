@@ -72,6 +72,13 @@ jobs:
           if ((Get-Item $appAsar).Length -lt 1000000) { throw 'Installed preview app bundle is unexpectedly small' }
           Write-Host "Installed preview app: $appExe"
           Write-Host "Installed app bundle bytes: $((Get-Item $appAsar).Length)"
+          $gameProcess = Start-Process -FilePath $appExe -PassThru
+          Start-Sleep -Seconds 8
+          $gameProcess.Refresh()
+          if ($gameProcess.HasExited) { throw "Installed preview game exited during startup (code $($gameProcess.ExitCode))" }
+          Write-Host "Installed preview game process stayed alive after startup: PID $($gameProcess.Id)"
+          Stop-Process -Id $gameProcess.Id -Force
+          Start-Sleep -Seconds 2
           Get-Process -Name 'DONT-STOP' -ErrorAction SilentlyContinue | Stop-Process -Force
           $uninstaller = Get-ChildItem -Path $installDir -Filter 'Uninstall*.exe' -Recurse | Select-Object -First 1
           if ($uninstaller) { Start-Process -FilePath $uninstaller.FullName -ArgumentList '/S' -Wait }

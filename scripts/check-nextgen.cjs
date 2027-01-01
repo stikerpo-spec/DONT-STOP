@@ -64,6 +64,7 @@ assert.ok(electronMain.includes("createHash('sha256')") && electronMain.includes
 assert.ok(androidWorkflow.includes('scripts/update-release-manifest.cjs') && windowsWorkflow.includes('scripts/update-release-manifest.cjs'), 'Both release workflows must publish checksums into the live update manifest after assets upload.');
 assert.ok(androidWorkflow.includes('dump badging') && androidWorkflow.includes("com.stikerpo.dontstop.preview") && androidWorkflow.includes("assets/public/build-info.js"), 'Android preview must verify its package ID and preview channel inside the signed APK.');
 assert.ok(windowsWorkflow.includes('Smoke test isolated Windows preview installer') && windowsWorkflow.includes('resources/app.asar') && windowsWorkflow.includes("'/S'"), 'Windows preview must be silently installed and its packaged app bundle verified in CI.');
+assert.ok(windowsWorkflow.includes('Start-Process -FilePath $appExe -PassThru') && windowsWorkflow.includes('$gameProcess.HasExited'), 'Windows preview CI must launch the installed game and fail if it exits during startup.');
 
 
 
