@@ -212,7 +212,7 @@
               });
             }
             screen.setProgress(0,'UPDATE WIRD GELADEN','Die neue Android-Version wird heruntergeladen …','DOWNLOAD');
-            await updater.downloadAndInstall({url,fileName:'DONT-STOP.apk'});
+            await updater.downloadAndInstall({url,fileName:'DONT-STOP.apk',sha256:latest.downloads?.androidSha256||''});
             if(progressHandle?.remove)await progressHandle.remove();
             screen.setProgress(100,'DOWNLOAD ABGESCHLOSSEN','Android öffnet jetzt den System-Installer. Bitte bestätige dort die Installation.','INSTALLATION');
             const foot=screen.overlay.querySelector('#dsUpdateFoot');
@@ -234,7 +234,7 @@
             }
           });
           screen.setProgress(0,'UPDATE WIRD GELADEN','Die neue Windows-Version wird heruntergeladen …','DOWNLOAD');
-          await window.DontStopElectronUpdater.downloadAndInstall(url);
+          await window.DontStopElectronUpdater.downloadAndInstall(url,latest.downloads?.windowsSha256||'');
           removeProgress?.();
           return;
         }

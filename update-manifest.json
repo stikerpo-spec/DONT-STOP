@@ -3,7 +3,9 @@
   "title": "DON'T STOP 1.5.0",
   "downloads": {
     "windows": "https://github.com/stikerpo-spec/DONT-STOP/releases/download/windows-latest/DONT-STOP-Setup.exe",
-    "android": "https://github.com/stikerpo-spec/DONT-STOP/releases/download/android-latest/DONT-STOP.apk"
+    "android": "https://github.com/stikerpo-spec/DONT-STOP/releases/download/android-latest/DONT-STOP.apk",
+    "androidSha256": null,
+    "windowsSha256": null
   },
   "notes": [
     "WORLD 2.0: three detailed districts now rotate during longer runs — Neon City, Industrial District and Skyline District.",

@@ -1,7 +1,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('DontStopElectronUpdater', {
-  downloadAndInstall: (url) => ipcRenderer.invoke('dont-stop:download-and-install', url),
+  downloadAndInstall: (url, sha256) => ipcRenderer.invoke('dont-stop:download-and-install', { url, sha256 }),
   onProgress: (callback) => {
     if (typeof callback !== 'function') return () => {};
     const listener = (_event, progress) => callback(progress);

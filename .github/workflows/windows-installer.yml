@@ -120,3 +120,14 @@ jobs:
           } else {
             gh release create $stableTag $versioned $stable --repo $repo --title 'DONT STOP Windows (Current)' --notes-file CHANGELOG.md --latest=false
           }
+
+      - name: Update Windows release checksum manifest
+        if: github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_PLATFORM: windows
+        run: |
+          $hash = (Get-FileHash "dist/DONT-STOP-Setup-v$env:APP_VERSION-build$env:GITHUB_RUN_NUMBER.exe" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "RELEASE_SHA256=$hash" >> $env:GITHUB_ENV
+          node scripts/update-release-manifest.cjs

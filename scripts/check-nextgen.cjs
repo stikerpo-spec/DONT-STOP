@@ -21,6 +21,8 @@ const onlineHtml = read('online.html');
 const online = read('online.js');
 const api = read('global-api.js');
 const update = read('update.js');
+const androidUpdater = read('native/android/DontStopUpdater.java');
+const electronPreload = read('electron/preload.cjs');
 const i18n = read('i18n.js');
 const pkg = require('../package.json');
 const androidWorkflow = read('.github/workflows/android-build.yml');
@@ -49,6 +51,12 @@ assert.ok(!JSON.stringify(releaseManifest.categories).toLowerCase().includes('cl
 assert.ok(androidWorkflow.indexOf('Publish versioned Android release and update current download') < androidWorkflow.indexOf('Enable Android update prompt after verified release'), 'Android update prompts may only be enabled after production assets are uploaded.');
 assert.ok(androidWorkflow.includes('manifest.androidUpdateAvailable=true') && androidWorkflow.includes('[skip ci]'), 'Android update availability must be enabled after release without starting a second build loop.');
 assert.ok(update.includes('isAndroidNative()&&latest.androidUpdateAvailable===false'), 'The Android updater must respect the production release gate.');
+assert.ok(update.includes("sha256:latest.downloads?.androidSha256||''") && update.includes("latest.downloads?.windowsSha256||''"), 'Native updaters must receive the published SHA-256 checksums.');
+assert.ok(androidUpdater.includes('ALLOWED_HOSTS.contains(host)') && androidUpdater.includes('setInstanceFollowRedirects(false)'), 'Android updater must validate each HTTPS release redirect against an explicit GitHub host allowlist.');
+assert.ok(androidUpdater.includes('MessageDigest.getInstance("SHA-256")') && androidUpdater.includes('expectedSha256.equals(toHex(digest.digest()))'), 'Android updater must verify the published APK checksum before opening the installer.');
+assert.ok(electronPreload.includes('{ url, sha256 }'), 'Windows updater IPC must carry the published checksum.');
+assert.ok(electronMain.includes("createHash('sha256')") && electronMain.includes('expected && actual !== expected'), 'Windows updater must verify its checksum before launching the installer.');
+assert.ok(androidWorkflow.includes('scripts/update-release-manifest.cjs') && windowsWorkflow.includes('scripts/update-release-manifest.cjs'), 'Both release workflows must publish checksums into the live update manifest after assets upload.');
 assert.ok(androidWorkflow.includes('dump badging') && androidWorkflow.includes("com.stikerpo.dontstop.preview") && androidWorkflow.includes("assets/public/build-info.js"), 'Android preview must verify its package ID and preview channel inside the signed APK.');
 assert.ok(windowsWorkflow.includes('Smoke test isolated Windows preview installer') && windowsWorkflow.includes('resources/app.asar') && windowsWorkflow.includes("'/S'"), 'Windows preview must be silently installed and its packaged app bundle verified in CI.');
 
@@ -90,6 +98,8 @@ assert.ok(legacyGameHtml.includes("window.location.replace('./game-3d.html' + wi
 assert.ok(electronMain.includes("win.loadFile(path.join(__dirname, '..', 'game-3d.html'));"), 'The Windows app must launch the canonical 3D game directly.');
 assert.ok(!homeHtml.includes('href="./game.html"'), 'The home screen must not link to the retired classic runner.');
 assert.ok(homeHtml.includes('SPIEL STARTEN') && homeHtml.includes('01 · ENDLESS RUN'), 'The home screen must present one standard endless-run entry.');
+assert.ok(homeHtml.includes('android-v1.3.37-build238/DONT-STOP-v1.3.37-build238.apk'), 'The previous Android download must remain pinned to its immutable versioned archive.');
+assert.ok(homeHtml.includes('id="androidPrimaryDownload"') && homeHtml.includes('manifest?.androidUpdateAvailable===true'), 'The website must offer the current Android APK only after the release manifest enables it.');
 assert.ok(adminHtml.includes('href="./game-3d.html"') && !adminHtml.includes('href="./game.html"'), 'Admin navigation must return to the unified 3D runner.');
 assert.ok(settingsHtml.includes('href="./game-3d.html"') && !settingsHtml.includes('href="./game.html"'), 'Settings navigation must return to the unified 3D runner.');
 assert.ok(discordActivityHtml.includes('src="./game-3d.html"') && discordActivityHtml.includes('href="./game-3d.html"'), 'Discord Activity must embed and fall back to the unified 3D runner.');

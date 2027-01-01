@@ -4,24 +4,30 @@ const fs = require('node:fs');
 const os = require('node:os');
 const { spawn } = require('node:child_process');
 const https = require('node:https');
+const { createHash } = require('node:crypto');
 const discordPresence = require('./discord-presence.cjs');
 
 const ALLOWED_UPDATE_HOSTS = new Set(['github.com', 'objects.githubusercontent.com', 'release-assets.githubusercontent.com']);
 
-function downloadFile(url, destination, onProgress = () => {}, redirects = 0) {
+function downloadFile(url, destination, onProgress = () => {}, redirects = 0, expectedSha256 = '') {
   return new Promise((resolve, reject) => {
     if (redirects > 8) return reject(new Error('Zu viele Weiterleitungen beim Update.'));
     let parsed;
     try { parsed = new URL(url); } catch { return reject(new Error('Ungültige Update-URL.')); }
     if (parsed.protocol !== 'https:' || !ALLOWED_UPDATE_HOSTS.has(parsed.hostname)) return reject(new Error('Update-Quelle wurde aus Sicherheitsgründen abgelehnt.'));
+    const expected = String(expectedSha256 || '').trim().toLowerCase();
+    if (expected && !/^[a-f0-9]{64}$/.test(expected)) return reject(new Error('Ungültiger Update-Prüfwert.'));
     const request = https.get(parsed, { headers: { 'User-Agent': 'DONT-STOP-Updater/1.0', Accept: 'application/octet-stream' } }, response => {
       const status = response.statusCode || 0;
       if ([301,302,303,307,308].includes(status) && response.headers.location) {
         response.resume();
-        return downloadFile(new URL(response.headers.location, parsed).toString(), destination, onProgress, redirects + 1).then(resolve, reject);
+        return downloadFile(new URL(response.headers.location, parsed).toString(), destination, onProgress, redirects + 1, expected).then(resolve, reject);
       }
       if (status < 200 || status >= 300) { response.resume(); return reject(new Error(`Update-Download fehlgeschlagen (HTTP ${status}).`)); }
       const total = Number(response.headers['content-length'] || 0);
+      const maxBytes = 200 * 1024 * 1024;
+      if (total > maxBytes) { response.resume(); return reject(new Error('Update-Datei ist unerwartet groß.')); }
+      const digest = createHash('sha256');
       let received = 0;
       onProgress({ stage: 'downloading', percent: total > 0 ? 0 : null, received, total });
       const output = fs.createWriteStream(destination);
@@ -29,15 +35,19 @@ function downloadFile(url, destination, onProgress = () => {}, redirects = 0) {
       const fail = error => { if (settled) return; settled = true; output.destroy(); try { fs.unlinkSync(destination); } catch {} reject(error); };
       response.on('data', chunk => {
         received += chunk.length;
+        digest.update(chunk);
+        if (received > maxBytes) { fail(new Error('Update-Datei ist unerwartet groß.')); response.destroy(); return; }
         const percent = total > 0 ? Math.min(99, Math.floor(received / total * 100)) : null;
         onProgress({ stage: 'downloading', percent, received, total });
       });
       response.on('error', fail); output.on('error', fail);
       output.on('finish', () => {
-        if (settled) return;
-        settled = true;
         output.close(error => {
-          if (error) return reject(error);
+          if (error) return fail(error);
+          if (settled) return;
+          const actual = digest.digest('hex');
+          if (expected && actual !== expected) return fail(new Error('Update-Datei konnte nicht verifiziert werden.'));
+          settled = true;
           onProgress({ stage: 'downloaded', percent: 100, received, total: total || received });
           resolve(destination);
         });
@@ -48,15 +58,17 @@ function downloadFile(url, destination, onProgress = () => {}, redirects = 0) {
   });
 }
 
-ipcMain.handle('dont-stop:download-and-install', async (event, updateUrl) => {
+ipcMain.handle('dont-stop:download-and-install', async (event, payload) => {
   if (process.platform !== 'win32') throw new Error('Der Windows-Updater ist nur unter Windows verfügbar.');
+  const updateUrl = typeof payload === 'string' ? payload : String(payload?.url || '');
+  const expectedSha256 = typeof payload === 'object' && payload ? String(payload.sha256 || '') : '';
   let parsed; try { parsed = new URL(updateUrl); } catch { throw new Error('Ungültige Update-URL.'); }
-  if (parsed.protocol !== 'https:' || parsed.hostname !== 'github.com') throw new Error('Ungültige Update-Quelle.');
+  if (parsed.protocol !== 'https:' || parsed.hostname !== 'github.com' || parsed.pathname !== '/stikerpo-spec/DONT-STOP/releases/download/windows-latest/DONT-STOP-Setup.exe') throw new Error('Ungültige Update-Quelle.');
   const destination = path.join(os.tmpdir(), `DONT-STOP-update-${Date.now()}.exe`);
   const sendProgress = progress => {
     try { if (!event.sender.isDestroyed()) event.sender.send('dont-stop:update-progress', progress); } catch {}
   };
-  await downloadFile(updateUrl, destination, sendProgress);
+  await downloadFile(updateUrl, destination, sendProgress, 0, expectedSha256);
   sendProgress({ stage: 'installing', percent: 100 });
   const child = spawn(destination, ['/S', '--force-run'], { detached: true, stdio: 'ignore', windowsHide: true });
   child.unref();
