@@ -5,6 +5,8 @@ const vm = require('node:vm');
 
 const read = path => fs.readFileSync(path, 'utf8');
 const gameHtml = read('game-3d.html');
+const legacyGameHtml = read('game.html');
+const electronMain = read('electron/main.cjs');
 const game = read('game-3d.js');
 const renderer = read('game-3d-renderer.js');
 const realtime = read('online-realtime.js');
@@ -73,6 +75,13 @@ for (const file of ['game-3d-renderer.js','online-realtime.js','game-3d.js','sto
   assert.ok(pkg.scripts.check.includes('node --check '+file), 'Syntax checks must include '+file);
 }
 const homeHtml = read('index.html');
+assert.ok(legacyGameHtml.includes("window.location.replace('./game-3d.html' + window.location.search + window.location.hash);"), 'Legacy game.html links must redirect to the single 3D game and preserve the route.');
+assert.ok(electronMain.includes("win.loadFile(path.join(__dirname, '..', 'game-3d.html'));"), 'The Windows app must launch the canonical 3D game directly.');
+assert.ok(!homeHtml.includes('href="./game.html"'), 'The home screen must not link to the retired classic runner.');
+assert.ok(homeHtml.includes('SPIEL STARTEN') && homeHtml.includes('01 · ENDLESS RUN'), 'The home screen must present one standard endless-run entry.');
+assert.ok(!gameHtml.includes('CLASSIC RUNNER') && gameHtml.includes('>PLAY</button>'), 'The 3D game must not expose a separate classic mode or a separate 3D-mode label.');
+assert.ok(game.includes("fallback.href = './index.html'") && game.includes("fallback.textContent = 'RETURN TO MAIN MENU'") && !game.includes('OPEN CLASSIC GAME'), 'WebGL startup failure must return to the main menu, not to a retired 2D mode.');
+assert.ok(storyHtml.includes('same 3D runner as the main game'), 'Story chapters must use the single main runner.');
 assert.equal((homeHtml.match(/<section class="release-notes-panel" data-release-notes/g) || []).length, 2, 'The app and website home screens must both show the built-in release history.');
 assert.ok(homeHtml.includes('const RELEASE_NOTE_HISTORY =') && homeHtml.includes('"version":"1.5.0"') && homeHtml.includes('"version":"1.4.2"') && homeHtml.includes('"version":"1.3.34"'), 'The release history must show the latest and older versions.');
 assert.ok(homeHtml.indexOf('"version":"1.5.0"') < homeHtml.indexOf('"version":"1.4.2"'), 'The main-menu release history must put v1.5.0 first.');

@@ -41,13 +41,13 @@
     renderer = window.DontStop3DRenderer.create(canvas);
   } catch (error) {
     console.error("DON'T STOP 3D renderer failed:",error);
-    const message = window.DontStopI18n?.translate?.('3D-Grafik konnte nicht gestartet werden. Du kannst weiterhin die bisherige Spielversion spielen.') || '3D graphics could not start. You can still play the existing game version.';
+    const message = window.DontStopI18n?.translate?.('Die Spielwelt konnte nicht gestartet werden. Bitte öffne das Spiel auf einem Gerät mit WebGL-Unterstützung.') || 'The game world could not start. Please open the game on a device with WebGL support.';
     overlayText.textContent = message;
     startBtn.hidden = true;
     const fallback = document.createElement('a');
     fallback.className = 'btn primary';
-    fallback.href = './game.html';
-    fallback.textContent = 'OPEN CLASSIC GAME';
+    fallback.href = './index.html';
+    fallback.textContent = 'RETURN TO MAIN MENU';
     startBtn.parentElement?.insertBefore(fallback,startBtn);
     return;
   }
@@ -87,7 +87,7 @@
     levelEl.textContent = level + ' • ' + (mode==='story'?'STORY':mode==='daily'?'DAILY':mode==='multiplayer'?'RACE':mode==='hardcore'?'HARDCORE':LEVEL_NAMES[level-1]);
     if (modePill) {
       modePill.hidden = false;
-      modePill.textContent = mode==='story'?'📖 STORY · '+storyChapter+'/5':mode==='multiplayer'?'⚡ LIVE RACE':mode==='daily'?'🎯 DAILY CHALLENGE':mode==='hardcore'?'💀 HARDCORE':'🏁 3D RUN';
+      modePill.textContent = mode==='story'?'📖 STORY · '+storyChapter+'/5':mode==='multiplayer'?'⚡ LIVE RACE':mode==='daily'?'🎯 DAILY CHALLENGE':mode==='hardcore'?'💀 HARDCORE':'🏁 ENDLESS RUN';
     }
     if (worldPill) {
       const label=DISTRICT_LABELS[currentDistrict()]||'NEON CITY';
@@ -253,7 +253,7 @@
         const baseReward=runCoins+storyReward;
         window.DontStopGlobal.awardRun(baseReward,elapsed,dailyReward,bonusKey).then(()=>{state=readSave();updateHud();setStatus('CLOUD-SAVE');}).catch(error=>console.warn('Cloud reward sync failed:',error));
       }
-      const modeLabel=mode==='story'?'STORY CHAPTER '+storyChapter:mode==='daily'?'DAILY CHALLENGE':mode==='hardcore'?'HARDCORE':'3D RUN';
+      const modeLabel=mode==='story'?'STORY CHAPTER '+storyChapter:mode==='daily'?'DAILY CHALLENGE':mode==='hardcore'?'HARDCORE':'ENDLESS RUN';
       overlayText.innerHTML='<strong>'+reason+'</strong><br><br>'+modeLabel+' · '+currentWorld().toUpperCase()+
         '<br>Score: <strong>'+fmt(finalScore)+'</strong><br>Dodged: <strong>'+fmt(dodged)+'</strong>'+
         '<br>Coins collected: <strong>+'+fmt(runCoins)+'</strong>'+
@@ -417,7 +417,7 @@
     const active=state.progress?.activeRun;
     if(active&&Number(active.elapsed)>0&&active.mode===mode&&mode!=='multiplayer'){
       resumeBtn.hidden=false;
-      overlayText.textContent='Saved 3D run · Level '+(active.selectedLevel||1)+' · '+Number(active.elapsed).toFixed(1)+' seconds · '+fmt(active.runCoins||0)+' coins.';
+      overlayText.textContent='Saved run · Level '+(active.selectedLevel||1)+' · '+Number(active.elapsed).toFixed(1)+' seconds · '+fmt(active.runCoins||0)+' coins.';
     }
     if(mode==='story'){
       const chapter=STORY[storyChapter-1];

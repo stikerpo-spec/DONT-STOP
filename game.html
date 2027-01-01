@@ -2,103 +2,16 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-  <meta name="theme-color" content="#050711">
-  <title>DON’T STOP — Game</title>
-  <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <style>
-    :root{--bg:#050711;--line:rgba(255,255,255,.12);--text:#f7f9ff;--muted:#9da7c0;--accent:#7a5cff;--good:#29e3ad}
-    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-    body{position:fixed;inset:0}.game{position:fixed;inset:0}.scene{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;background:#07101d}
-    .hud{position:absolute;top:max(12px,env(safe-area-inset-top));left:0;right:0;padding:10px 12px;display:grid;grid-template-columns:auto auto auto minmax(0,1fr) auto;gap:8px;align-items:center;pointer-events:none;z-index:50}
-    .top-btn,.stats{pointer-events:auto;border:1px solid var(--line);background:rgba(7,10,20,.72);backdrop-filter:blur(14px);box-shadow:0 12px 30px rgba(0,0,0,.25)}
-    .top-btn{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;text-decoration:none;font-size:20px;cursor:pointer;touch-action:manipulation}
-    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:7px;border-radius:16px}.stat{text-align:center;min-width:0}.stat span{display:block;color:var(--muted);font-size:9px}.stat b{font-size:14px}.save-pill{font-size:10px;color:var(--good);white-space:nowrap}
-    .overlay{position:absolute;inset:0;display:grid;place-items:center;padding:20px;background:rgba(3,5,12,.52);backdrop-filter:blur(4px);z-index:100;pointer-events:none}.overlay.hidden{display:none}.overlay .card{pointer-events:auto;width:min(430px,100%);padding:28px;border:1px solid var(--line);border-radius:28px;background:rgba(9,13,26,.94);box-shadow:0 30px 100px rgba(0,0,0,.55);text-align:center}.card h1{margin:0 0 8px;font-size:clamp(38px,8vw,54px);letter-spacing:-.06em}.card p{margin:0 0 20px;color:var(--muted);line-height:1.6}.eyebrow{display:inline-flex;margin-bottom:12px;padding:6px 10px;border-radius:999px;background:rgba(122,92,255,.12);border:1px solid rgba(122,92,255,.28);font-size:10px;font-weight:900;letter-spacing:.12em}.buttons{display:grid;gap:10px}.btn{width:100%;min-height:50px;border:1px solid var(--line);border-radius:16px;background:#ffffff09;color:#fff;font:800 15px inherit;cursor:pointer;text-decoration:none;pointer-events:auto;touch-action:manipulation;position:relative;z-index:110}.btn.primary{background:linear-gradient(135deg,var(--accent),#a14dff);border-color:transparent}.hint{margin-top:12px;color:#737d98;font-size:11px;line-height:1.5}
-    .controls{position:absolute;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;z-index:90;pointer-events:none}.control{height:58px;border:1px solid var(--line);border-radius:18px;background:rgba(7,10,20,.72);backdrop-filter:blur(14px);color:#fff;font-size:23px;font-weight:1000;touch-action:manipulation;box-shadow:0 12px 30px rgba(0,0,0,.24);pointer-events:auto;cursor:pointer;position:relative;z-index:91}
-    .feature-strip{position:absolute;left:50%;top:max(66px,calc(env(safe-area-inset-top) + 58px));transform:translateX(-50%);display:flex;gap:8px;z-index:55;pointer-events:none;flex-wrap:wrap;justify-content:center}.feature-pill{display:none;padding:6px 10px;border-radius:999px;background:rgba(8,11,22,.78);border:1px solid rgba(255,255,255,.10);color:#fff;font:900 10px system-ui;backdrop-filter:blur(10px)}
-    button,a{user-select:none;-webkit-user-select:none}
-    .lane-guidance{position:absolute;left:50%;top:max(112px,calc(env(safe-area-inset-top) + 108px));transform:translateX(-50%);z-index:65;display:flex;justify-content:center;gap:7px;width:min(460px,calc(100% - 24px));pointer-events:none}
-    .lane-chip{flex:1;min-width:0;padding:8px 5px;border:1px solid rgba(255,255,255,.16);border-radius:11px;background:rgba(5,9,20,.78);color:#c8d1e8;text-align:center;font:900 10px system-ui;letter-spacing:.02em;backdrop-filter:blur(8px)}
-    .lane-chip.current{outline:2px solid #35d7bd;outline-offset:1px;color:#fff}
-    .lane-chip.safe{border-color:rgba(46,220,166,.4)}
-    .lane-chip.danger{background:rgba(112,18,35,.9);border-color:#ff526d;color:#fff;animation:lanePulse .6s infinite alternate}
-    .guidance-text{position:absolute;left:50%;top:max(154px,calc(env(safe-area-inset-top) + 152px));transform:translateX(-50%);z-index:65;width:min(460px,calc(100% - 24px));margin:0;color:#dce7ff;text-align:center;font:900 11px system-ui;text-shadow:0 2px 8px #000;pointer-events:none}
-    .lane-guidance.warning + .guidance-text{color:#ffb5bd}
-    .game-feedback{position:absolute;left:50%;top:38%;transform:translate(-50%,-8px);z-index:120;padding:11px 16px;border:1px solid rgba(255,255,255,.18);border-radius:14px;background:rgba(7,12,25,.92);color:#fff;font:900 13px system-ui;text-align:center;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;box-shadow:0 12px 35px rgba(0,0,0,.4)}
-    .game-feedback.visible{opacity:1;transform:translate(-50%,0)}
-    .daily-challenge-hud{position:absolute;left:50%;bottom:max(86px,calc(env(safe-area-inset-bottom) + 84px));transform:translateX(-50%);z-index:72;width:min(350px,calc(100% - 24px));padding:12px 14px;border:1px solid rgba(100,211,255,.25);border-radius:16px;background:linear-gradient(145deg,rgba(8,24,44,.94),rgba(8,12,27,.93));box-shadow:0 12px 35px rgba(0,0,0,.32);backdrop-filter:blur(12px);pointer-events:none}
-    .daily-challenge-hud[hidden]{display:none}
-    .daily-contract-top{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#83e5f4;font-size:9px;font-weight:950;letter-spacing:.14em}
-    .daily-contract-title{display:block;margin-top:5px;font-size:13px;font-weight:950}
-    .daily-contract-description{margin:4px 0 8px;color:#adbed5;font-size:10px;line-height:1.4}
-    .daily-contract-progress{height:6px;overflow:hidden;border-radius:99px;background:rgba(153,196,255,.12)}
-    .daily-contract-progress>span{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#35a5ff,#55edcc);transition:width .15s}
-    .daily-contract-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;color:#a8bdd5;font-size:9px;font-weight:850}
-    .daily-challenge-hud.is-complete{border-color:rgba(68,235,185,.48);box-shadow:0 0 24px rgba(55,225,182,.13),0 12px 35px rgba(0,0,0,.32)}
-    .daily-challenge-hud.is-complete .daily-contract-bottom{color:#71edc6}
-    @keyframes lanePulse{from{box-shadow:0 0 0 rgba(255,65,84,0)}to{box-shadow:0 0 18px rgba(255,65,84,.42)}}
-    @media(max-width:500px){.lane-chip{font-size:9px;padding:8px 2px}.guidance-text{font-size:10px}}
-    @media(min-width:760px){.controls{display:none}.hud{padding-left:18px;padding-right:18px}.stats{width:min(620px,70vw);justify-self:center}.top-btn{width:48px;height:48px}}
-
-    :root{--bg:#050a14;--line:rgba(143,202,255,.16);--muted:#a1b5ce;--accent:#3d8bea;--good:#50e0cb}
-    .top-btn,.stats{border-color:rgba(143,202,255,.17);background:rgba(6,15,29,.78)}
-    .overlay{background:rgba(2,7,17,.68);backdrop-filter:blur(9px)}
-    .overlay .card{border-color:rgba(119,205,255,.2);background:radial-gradient(ellipse at 50% 0%,rgba(80,113,255,.17),transparent 56%),linear-gradient(155deg,#14233e,#070f1e);box-shadow:0 30px 100px rgba(0,0,0,.62)}
-    .eyebrow{background:rgba(73,186,225,.1);border-color:rgba(88,215,243,.26);color:#8de8f4}
-    .btn.primary{background:linear-gradient(115deg,#277fdf,#7664f5 65%,#9361ec)}
-    .btn.discord{display:flex;align-items:center;justify-content:center;gap:9px;background:linear-gradient(115deg,#5865f2,#4752c4);border-color:rgba(160,168,255,.38);font-size:13px}
-    .control{border-color:rgba(134,199,255,.22);background:rgba(5,14,28,.8)}
-    .settings-top{pointer-events:auto}
-  </style>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#071327">
+  <meta http-equiv="refresh" content="0;url=./game-3d.html">
+  <title>DON'T STOP · Endless Run</title>
+  <script>
+    // Keep old bookmarks and external links working, but always open the single 3D game.
+    window.location.replace('./game-3d.html' + window.location.search + window.location.hash);
+  </script>
 </head>
 <body>
-  <main class="game">
-    <canvas id="scene" class="scene" aria-label="DON'T STOP Spielarena"></canvas>
-    <div class="hud"><a class="top-btn" href="./index.html" aria-label="Main menu">←</a><button id="pauseBtn" class="top-btn" type="button" aria-label="Spiel pausieren" title="Spiel pausieren">Ⅱ</button><a class="top-btn" href="./admin.html" aria-label="Admin" title="Admin">🔐</a><a class="top-btn settings-top" href="./settings.html" aria-label="Settings">⚙</a><div class="stats"><div class="stat"><span>SCORE</span><b id="score">0</b></div><div class="stat"><span>BEST</span><b id="best">0</b></div><div class="stat"><span>COINS</span><b id="coins">0</b></div><div class="stat"><span>LEVEL</span><b id="level">1 • NORMAL</b></div></div><div id="savePill" class="save-pill">GESPEICHERT</div></div>
-    <div class="feature-strip"><span id="globalEventPill" class="feature-pill" hidden></span><span id="comboPill" class="feature-pill"></span><span id="weatherPill" class="feature-pill"></span><span id="modePill" class="feature-pill"></span></div>
-    <div class="global-notice" data-ds-global-banner hidden style="position:relative;z-index:4;margin:8px 14px;padding:10px 13px;border:1px solid rgba(255,207,116,.24);border-radius:12px;background:rgba(35,27,13,.82);color:#ffe8b1;font-size:10px"><strong data-ds-global-title></strong><span data-ds-global-copy style="display:block;margin-top:3px;color:#d4dfeb"></span></div><div id="laneGuidance" class="lane-guidance" aria-live="polite">
-      <span class="lane-chip current">LINKS · FREI</span><span class="lane-chip safe">MITTE · FREI</span><span class="lane-chip safe">RECHTS · FREI</span>
-    </div>
-    <div id="guidanceText" class="guidance-text">SPURÜBERSICHT · GELB = COIN · ROT = HINDERNIS</div>
-    <div id="gameFeedback" class="game-feedback" role="status" aria-live="polite"></div>
-    <section id="dailyChallengeHud" class="daily-challenge-hud" hidden aria-live="polite">
-      <div class="daily-contract-top"><span>🎯 <span>TAGESAUFTRAG</span></span><b id="dailyChallengeReward">+1.200 Coins</b></div>
-      <strong id="dailyChallengeTitle" class="daily-contract-title"></strong>
-      <p id="dailyChallengeDescription" class="daily-contract-description"></p>
-      <div class="daily-contract-progress"><span id="dailyChallengeBar"></span></div>
-      <div class="daily-contract-bottom"><span id="dailyChallengeStatus">ERREICHE DAS TAGESZIEL, UM COINS ZU VERDIENEN.</span><b id="dailyChallengeProgress">0 / 45</b></div>
-    </section>
-    <div id="overlay" class="overlay"><section class="card"><div class="eyebrow">3D ENDLESS RUNNER</div><h1>DON’T STOP</h1><p id="overlayText">Weiche echten Straßenhindernissen aus, sammle Coins und werde immer besser.</p><div class="buttons"><button id="startBtn" class="btn primary" type="button">PLAY</button><button id="resumeBtn" class="btn" type="button" hidden>RUN FORTSETZEN</button><a class="btn" href="./index.html">HAUPTMENÜ</a><a class="btn" href="./progress.html">GARAGE &amp; UPGRADES</a><a class="btn discord" href="https://discord.gg/JNr2xUZfkn" target="_blank" rel="noopener noreferrer" data-discord-invite><span aria-hidden="true">◈</span><span>DISCORD BEITRETEN</span><span aria-hidden="true">↗</span></a></div><div class="hint">PC: ← → / A D · Springen: ↑ / W / Leertaste · Handy: Buttons oder Wischen</div></section></div>
-    <div class="controls"><button id="leftBtn" class="control" type="button" aria-label="Nach links">◀</button><button id="jumpBtn" class="control" type="button" aria-label="Springen">⬆</button><button id="rightBtn" class="control" type="button" aria-label="Nach rechts">▶</button></div>
-  </main>
-  <script src="./save.js"></script>
-  <script src="./i18n.js"></script>
-  <script src="./daily-challenge.js"></script>
-  <script src="./global-api.js"></script>
-  <script src="./trail-effects.js"></script>
-  <script src="./features.js"></script>
-  <script src="./game-stable.js"></script>
-  <script src="./mystery.js"></script>
-  <script src="./discord-native.js"></script>
-  <script src="./interaction-fix.js"></script>
-  <script src="./build-info.js"></script>
-  <script src="./update.js"></script>
-  <script>
-        document.addEventListener('click', event => {
-      const link = event.target.closest?.('[data-discord-invite]');
-      if (!link) return;
-      if (typeof window.DontStopExternal?.openUrl === 'function') {
-        event.preventDefault();
-        window.DontStopExternal.openUrl(link.href).catch(() => {});
-        return;
-      }
-      if (window.Capacitor?.isNativePlatform?.()) {
-        event.preventDefault();
-        window.location.href = link.href;
-      }
-    });
-  </script>
+  <p>Opening DON'T STOP… <a href="./game-3d.html">Continue to the game</a>.</p>
 </body>
 </html>

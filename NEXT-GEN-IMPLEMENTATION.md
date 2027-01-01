@@ -1,17 +1,17 @@
 # DON'T STOP — Next-Generation 3D & Online Prototype
 
-This branch is the first implementation step for a new 3D runner and online community. It remains separate from `main`; the existing classic runner remains available.
+This branch makes the WebGL 3D runner the single standard gameplay experience for DON'T STOP 1.5.0. All normal entry points launch the same 3D game; the old `game.html` address remains only as a compatibility redirect. There is no separate classic/2D gameplay mode exposed to players.
 
 ## Implemented in this branch
 
 ### WebGL 3D runner
-- Dedicated `game-3d.html` entry page and procedural WebGL 3D renderer.
+- `game-3d.html` is the canonical game entry page and loads the procedural WebGL renderer.
 - Low-poly city architecture, roadside buildings and lights, three lanes, cars, barriers, construction obstacles and coins.
 - The player and remote ghost racers use a stylized humanoid low-poly model with a face, clothing, shoes and animated limbs.
 - One zero-safe lane mapping drives player rendering, ghost rendering, camera tracking and trail placement; lane index `0` is preserved as the left lane.
 - Reuses existing runner selection, upgrades, trail effects, saves and cloud account systems.
-- Keeps `game.html` as the classic runner.
-- Detects renderer startup failure and provides a route back to the classic game.
+- Legacy `game.html` bookmarks and links redirect to `game-3d.html` while preserving query parameters and fragments.
+- If WebGL cannot start, the game explains the requirement and offers a route back to the main menu; it never silently opens a different 2D mode.
 
 ### Story campaign
 - Five chapters with objectives based on survival time, dodges, collected coins, combo and score.

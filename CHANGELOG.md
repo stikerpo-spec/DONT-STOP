@@ -1,5 +1,7 @@
 ## v1.5.0 — WORLD 2.0: Three Districts & Moving Environments
 
+- Made the WebGL runner the single standard gameplay mode across browser, Windows and Android entry points. The legacy `game.html` address now redirects to the same 3D game; no separate classic mode is exposed.
+
 - Rebuilt the procedural 3D environment with three rotating districts: Neon City, Industrial District and Skyline District.
 - Added district-specific building silhouettes, illuminated windows, storefront signs, trees, factories, pipes, stacked containers, cranes, smoke, glass towers, rooftop antennas, skybridges and illuminated gateways.
 - World scenery now scrolls and loops in sync with run speed instead of remaining static.
