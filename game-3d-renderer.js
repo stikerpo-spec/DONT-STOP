@@ -128,9 +128,9 @@
   }
   function createProgram(gl) {
     const vertex=compile(gl,gl.VERTEX_SHADER,
-      "attribute vec3 aPosition;attribute vec3 aNormal;uniform mat4 uModel;uniform mat4 uView;uniform mat4 uProjection;varying vec3 vNormal;varying float vFogDepth;void main(){vec4 viewPosition=uView*uModel*vec4(aPosition,1.0);vNormal=mat3(uModel)*aNormal;vFogDepth=max(0.0,-viewPosition.z);gl_Position=uProjection*viewPosition;}");
+      "attribute vec3 aPosition;attribute vec3 aNormal;uniform mat4 uModel;uniform mat4 uView;uniform mat4 uProjection;varying vec3 vNormal;varying vec3 vViewPosition;varying float vFogDepth;void main(){vec4 viewPosition=uView*uModel*vec4(aPosition,1.0);vViewPosition=viewPosition.xyz;vNormal=normalize(mat3(uModel)*aNormal);vFogDepth=max(0.0,-viewPosition.z);gl_Position=uProjection*viewPosition;}");
     const fragment=compile(gl,gl.FRAGMENT_SHADER,
-      "precision mediump float;uniform vec3 uColor;uniform vec3 uFogColor;uniform float uGlow;varying vec3 vNormal;varying float vFogDepth;void main(){vec3 normal=normalize(vNormal);float light=max(dot(normal,normalize(vec3(-0.35,0.82,0.44))),0.0);float shade=0.44+light*0.68;vec3 lit=uColor*shade+uColor*uGlow;float fog=smoothstep(30.0,98.0,vFogDepth);vec3 color=mix(lit,uFogColor,fog*0.78);gl_FragColor=vec4(color,1.0);}");
+      "precision mediump float;uniform vec3 uColor;uniform vec3 uFogColor;uniform float uGlow;varying vec3 vNormal;varying vec3 vViewPosition;varying float vFogDepth;void main(){vec3 normal=normalize(vNormal);vec3 lightDir=normalize(vec3(-0.35,0.82,0.44));vec3 viewDir=normalize(-vViewPosition);float diffuse=max(dot(normal,lightDir),0.0);float hemisphere=0.5+0.5*normal.y;float shade=0.42+diffuse*0.52+hemisphere*0.12;vec3 base=uColor*shade;float specular=pow(max(dot(reflect(-lightDir,normal),viewDir),0.0),24.0);float rim=pow(1.0-max(dot(normal,viewDir),0.0),2.0);vec3 highlights=vec3(0.42,0.68,0.98)*specular*0.16+uColor*rim*0.10;vec3 emissive=uColor*min(1.5,uGlow*1.12);vec3 lit=base+highlights+emissive;float fog=smoothstep(30.0,98.0,vFogDepth);vec3 color=mix(lit,uFogColor,fog*0.72);gl_FragColor=vec4(color,1.0);}");
     const program=gl.createProgram();if(!program)throw new Error("Unable to create WebGL program.");
     gl.attachShader(program,vertex);gl.attachShader(program,fragment);gl.linkProgram(program);
     if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program)||"Program linking failed.");
@@ -204,6 +204,10 @@
           const x=side*(8.0+rand()*3.3),color=colors[Math.floor(rand()*colors.length)];
           add('building',{x,y:h/2-.16,z,w,h,d,color,side});
           add('roof',{x,y:h-.02,z,w:w+.12,d:d+.12,color:mixColor(color,[.28,.38,.50],.25)});
+          if(!industrial&&i%2===0){
+            add('facade-strip',{x:x-w*.43,y:h*.52,z:z+d*.515,w:.055,h:h*.86,d:.055,color:accent});
+            add('facade-strip',{x:x+w*.43,y:h*.52,z:z+d*.515,w:.055,h:h*.86,d:.055,color:secondary});
+          }
           if(skyline&&i%6===0){
             add('antenna',{x:x+side*w*.17,y:h+.55,z,w:.10,h:1.25,d:.10,color:accent});
             add('roof',{x:x-side*w*.18,y:h+.20,z,w:.55,d:.55,color:secondary});
@@ -212,9 +216,9 @@
             const floors=Math.min(skyline?3:2,Math.max(2,Math.floor(h/3.0)));
             for(let row=0;row<floors;row++){
               const windowY=.85+row*(h/(floors+1));
-              for(const column of [-1,1]){
-                const frontX=x+column*w*.19,windowColor=rand()>.42?accent:secondary;
-                add('window',{x:frontX,y:windowY,z:z+d*.505,w:skyline ? .22 : .19,h:skyline ? .72 : .48,d:.045,color:windowColor,phase:rand()*8});
+              for(const column of [-1,0,1]){
+                const frontX=x+column*w*.28,windowColor=rand()>.42?accent:secondary;
+                add('window',{x:frontX,y:windowY,z:z+d*.505,w:skyline ? .18 : .16,h:skyline ? .72 : .48,d:.045,color:windowColor,phase:rand()*8});
               }
             }
           }else if(industrial&&i%4===0){
@@ -259,9 +263,10 @@
       for(let index=0;index<worldObjects.length;index++){
         const item=worldObjects[index],z=scrollWorldZ(item.z,seconds,speed);
         if(z<-99||z>4)continue;
-        if(z < -58 && (item.kind==='window'||item.kind==='billboard'||item.kind==='lamp-light'||item.kind==='signal'||item.kind==='awning'))continue;
+        if(z < -58 && (item.kind==='window'||item.kind==='facade-strip'||item.kind==='billboard'||item.kind==='lamp-light'||item.kind==='signal'||item.kind==='awning'))continue;
         if(quality<.72){
           if(item.kind==='window')continue;
+          if(item.kind==='facade-strip')continue;
           if(item.kind==='billboard'&&index%2!==0)continue;
           if(item.kind==='lamp-light')continue;
           if(item.kind==='smoke')continue;
@@ -271,6 +276,9 @@
         else if(item.kind==='roof')drawMesh('box',item.x,item.y,z,item.w,.14,item.d,item.color);
         else if(item.kind==='window'){
           const pulse=.20+.22*(.5+.5*Math.sin(seconds*1.55+(item.phase||0)));
+          drawMesh('box',item.x,item.y,z,item.w,item.h,item.d,item.color,0,0,0,pulse);
+        }else if(item.kind==='facade-strip'){
+          const pulse=.16+.18*(.5+.5*Math.sin(seconds*1.35+(item.x||0)));
           drawMesh('box',item.x,item.y,z,item.w,item.h,item.d,item.color,0,0,0,pulse);
         }else if(item.kind==='lamp'){
           drawMesh('box',item.x,item.y,z,item.w,item.h,item.d,item.color);
@@ -339,6 +347,12 @@
       for(const x of [-1.52,1.52])for(let i=0;i<12;i++){
         const z=-i*5.1+offset-2.0;
         drawMesh('box',x,-.175,z,.065,.035,2.4,[.70,.79,.88],0,0,0,.08);
+      }
+      const guideCount=quality<.72?4:8;
+      const guideOffset=(seconds*speed*.42)%7.2;
+      for(const x of [-3.02,3.02])for(let i=0;i<guideCount;i++){
+        const z=-i*7.2+guideOffset-2.4;
+        drawMesh('box',x,-.155,z,.035,.025,1.35,activeDistrict.secondary,0,0,0,.16);
       }
       const crossing=(seconds*speed*.25)%24;
       for(let bar=0;bar<5;bar++){
@@ -433,6 +447,8 @@
       part("sphere",0,1.47+sway,.005,.37,.15,.29,jacketDark,0,.025);
       part("box",0,1.16+sway,.195,.17,.20,.035,ghost?[.82,.78,1]:[.97,.94,.84],0,.22);
       part("box",0,1.40+sway,.27,.30,.095,.12,jacketDark,0,.015);
+      part("box",0,1.15+sway,.338,.055,.42,.035,jacketLight,0,.16);
+      part("box",0,.91+sway,.333,.30,.045,.035,[.77,.91,.98],0,.13);
 
       // Sleeves, forearms and gloves swing opposite to the legs.
       for(const [side,swing] of [[-1,armSwing],[1,-armSwing]]){
@@ -457,12 +473,19 @@
     }
     function drawCar(x,z,seed=0,direction=1,detail=true){
       const body=seed%2?[.82,.20,.20]:[.11,.48,.75];
+      const glass=[.10,.22,.34],highlight=mixColor(body,[.98,.99,1],.20);
       drawMesh("box",x,.68,z,.96,.78,1.65,body,0,0,0,.04);
       drawMesh("box",x,1.15,z-direction*.18,.78,.52,.78,[.13,.19,.28]);
+      drawMesh("box",x,1.16,z+direction*.22,.68,.30,.055,glass,0,0,0,.05);
+      drawMesh("box",x-.405,1.15,z-direction*.16,.055,.30,.58,[.08,.17,.27]);
+      drawMesh("box",x+.405,1.15,z-direction*.16,.055,.30,.58,[.08,.17,.27]);
+      drawMesh("box",x,.89,z+direction*.47,.72,.055,.34,highlight,0,0,0,.10);
+      drawMesh("box",x,.42,z-direction*.83,.68,.12,.075,[.58,.08,.09],0,0,0,.16);
       drawMesh("box",x-.34,.72,z+direction*.82,.18,.16,.07,[1,.83,.34],0,0,0,.3);
       drawMesh("box",x+.34,.72,z+direction*.82,.18,.16,.07,[1,.83,.34],0,0,0,.3);
       if(detail)for(const side of [-1,1])for(const end of [-1,1]){
         drawMesh("sphere",x+side*.52,.33,z+end*.55,.26,.34,.34,[.025,.035,.05],0,0,Math.PI/2);
+        drawMesh("sphere",x+side*.52,.34,z+end*.55,.115,.16,.16,[.32,.42,.53],0,0,Math.PI/2,.03);
       }
     }
     function drawBarrier(x,z){

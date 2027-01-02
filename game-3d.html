@@ -50,6 +50,22 @@
     @media(min-width:850px){.controls{bottom:22px}.control{width:64px;height:64px}.lane-guidance{bottom:106px}.guidance-text{bottom:82px}}
     @media(max-width:560px){.hud{grid-template-columns:38px 38px minmax(0,1fr);gap:5px;left:7px;right:7px}.top-btn{width:38px;height:38px}.stats{grid-column:3;grid-row:1;padding:6px 4px;gap:2px}.save-pill{grid-column:3;grid-row:2}.feature-strip{top:78px}.global-notice{top:112px}.lane-guidance{bottom:108px;gap:3px}.lane-chip{font-size:7px;padding:6px 7px}.guidance-text{bottom:84px;font-size:7px}.story-objective{bottom:142px}.daily-challenge-hud{top:126px}.race-hud{top:112px;right:7px}.game-feedback{top:36%}.buttons{grid-template-columns:1fr}.btn.discord{grid-column:auto}}
     @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* Clearer in-run menu hierarchy and more tactile controls. */
+.overlay{padding:clamp(12px,4vw,24px);background:linear-gradient(180deg,rgba(2,8,20,.18),rgba(2,8,20,.78))}
+.card{width:min(510px,100%);padding:clamp(23px,5vw,36px);border-radius:28px;border-color:rgba(145,215,255,.32);background:radial-gradient(ellipse at 50% 0%,rgba(48,170,231,.30),transparent 60%),linear-gradient(155deg,rgba(12,35,64,.97),rgba(4,11,25,.98));box-shadow:0 32px 110px rgba(0,0,0,.62),0 0 44px rgba(58,195,255,.11),inset 0 1px 0 rgba(255,255,255,.07)}
+.card h1{letter-spacing:-.075em;text-shadow:0 8px 30px rgba(0,0,0,.28)}
+.buttons{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.buttons>#startBtn,.buttons>#resumeBtn,.buttons>#leaveRaceBtn{grid-column:1/-1}
+.overlay-section-label{grid-column:1/-1;display:flex;align-items:center;gap:9px;margin:5px 0 0;padding-top:11px;border-top:1px solid rgba(149,207,255,.13);color:#83dff0;font-size:9px;font-weight:1000;letter-spacing:.15em;text-align:left}
+.btn{min-height:50px;border-radius:14px;background:rgba(255,255,255,.065);transition:transform .16s ease,background .16s ease,border-color .16s ease}
+.btn:hover{transform:translateY(-2px);background:rgba(91,177,244,.14);border-color:rgba(130,216,255,.42)}
+.btn.primary{min-height:56px;background:linear-gradient(110deg,#2589ea,#6865f7);box-shadow:0 12px 29px rgba(51,123,246,.30),inset 0 1px 0 rgba(255,255,255,.15)}
+.btn.discord{grid-column:1/-1}
+.btn:focus-visible,.top-btn:focus-visible,.control:focus-visible{outline:2px solid #83e9ff;outline-offset:3px}
+@media(max-width:560px){.buttons{grid-template-columns:1fr}.buttons>#startBtn,.buttons>#resumeBtn,.buttons>#leaveRaceBtn,.btn.discord{grid-column:1/-1}.overlay-section-label{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.btn{transition:none}}
+
   </style>
 </head>
 <body>
@@ -106,6 +122,7 @@
           <button id="startBtn" class="btn primary" type="button">PLAY</button>
           <button id="resumeBtn" class="btn" type="button" hidden>RESUME RUN</button>
           <button id="leaveRaceBtn" class="btn" type="button" hidden>LEAVE RACE</button>
+          <div class="overlay-section-label">🎮 SPIELMODI</div>
           <a class="btn" href="./story.html">STORY MODE</a>
           <a class="btn" href="./online.html">ONLINE &amp; CLANS</a>
           <a class="btn" href="./progress.html">GARAGE &amp; UPGRADES</a>

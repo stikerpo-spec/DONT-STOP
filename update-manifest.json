@@ -16,7 +16,9 @@
     "Each district now has its own road markings, with neon edge lights, industrial safety striping and Skyline light lanes; distant scenery and mobile detail levels are optimized for smoother rendering.",
     "Ambient traffic now runs in opposite directions on the two side roads, with headlights oriented to each car's direction; it remains separate from gameplay collisions.",
     "A short district-colored transition cue highlights each move between regions.",
-    "Mobile level-of-detail now removes secondary window, lamp, container-rib and antenna details, while Skyline bridges are generated only once per segment."
+    "Mobile level-of-detail now removes secondary window, lamp, container-rib and antenna details, while Skyline bridges are generated only once per segment.",
+    "Richer specular lighting, denser illuminated building facades, clearer lane guide markers and more detailed traffic vehicles improve the 3D scene.",
+    "The home menu is now grouped into game modes and progression, while the in-run overlay gives the main action clearer priority."
   ],
   "categories": [
     {
@@ -196,6 +198,48 @@
             "Les cinq chapitres de l’histoire restent jouables et conservent leurs palettes de couleurs.",
             "L’histoire, les défis quotidiens, le mode hardcore, les courses fantômes en ligne et la progression utilisent désormais le runner 3D unifié.",
             "Aucune nouvelle autorisation de compte ni modification de base de données côté serveur n’est nécessaire."
+          ]
+        }
+      }
+    },
+    {
+      "title": "VISUAL POLISH & CLEARER MENUS",
+      "summary": "Sharper 3D lighting, richer city details and a simpler navigation structure.",
+      "details": [
+        "Specular highlights, subtle rim lighting and atmospheric shading give buildings, vehicles and the runner more depth.",
+        "Illuminated facade strips and denser window clusters enrich the city while remaining optional on lower-end devices.",
+        "Reflective lane guides and more detailed traffic vehicles improve road readability.",
+        "The home menu is grouped into game modes and progression; the in-run overlay makes the main action easier to find."
+      ],
+      "localized": {
+        "de": {
+          "title": "MEHR GRAFIKDETAILS & ÜBERSICHTLICHERE MENÜS",
+          "summary": "Verbesserte 3D-Beleuchtung, mehr Stadtdetails und eine klarere Menüstruktur.",
+          "details": [
+            "Lichtreflexe, dezente Kantenbeleuchtung und atmosphärische Schattierung geben Gebäuden, Fahrzeugen und Runner mehr Tiefe.",
+            "Leuchtende Fassadenlinien und dichtere Fenstergruppen bereichern die Stadt und bleiben auf leistungsschwächeren Geräten optional.",
+            "Reflektierende Spurmarkierungen und detailliertere Fahrzeuge machen die Straße besser lesbar.",
+            "Das Hauptmenü ist in Spielmodi und Fortschritt gegliedert; im Spiel hebt das Overlay die wichtigste Aktion deutlicher hervor."
+          ]
+        },
+        "en": {
+          "title": "VISUAL POLISH & CLEARER MENUS",
+          "summary": "Sharper 3D lighting, richer city details and a simpler navigation structure.",
+          "details": [
+            "Specular highlights, subtle rim lighting and atmospheric shading give buildings, vehicles and the runner more depth.",
+            "Illuminated facade strips and denser window clusters enrich the city while remaining optional on lower-end devices.",
+            "Reflective lane guides and more detailed traffic vehicles improve road readability.",
+            "The home menu is grouped into game modes and progression; the in-run overlay makes the main action easier to find."
+          ]
+        },
+        "fr": {
+          "title": "PLUS DE DÉTAILS VISUELS & DES MENUS PLUS CLAIRS",
+          "summary": "Un éclairage 3D amélioré, une ville plus détaillée et une navigation simplifiée.",
+          "details": [
+            "Les reflets lumineux, un léger éclairage des contours et les ombrages atmosphériques donnent plus de profondeur aux bâtiments, véhicules et au coureur.",
+            "Les bandes lumineuses des façades et les fenêtres plus nombreuses enrichissent la ville tout en restant facultatives sur les appareils moins puissants.",
+            "Les repères de voie réfléchissants et les véhicules plus détaillés améliorent la lisibilité de la route.",
+            "Le menu d’accueil est organisé en modes de jeu et progression ; dans le jeu, la fenêtre de pause met mieux en évidence l’action principale."
           ]
         }
       }

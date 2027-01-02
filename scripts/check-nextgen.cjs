@@ -104,6 +104,11 @@ assert.ok(legacyGameHtml.includes("window.location.replace('./game-3d.html' + wi
 assert.ok(electronMain.includes("win.loadFile(path.join(__dirname, '..', 'game-3d.html'));"), 'The Windows app must launch the canonical 3D game directly.');
 assert.ok(!homeHtml.includes('href="./game.html"'), 'The home screen must not link to the retired classic runner.');
 assert.ok(homeHtml.includes('SPIEL STARTEN') && homeHtml.includes('01 · ENDLESS RUN'), 'The home screen must present one standard endless-run entry.');
+assert.ok(homeHtml.includes('<nav class="menu-grid modes"') && homeHtml.includes('<nav class="menu-grid tools"'), 'The home menu must separate game modes from progression tools.');
+assert.ok(homeHtml.includes('id="menuModesTitle"') && homeHtml.includes('id="menuProgressTitle"'), 'Each home menu group must have a labelled heading.');
+assert.ok(renderer.includes('varying vec3 vViewPosition') && renderer.includes('float specular=') && renderer.includes('float rim='), 'The WebGL renderer must use view-dependent highlights and rim lighting.');
+assert.ok(renderer.includes("add('facade-strip'") && renderer.includes("item.kind==='facade-strip'"), 'Building facades must gain optional illuminated detail.');
+assert.ok(gameHtml.includes('overlay-section-label') && gameHtml.includes('buttons>#startBtn'), 'The in-run overlay must emphasize the main action and group secondary links.');
 assert.ok(homeHtml.includes('android-v1.3.37-build238/DONT-STOP-v1.3.37-build238.apk'), 'The previous Android download must remain pinned to its immutable versioned archive.');
 assert.ok(homeHtml.includes('id="androidPrimaryDownload"') && homeHtml.includes('manifest?.androidUpdateAvailable===true'), 'The website must offer the current Android APK only after the release manifest enables it.');
 assert.ok(adminHtml.includes('href="./game-3d.html"') && !adminHtml.includes('href="./game.html"'), 'Admin navigation must return to the unified 3D runner.');
