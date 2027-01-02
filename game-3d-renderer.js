@@ -334,34 +334,34 @@
       }
     }
     function drawRoad(seconds,speed){
-      drawMesh('box',0,-.34,-48,10.2,.30,112,activePalette.road);
-      drawMesh('box',-4.92,-.31,-48,.22,.38,112,activeDistrict.accent,0,0,0,.16);
-      drawMesh('box',4.92,-.31,-48,.22,.38,112,activeDistrict.accent,0,0,0,.16);
+      drawMesh('box',0,-.15,-48,10.2,.30,112,activePalette.road);
+      drawMesh('box',-4.92,-.12,-48,.22,.38,112,activeDistrict.accent,0,0,0,.16);
+      drawMesh('box',4.92,-.12,-48,.22,.38,112,activeDistrict.accent,0,0,0,.16);
       for(const side of [-1,1]){
-        drawMesh('box',side*5.55,-.39,-48,.95,.22,112,activeDistrict.ground);
-        drawMesh('box',side*6.08,-.28,-48,.10,.22,112,mixColor(activeDistrict.accent,[.5,.58,.68],.55));
-        drawMesh('box',side*7.42,-.36,-48,1.85,.26,112,mixColor(activePalette.road,[.025,.035,.055],.35));
-        drawMesh('box',side*6.42,-.20,-48,.045,.04,112,activeDistrict.secondary,0,0,0,.12);
+        drawMesh('box',side*5.55,-.09,-48,.95,.22,112,activeDistrict.ground);
+        drawMesh('box',side*6.08,-.09,-48,.10,.22,112,mixColor(activeDistrict.accent,[.5,.58,.68],.55));
+        drawMesh('box',side*7.42,-.17,-48,1.85,.26,112,mixColor(activePalette.road,[.025,.035,.055],.35));
+        drawMesh('box',side*6.42,.01,-48,.045,.04,112,activeDistrict.secondary,0,0,0,.12);
       }
       const offset=(seconds*speed*.38)%5.1;
       for(const x of [-1.52,1.52])for(let i=0;i<12;i++){
         const z=-i*5.1+offset-2.0;
-        drawMesh('box',x,-.175,z,.065,.035,2.4,[.70,.79,.88],0,0,0,.08);
+        drawMesh('box',x,.0125,z,.065,.025,2.4,[.70,.79,.88],0,0,0,.08);
       }
       const guideCount=quality<.72?4:8;
       const guideOffset=(seconds*speed*.42)%7.2;
       for(const x of [-3.02,3.02])for(let i=0;i<guideCount;i++){
         const z=-i*7.2+guideOffset-2.4;
-        drawMesh('box',x,-.155,z,.035,.025,1.35,activeDistrict.secondary,0,0,0,.16);
+        drawMesh('box',x,.0125,z,.035,.025,1.35,activeDistrict.secondary,0,0,0,.16);
       }
       const crossing=(seconds*speed*.25)%24;
       for(let bar=0;bar<5;bar++){
         const z=-bar*.42-crossing+1;
-        if(z<4&&z>-95)drawMesh('box',(bar-3)*1.24,-.17,z,.82,.035,.24,[.56,.68,.78]);
+        if(z<4&&z>-95)drawMesh('box',(bar-3)*1.24,.0175,z,.82,.035,.24,[.56,.68,.78]);
       }
       for(let i=0;i<9;i++){
         const z=-i*11.8+((seconds*speed*.45)%11.8);
-        drawMesh('box',0,-.18,z,9.7,.045,.10,activeDistrict.accent,0,0,0,.10);
+        drawMesh('box',0,.0125,z,9.7,.025,.10,activeDistrict.accent,0,0,0,.10);
       }
       if(activeDistrict.roadStyle==='industrial'){
         const hazard=[1,.66,.16];
@@ -370,8 +370,8 @@
         for(let i=0;i<detailCount;i++){
           const z=-i*10.5+offset-3;
           for(const side of [-1,1]){
-            drawMesh('box',side*4.48,-.145,z,.10,.045,1.35,hazard,0,0,side*.12,.10);
-            drawMesh('box',side*6.55,-.155,z,.20,.045,.72,activeDistrict.secondary,0,0,0,.04);
+            drawMesh('box',side*4.48,.0225,z,.10,.045,1.35,hazard,0,0,side*.12,.10);
+            drawMesh('box',side*6.55,.0225,z,.20,.045,.72,activeDistrict.secondary,0,0,0,.04);
           }
         }
       }else if(activeDistrict.roadStyle==='skyline'){
@@ -379,16 +379,16 @@
         const detailCount=quality<.72?5:10;
         for(let i=0;i<detailCount;i++){
           const z=-i*5.4+offset-2;
-          drawMesh('box',0,-.155,z,.12,.045,.36,activeDistrict.accent,0,0,0,.30);
-          for(const side of [-1,1])drawMesh('box',side*4.48,-.155,z,.08,.04,.48,activeDistrict.secondary,0,0,0,.22);
+          drawMesh('box',0,.0225,z,.12,.045,.36,activeDistrict.accent,0,0,0,.30);
+          for(const side of [-1,1])drawMesh('box',side*4.48,.02,z,.08,.04,.48,activeDistrict.secondary,0,0,0,.22);
         }
       }else{
         const offset=(seconds*speed*.35)%12;
         const detailCount=quality<.72?2:4;
         for(let i=0;i<detailCount;i++){
           const z=-i*12+offset-4;
-          drawMesh('box',-4.45,-.15,z,.07,.04,.72,activeDistrict.secondary,0,0,0,.22);
-          drawMesh('box',4.45,-.15,z,.07,.04,.72,activeDistrict.secondary,0,0,0,.22);
+          drawMesh('box',-4.45,.02,z,.07,.04,.72,activeDistrict.secondary,0,0,0,.22);
+          drawMesh('box',4.45,.02,z,.07,.04,.72,activeDistrict.secondary,0,0,0,.22);
         }
       }
     }
@@ -474,6 +474,7 @@
     function drawCar(x,z,seed=0,direction=1,detail=true){
       const body=seed%2?[.82,.20,.20]:[.11,.48,.75];
       const glass=[.10,.22,.34],highlight=mixColor(body,[.98,.99,1],.20);
+      drawMesh("sphere",x,.014,z,1.08,.028,1.82,[.018,.025,.038],0,0,0,.02);
       drawMesh("box",x,.68,z,.96,.78,1.65,body,0,0,0,.04);
       drawMesh("box",x,1.15,z-direction*.18,.78,.52,.78,[.13,.19,.28]);
       drawMesh("box",x,1.16,z+direction*.22,.68,.30,.055,glass,0,0,0,.05);
@@ -484,8 +485,8 @@
       drawMesh("box",x-.34,.72,z+direction*.82,.18,.16,.07,[1,.83,.34],0,0,0,.3);
       drawMesh("box",x+.34,.72,z+direction*.82,.18,.16,.07,[1,.83,.34],0,0,0,.3);
       if(detail)for(const side of [-1,1])for(const end of [-1,1]){
-        drawMesh("sphere",x+side*.52,.33,z+end*.55,.26,.34,.34,[.025,.035,.05],0,0,Math.PI/2);
-        drawMesh("sphere",x+side*.52,.34,z+end*.55,.115,.16,.16,[.32,.42,.53],0,0,Math.PI/2,.03);
+        drawMesh("sphere",x+side*.52,.17,z+end*.55,.26,.34,.34,[.025,.035,.05],0,0,Math.PI/2);
+        drawMesh("sphere",x+side*.52,.17,z+end*.55,.115,.16,.16,[.32,.42,.53],0,0,Math.PI/2,.03);
       }
     }
     function drawBarrier(x,z){
@@ -496,14 +497,14 @@
     function drawConstruction(x,z){
       for(const offset of [-.48,0,.48]){
         drawMesh("cone",x+offset,.39,z,.42,.78,.42,[1,.39,.09],0,0,0,.06);
-        drawMesh("box",x+offset,.16,z,.47,.12,.47,[.93,.89,.76]);
+        drawMesh("box",x+offset,.06,z,.47,.12,.47,[.93,.89,.76]);
       }
     }
     function drawObstacle(obj){
       if(obj.type==="car")drawCar(obj.laneX,obj.z,obj.seed||0);
       else if(obj.type==="barrier")drawBarrier(obj.laneX,obj.z);
       else drawConstruction(obj.laneX,obj.z);
-      if(obj.z>-3)drawMesh("sphere",obj.laneX,obj.type==="car"?1.8:1.25,obj.z,.13,.13,.13,[1,.24,.29],0,0,0,.75);
+      // Collision proximity is communicated by the lane HUD; no floating beacon is drawn above obstacles.
     }
     function drawCoin(obj,now){
       const bob=Math.sin(now*4+obj.spin)*.13;

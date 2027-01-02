@@ -18,7 +18,8 @@
     "A short district-colored transition cue highlights each move between regions.",
     "Mobile level-of-detail now removes secondary window, lamp, container-rib and antenna details, while Skyline bridges are generated only once per segment.",
     "Richer specular lighting, denser illuminated building facades, clearer lane guide markers and more detailed traffic vehicles improve the 3D scene.",
-    "The home menu is now grouped into game modes and progression, while the in-run overlay gives the main action clearer priority."
+    "The home menu is now grouped into game modes and progression, while the in-run overlay gives the main action clearer priority.",
+    "Ground alignment has been corrected: the runner, road, traffic wheels and construction props now share a consistent surface level; floating obstacle beacons have been removed."
   ],
   "categories": [
     {
@@ -240,6 +241,44 @@
             "Les bandes lumineuses des façades et les fenêtres plus nombreuses enrichissent la ville tout en restant facultatives sur les appareils moins puissants.",
             "Les repères de voie réfléchissants et les véhicules plus détaillés améliorent la lisibilité de la route.",
             "Le menu d’accueil est organisé en modes de jeu et progression ; dans le jeu, la fenêtre de pause met mieux en évidence l’action principale."
+          ]
+        }
+      }
+    },
+    {
+      "title": "GROUNDING & CLEANER 3D SCENE",
+      "summary": "Roadside and obstacle visuals are aligned with the road so props no longer appear to hover.",
+      "details": [
+        "The road surface now meets the runner's ground plane.",
+        "Side-road traffic wheels and construction bases rest on the visible surface.",
+        "Floating proximity beacons above obstacles have been removed; the lane HUD remains the clear warning system."
+      ],
+      "localized": {
+        "de": {
+          "title": "SAUBERE BODENKONTAKTE & RUHIGERE 3D-SZENE",
+          "summary": "Straße, Fahrzeuge und Baustellenobjekte sitzen jetzt auf einer gemeinsamen Bodenhöhe.",
+          "details": [
+            "Die Fahrbahn liegt jetzt auf derselben Höhe wie die Füße des Runners.",
+            "Räder des Nebenverkehrs und Baustellen-Sockel stehen sichtbar auf dem Untergrund.",
+            "Schwebende Warnkugeln über Hindernissen sind entfernt; die Spurübersicht zeigt weiterhin klar, wo Gefahr droht."
+          ]
+        },
+        "en": {
+          "title": "GROUNDED OBJECTS & A CLEANER 3D SCENE",
+          "summary": "The road, vehicles and construction props now share a consistent ground level.",
+          "details": [
+            "The road surface now meets the runner's ground plane.",
+            "Side-road traffic wheels and construction bases rest on the visible surface.",
+            "Floating proximity beacons above obstacles have been removed; the lane HUD remains the clear warning system."
+          ]
+        },
+        "fr": {
+          "title": "OBJETS AU SOL & SCÈNE 3D PLUS ÉPURÉE",
+          "summary": "La route, les véhicules et les éléments de chantier partagent désormais un niveau de sol cohérent.",
+          "details": [
+            "La surface de la route rejoint maintenant le niveau des pieds du coureur.",
+            "Les roues du trafic latéral et les socles de chantier reposent visiblement sur le sol.",
+            "Les balises flottantes au-dessus des obstacles ont été supprimées ; l’indicateur de voie reste le système d’alerte."
           ]
         }
       }

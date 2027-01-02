@@ -193,6 +193,10 @@ assert.ok(renderer.includes('part("sphere",0,1.79,.035,.39,.43,.36,skin'), 'The 
 assert.ok(renderer.includes('part("sphere",0,1.10+sway,0,.59,.72,.365,jacket'), 'The runner must render a shaped torso instead of a single block.');
 assert.ok(game.includes("leftBtn.addEventListener('click',()=>move(-1))") && game.includes("event.key==='ArrowLeft'"), 'Left movement must be available from the UI control and keyboard.');
 assert.ok(renderer.includes('drawWorld') && renderer.includes('drawRunner') && renderer.includes('drawObstacle'), 'The 3D renderer must draw the world, runner and obstacles.');
+assert.ok(renderer.includes("drawMesh('box',0,-.15,-48,10.2,.30,112,activePalette.road)"), 'The visible road surface must meet the runner ground plane at y=0.');
+assert.ok(renderer.includes('x+side*.52,.17,z+end*.55,.26,.34,.34'), 'Traffic wheels must sit on the visible road plane.');
+assert.ok(renderer.includes('x+offset,.06,z,.47,.12,.47'), 'Construction bases must rest on the ground plane.');
+assert.ok(renderer.includes('Collision proximity is communicated by the lane HUD') && !renderer.includes('obj.type==="car"?1.8:1.25'), 'Obstacle proximity must not create floating warning beacons.');
 assert.ok(game.includes('DontStop3DRenderer.create'), 'The playable 3D game must instantiate the renderer.');
 assert.ok(game.includes("mode==='story'") && game.includes('storyCampaign'), 'Story progression must use saved campaign state.');
 assert.ok(game.includes("mode==='normal'||mode==='story'||mode==='daily'||mode==='hardcore'"), 'Normal, story, daily and hardcore starts must initialize saved run state and run statistics.');
