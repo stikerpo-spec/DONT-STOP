@@ -1,8 +1,17 @@
-name: Announce DON’T STOP releases on Discord
+name: Announce DON'T STOP releases on Discord
 
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published release tag to announce
+        required: true
+        type: string
+  push:
+    paths:
+      - '.github/discord-announcement.txt'
 
 permissions:
   contents: read
@@ -14,13 +23,35 @@ jobs:
       - name: Check out release announcement formatter
         uses: actions/checkout@v4
 
-      - name: Post formatted release announcement
+      - name: Load release details and post formatted announcement
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_CHANGELOG_WEBHOOK }}
-          RELEASE_NAME: ${{ github.event.release.name }}
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
-          RELEASE_URL: ${{ github.event.release.html_url }}
-          RELEASE_BODY: ${{ github.event.release.body }}
-          RELEASE_ASSETS: ${{ toJson(github.event.release.assets) }}
-          RELEASE_PUBLISHED_AT: ${{ github.event.release.published_at }}
-        run: node .github/scripts/post-discord-release.cjs
+          GH_TOKEN: ${{ github.token }}
+          EVENT_RELEASE_TAG: ${{ github.event.release.tag_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ "$GITHUB_EVENT_NAME" == "release" ]]; then
+            tag="$EVENT_RELEASE_TAG"
+          elif [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            tag="$INPUT_TAG"
+          else
+            tag="$(tr -d '\r\n' < .github/discord-announcement.txt)"
+          fi
+
+          if [[ -z "$tag" ]]; then
+            echo "::error::No release tag was provided for the Discord announcement."
+            exit 1
+          fi
+
+          release="$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json name,url,publishedAt,body,assets)"
+          export RELEASE_NAME="$(jq -r '.name // "DON\u0027T STOP release"' <<< "$release")"
+          export RELEASE_TAG="$tag"
+          export RELEASE_URL="$(jq -r '.url // ""' <<< "$release")"
+          export RELEASE_BODY="$(jq -r '.body // ""' <<< "$release")"
+          export RELEASE_ASSETS="$(jq -c '[.assets[] | {name: .name, browser_download_url: .downloadUrl}]' <<< "$release")"
+          export RELEASE_PUBLISHED_AT="$(jq -r '.publishedAt // ""' <<< "$release")"
+
+          node .github/scripts/post-discord-release.cjs
