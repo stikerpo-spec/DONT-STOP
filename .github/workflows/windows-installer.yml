@@ -3,6 +3,9 @@ name: Build DONT STOP Windows
 on:
   push:
     branches: [main, feature/next-gen-3d-online-game, feature/world-2.0-1.5.0]
+    paths-ignore:
+      - '.github/workflows/**'
+      - '.github/discord-announcement.txt'
   workflow_dispatch:
 
 concurrency:
