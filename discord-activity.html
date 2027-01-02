@@ -18,7 +18,7 @@ const status=document.getElementById('status');
 const setStatus=(text,error=false)=>{status.textContent=text;status.className=error?'error':''};
 
 function fallback(message){
-  root.innerHTML=`<div class="fallback"><section class="card"><h1>DON’T STOP</h1><p>${message}</p><a class="btn" href="./game.html">SPIEL ÖFFNEN</a></section></div>`;
+  root.innerHTML=`<div class="fallback"><section class="card"><h1>DON’T STOP</h1><p>${message}</p><a class="btn" href="./game-3d.html">SPIEL ÖFFNEN</a></section></div>`;
 }
 
 try {
@@ -28,9 +28,9 @@ try {
   await discordSdk.ready();
   setStatus('DISCORD ACTIVITY BEREIT');
 
-  root.innerHTML=`<iframe title="DON'T STOP" src="./game.html" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#050711"></iframe>`;
+  root.innerHTML=`<iframe title="DON'T STOP" src="./game-3d.html" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#050711"></iframe>`;
 
-  // Keep the Activity alive; game.html remains the canonical game UI.
+  // Keep the Activity alive; the unified WebGL runner is the canonical game UI.
   // The SDK connection is intentionally isolated so a Discord-side issue cannot break the game UI.
 } catch(error) {
   console.error(error);

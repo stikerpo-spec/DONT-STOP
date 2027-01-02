@@ -212,7 +212,7 @@
               });
             }
             screen.setProgress(0,'UPDATE WIRD GELADEN','Die neue Android-Version wird heruntergeladen …','DOWNLOAD');
-            await updater.downloadAndInstall({url,fileName:'DONT-STOP.apk'});
+            await updater.downloadAndInstall({url,fileName:'DONT-STOP.apk',sha256:latest.downloads?.androidSha256||''});
             if(progressHandle?.remove)await progressHandle.remove();
             screen.setProgress(100,'DOWNLOAD ABGESCHLOSSEN','Android öffnet jetzt den System-Installer. Bitte bestätige dort die Installation.','INSTALLATION');
             const foot=screen.overlay.querySelector('#dsUpdateFoot');
@@ -234,7 +234,7 @@
             }
           });
           screen.setProgress(0,'UPDATE WIRD GELADEN','Die neue Windows-Version wird heruntergeladen …','DOWNLOAD');
-          await window.DontStopElectronUpdater.downloadAndInstall(url);
+          await window.DontStopElectronUpdater.downloadAndInstall(url,latest.downloads?.windowsSha256||'');
           removeProgress?.();
           return;
         }
@@ -254,8 +254,23 @@
   async function check() {
     const build = localBuild();
     if (!isNative() || build.channel === 'preview') return;
-    try {const latest=await getManifest();if(isAndroidNative()&&latest.androidUpdateAvailable===false)return;const difference=compareVersion(latest.version,build.version);if(difference>0)makeButton(latest);else if(difference===0)showWhatsNew(latest);}
-    catch(error){console.debug('Update check skipped:',error);}
+    try {
+      const latest = await getManifest();
+      const downloads = latest.downloads || {};
+      const validChecksum = value => /^[a-f0-9]{64}$/i.test(String(value || ''));
+      if (isAndroidNative()) {
+        if (latest.androidUpdateAvailable !== true
+          || downloads.android !== ANDROID
+          || !validChecksum(downloads.androidSha256)) return;
+      } else {
+        if (downloads.windows !== WINDOWS || !validChecksum(downloads.windowsSha256)) return;
+      }
+      const difference = compareVersion(latest.version, build.version);
+      if (difference > 0) makeButton(latest);
+      else if (difference === 0) showWhatsNew(latest);
+    } catch (error) {
+      console.debug('Update check skipped:', error);
+    }
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(check,1200),{once:true});
   else setTimeout(check,1200);

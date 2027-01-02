@@ -473,7 +473,7 @@
   }
 
   function startMode(mode) {
-    location.href='./game.html?mode='+encodeURIComponent(mode);
+    location.href='./game-3d.html?mode='+encodeURIComponent(mode);
   }
   document.addEventListener('click',event=>{
     const button=event.target.closest('button[data-action]');

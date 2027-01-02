@@ -31,7 +31,8 @@
   function summary(save = {}, stats = null, date = new Date()) {
     const challenge = challengeForDate(date);
     const activeRun = save.progress?.activeRun;
-    const runStats = stats || (activeRun?.mode === 'daily' ? activeRun : {});
+    const activeRunMatches = activeRun?.mode === 'daily' && activeRun.dailyChallengeDate === challenge.date && activeRun.dailyChallengeId === challenge.id;
+    const runStats = stats || (activeRunMatches ? activeRun : {});
     const liveProgress = progressFor(challenge, runStats);
     const claimed = save.dailyChallengeRewardDate === challenge.date;
     const completed = save.dailyChallengeCompleted;

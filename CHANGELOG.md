@@ -1,3 +1,22 @@
+## v1.5.0 — WORLD 2.0: Three Districts & Moving Environments
+
+- Made the WebGL runner the single standard gameplay mode across browser, Windows and Android entry points. Garage, Admin, Settings, Discord Activity, story, online and Electron launch paths now open the same 3D game.
+- Retired the old 2D engine from the Windows and Android release packages. The legacy `game.html` address remains as a lightweight redirect for old bookmarks and saved links; no separate classic mode is exposed.
+
+- Rebuilt the procedural 3D environment with three rotating districts: Neon City, Industrial District and Skyline District.
+- Added district-specific building silhouettes, illuminated windows, storefront signs, trees, factories, pipes, stacked containers, cranes, smoke, glass towers, rooftop antennas, skybridges and illuminated gateways.
+- World scenery now scrolls and loops in sync with run speed instead of remaining static.
+- Added moving traffic on side roads, raised sidewalks, curbs, service lanes, reflective road markers and animated crossings.
+- Added opposite-direction side-road traffic with correctly oriented headlights; ambient traffic remains separate from gameplay collisions.
+- Added animated windows, signs and traffic lights, plus district-aware rain and industrial dust.
+- Added distance fog, subtle camera sway and mobile-aware rendering detail limits.
+- Added distinct road identities for each district: neon edge strips, industrial safety markings and Skyline light lanes.
+- Added device-aware pixel-density tiers and distance-based detail culling to reduce unnecessary draw calls on mobile and distant scenery.
+- Added mobile-specific simplification for secondary windows, lamp lights, container ribs and antenna beacons, and removed duplicate Skyline bridge meshes.
+- Added a subtle district-colored transition cue when entering each new region.
+- Preserved existing controls, lane positions, gameplay obstacles, story progression, daily and hardcore challenges, online ghost racing and saved data.
+- Daily Challenges now use their scheduled level inside the 3D runner. Daily progress is tied to the challenge date, while Hardcore runs are counted and safely resumable.
+
 ## v1.4.2 — Main Menu Release History
 
 - Added a built-in Release Notes section to the app and website home screens.

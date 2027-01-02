@@ -1,110 +1,287 @@
 {
-  "version": "1.4.2",
-  "title": "DON'T STOP 1.4.2",
+  "version": "1.5.0",
+  "title": "DON'T STOP 1.5.0",
   "downloads": {
     "windows": "https://github.com/stikerpo-spec/DONT-STOP/releases/download/windows-latest/DONT-STOP-Setup.exe",
-    "android": "https://github.com/stikerpo-spec/DONT-STOP/releases/download/android-latest/DONT-STOP.apk"
+    "android": "https://github.com/stikerpo-spec/DONT-STOP/releases/download/android-latest/DONT-STOP.apk",
+    "androidSha256": null,
+    "windowsSha256": null
   },
   "notes": [
-    "The main menu now includes a localized, scrollable release history with the newest version highlighted first.",
-    "Windows und die Website sind auf Version 1.4.1 aktualisiert. Das signierte Android-App-Update folgt nach Abschluss der sicheren Produktionssignatur; die neue 3D-Version ist auf Android bereits im Browser spielbar.",
-    "Der 3D-Runner wurde als klar erkennbarer Low-Poly-Charakter mit Gesicht, Jacke, Armen, Beinen und animiertem Lauf überarbeitet.",
-    "Die Linksbewegung funktioniert jetzt zuverlässig: Die linke Spur wird korrekt gerendert und nicht mehr mit der mittleren Spur verwechselt.",
-    "Auch die Ghost-Runner im Online-Modus verwenden dasselbe verbesserte Charaktermodell.",
-    "Neue Regressionstests prüfen die Positionen aller drei Spuren sowie die linke Tastatur- und Button-Steuerung.",
-    "Neue WebGL-3D-Spielwelt mit dreidimensionaler Straße, Gebäuden, Fahrzeugen, Hindernissen, Münzen und Runner-Modell.",
-    "Fünf Story-Kapitel mit gespeicherten Freischaltungen, Zielen und Coin-Belohnungen.",
-    "Online-Hub für Freundschaftsanfragen, öffentliche Clans, private Race-Lobbys und Community-Ranglisten.",
-    "Live-Ghost-Rennen synchronisieren Runner-Positionen über private Supabase-Realtime-Kanäle.",
-    "Die klassische Spielversion und alle vorhandenen Spielstände bleiben erhalten.",
-    "Community-Ranglisten sind noch nicht Anti-Cheat-verifiziert; Online-Rennen sind eine erste Ghost-Race-Version und noch keine serverautoritativ simulierten Wettkämpfe."
+    "WORLD 2.0: three detailed districts now rotate during longer runs — Neon City, Industrial District and Skyline District.",
+    "A procedural environment overhaul adds distinctive architecture, factory facilities, stacked shipping containers, cranes, glass towers, rooftop details, skybridges and illuminated gateways.",
+    "The scenery now scrolls with the run, with ambient side-road traffic, animated windows and signs, traffic lights, rain and industrial dust.",
+    "Roads now include raised sidewalks, curbs, service lanes, reflective lane markers and animated crossing details.",
+    "Distance fog, camera sway and mobile-aware rendering quality improve depth and performance while preserving the original gameplay controls and save data.",
+    "Each district now has its own road markings, with neon edge lights, industrial safety striping and Skyline light lanes; distant scenery and mobile detail levels are optimized for smoother rendering.",
+    "Ambient traffic now runs in opposite directions on the two side roads, with headlights oriented to each car's direction; it remains separate from gameplay collisions.",
+    "A short district-colored transition cue highlights each move between regions.",
+    "Mobile level-of-detail now removes secondary window, lamp, container-rib and antenna details, while Skyline bridges are generated only once per segment.",
+    "Richer specular lighting, denser illuminated building facades, clearer lane guide markers and more detailed traffic vehicles improve the 3D scene.",
+    "The home menu is now grouped into game modes and progression, while the in-run overlay gives the main action clearer priority.",
+    "Ground alignment has been corrected: the runner, road, traffic wheels and construction props now share a consistent surface level; floating obstacle beacons have been removed."
   ],
   "categories": [
     {
-      "title": "MAIN MENU RELEASE NOTES",
-      "summary": "A built-in release history is now available from the main menu.",
+      "title": "WORLD 2.0 — THREE NEW DISTRICTS",
+      "summary": "A major visual rebuild of the 3D runner world, with three distinct environments and moving scenery.",
       "details": [
-        "The newest version is highlighted at the top of the list.",
-        "Older updates remain available in a dedicated scrollable history.",
-        "All release-note headings and entries are available in German, English and French."
+        "Neon City adds illuminated high-rises, storefront signs, trees, animated windows and glowing entry gates.",
+        "Industrial District adds factories, pipes, stacked shipping containers, cranes, drifting smoke and warm weather particles.",
+        "Skyline District adds glass towers, rooftop antennas, elevated skybridges and a cool blue skyline atmosphere.",
+        "All districts preserve the current selected world palette and story chapter theme."
       ],
       "localized": {
         "de": {
-          "title": "CHANGELOG IM HAUPTMENÜ",
-          "summary": "Ein integrierter Versionsverlauf ist jetzt direkt im Hauptmenü verfügbar.",
+          "title": "WORLD 2.0 — DREI NEUE STADTTEILE",
+          "summary": "Eine große visuelle Überarbeitung der 3D-Spielwelt mit drei eigenständigen Gebieten und bewegter Umgebung.",
           "details": [
-            "Die neueste Version wird oben in der Liste hervorgehoben.",
-            "Ältere Updates bleiben in einem eigenen scrollbareren Verlauf verfügbar.",
-            "Alle Überschriften und Einträge sind auf Deutsch, Englisch und Französisch verfügbar."
+            "Neon City erhält beleuchtete Hochhäuser, Leuchtreklamen, Geschäfte, Bäume, animierte Fenster und leuchtende Stadttore.",
+            "Der Industrial District bietet Fabriken, Rohre, gestapelte Container, Kräne, aufsteigenden Rauch und warme Wettereffekte.",
+            "Der Skyline District ergänzt Glastürme, Dachantennen, Hochbrücken und eine kühle blaue Skyline-Atmosphäre.",
+            "Alle Gebiete behalten die ausgewählte Welt-Farbpalette und das Thema der Story-Kapitel bei.",
+            "Jeder Stadtteil erhält eigene Straßenmarkierungen: Neon-Lichtstreifen, gelbe Industriesicherheitsmarkierungen und futuristische Lichtspuren im Skyline-Viertel."
           ]
         },
         "en": {
-          "title": "MAIN MENU CHANGELOG",
-          "summary": "A built-in version history is now available directly in the main menu.",
+          "title": "WORLD 2.0 — THREE NEW DISTRICTS",
+          "summary": "A major visual rebuild of the 3D runner world, with three distinct environments and moving scenery.",
           "details": [
-            "The newest version is highlighted at the top of the list.",
-            "Older updates remain available in a dedicated scrollable history.",
-            "All headings and entries are available in German, English and French."
+            "Neon City adds illuminated high-rises, storefront signs, trees, animated windows and glowing entry gates.",
+            "Industrial District adds factories, pipes, stacked shipping containers, cranes, drifting smoke and warm weather particles.",
+            "Skyline District adds glass towers, rooftop antennas, elevated skybridges and a cool blue skyline atmosphere.",
+            "All districts preserve the current selected world palette and story chapter theme.",
+            "Each district has its own road markings: neon light strips, industrial safety markings and futuristic light lanes in Skyline."
           ]
         },
         "fr": {
-          "title": "JOURNAL DES MODIFICATIONS DU MENU",
-          "summary": "Un historique des versions est désormais intégré directement au menu principal.",
+          "title": "WORLD 2.0 — TROIS NOUVEAUX QUARTIERS",
+          "summary": "Une refonte visuelle majeure du runner 3D avec trois environnements distincts et un décor animé.",
           "details": [
-            "La version la plus récente est mise en évidence en haut de la liste.",
-            "Les anciennes mises à jour restent accessibles dans un historique avec défilement.",
-            "Tous les titres et toutes les notes sont disponibles en allemand, anglais et français."
+            "Neon City propose des gratte-ciel illuminés, des enseignes, des commerces, des arbres, des fenêtres animées et des portails lumineux.",
+            "Le quartier industriel ajoute des usines, des tuyaux, des conteneurs empilés, des grues, de la fumée et des effets météorologiques chauds.",
+            "Le quartier des tours propose des immeubles de verre, des antennes sur les toits, des passerelles aériennes et une atmosphère bleutée.",
+            "Tous les quartiers conservent la palette du monde sélectionné et le thème du chapitre de l’histoire.",
+            "Chaque quartier possède son propre marquage routier : bandes lumineuses néon, marquages de sécurité industriels et voies lumineuses futuristes dans Skyline."
           ]
         }
       }
     },
     {
-      "title": "3D RUNNER",
-      "summary": "Eine dreidimensionale Stadtstrecke mit eigener WebGL-Engine und verbessertem Runner-Charakter.",
+      "title": "MOVING WORLD & ROAD DETAIL",
+      "summary": "The scenery now moves with the runner, while the road and surrounding streets gain depth.",
       "details": [
-        "Der Runner hat eine erkennbare Low-Poly-Humanoidform, ein sichtbares Gesicht, detaillierte Kleidung und eine animierte Laufbewegung.",
-        "Prozedurale Low-Poly-Gebäude, Straßen, Neonlichter, Fahrzeuge, Baustellenhindernisse und sammelbare Coins.",
-        "Dein bestehender Runner, deine Upgrades und deine Trail-Effekte werden weiterverwendet.",
-        "Die bisherige 2D-Version bleibt als Classic Runner verfügbar.",
-        "Alle drei Spuren einschließlich der linken Spur werden korrekt auf der Strecke dargestellt."
-      ]
+        "Buildings, windows, street furniture and gateways scroll and loop with the run speed.",
+        "Added side-road traffic, service lanes, sidewalks, raised curbs, reflective lane markings and crossings.",
+        "Animated signs, traffic lights and windows add life without changing obstacle collision rules.",
+        "District-aware rain and industrial dust add environmental motion."
+      ],
+      "localized": {
+        "de": {
+          "title": "BEWEGTE SPIELWELT & STRASSENDETAILS",
+          "summary": "Die Umgebung bewegt sich passend zum Run; Straße und Seitenbereiche erhalten mehr Tiefe.",
+          "details": [
+            "Gebäude, Fenster, Straßenobjekte und Stadttore bewegen sich passend zum Tempo und laufen sauber in Schleifen weiter.",
+            "Neue Fahrzeuge auf Nebenstraßen, Service-Spuren, Gehwege, erhöhte Bordsteine, reflektierende Spurmarkierungen und Übergänge.",
+            "Animierte Reklamen, Ampeln und Fenster beleben die Umgebung, ohne die Kollisionsregeln der Hindernisse zu verändern.",
+            "Je nach Stadtteil sorgen Regen und industrieller Staub für zusätzliche Bewegung.",
+            "Die Straßenoptik passt sich dem Stadtteil an und nutzt eigene Markierungen statt überall dieselben Streifen zu wiederholen.",
+            "Nebenverkehr fährt auf den beiden Seitenstraßen in entgegengesetzte Richtungen; die Scheinwerfer zeigen jeweils in Fahrtrichtung. Dieser Verkehr beeinflusst keine Spielerkollisionen.",
+            "Beim Wechsel zwischen Stadtteilen blendet ein kurzer, farblich passender Übergang ein, damit der Gebietswechsel klar erkennbar ist.",
+            "Die Skyline-Brücken werden nur einmal pro Abschnitt aufgebaut, damit keine doppelten Geometrien übereinanderliegen."
+          ]
+        },
+        "en": {
+          "title": "MOVING WORLD & ROAD DETAIL",
+          "summary": "The scenery now moves with the runner, while the road and surrounding streets gain depth.",
+          "details": [
+            "Buildings, windows, street furniture and gateways scroll and loop with the run speed.",
+            "Added side-road traffic, service lanes, sidewalks, raised curbs, reflective lane markings and crossings.",
+            "Animated signs, traffic lights and windows add life without changing obstacle collision rules.",
+            "District-aware rain and industrial dust add environmental motion.",
+            "Road styling changes with the district and uses dedicated markings instead of repeating the same pattern everywhere.",
+            "Side-road traffic now travels in opposite directions on the two sides, with headlights facing each car's direction. It does not affect player collisions.",
+            "A short, district-colored transition cue makes each region change easier to recognize.",
+            "Skyline skybridges are generated once per segment so duplicate geometry is not drawn on top of itself."
+          ]
+        },
+        "fr": {
+          "title": "MONDE EN MOUVEMENT & DÉTAILS DE LA ROUTE",
+          "summary": "Le décor se déplace avec le runner et la route ainsi que les rues environnantes gagnent en profondeur.",
+          "details": [
+            "Les bâtiments, fenêtres, éléments de rue et portails défilent et bouclent selon la vitesse de course.",
+            "Ajout de trafic sur les voies latérales, de voies de service, de trottoirs, de bordures surélevées, de marquages réfléchissants et de passages.",
+            "Les enseignes, feux et fenêtres animés donnent vie au décor sans modifier les règles de collision.",
+            "La pluie et la poussière industrielle ajoutent des effets de mouvement selon le quartier.",
+            "Le style de la route change selon le quartier avec des marquages dédiés au lieu de répéter le même motif partout.",
+            "Le trafic latéral circule désormais dans des directions opposées de chaque côté, avec des phares orientés dans le sens de chaque véhicule. Il n’intervient pas dans les collisions du joueur.",
+            "Un bref effet de transition aux couleurs du quartier rend chaque changement de région plus facile à reconnaître.",
+            "Les passerelles de Skyline sont générées une seule fois par segment afin d’éviter le rendu de géométries en double."
+          ]
+        }
+      }
     },
     {
-      "title": "STORY CAMPAIGN",
-      "summary": "Fünf Kapitel mit Missionszielen und gespeicherten Freischaltungen.",
+      "title": "DEPTH, PERFORMANCE & COMPATIBILITY",
+      "summary": "Rendering improvements keep the new environments practical across desktop and mobile devices.",
       "details": [
-        "Kapitelziele für Überleben, Ausweichen, Coins, Combos und Score.",
-        "Jedes abgeschlossene Kapitel vergibt Coins und schaltet das nächste Kapitel frei.",
-        "Gesperrte Kapitel werden auch beim direkten Aufruf einer Spiel-URL serverseitig im Spielstand geprüft."
-      ]
+        "Distance fog blends distant buildings into the selected world atmosphere.",
+        "Mobile-aware detail and pixel-ratio limits help control rendering cost.",
+        "Existing lane positions, obstacle objects, collision logic, progression, upgrades and saved runs remain unchanged."
+      ],
+      "localized": {
+        "de": {
+          "title": "TIEFE, PERFORMANCE & KOMPATIBILITÄT",
+          "summary": "Grafikverbesserungen halten die neue Umgebung auch auf Desktop- und Mobilgeräten nutzbar.",
+          "details": [
+            "Entfernungsnebel lässt weit entfernte Gebäude harmonisch in die Atmosphäre der ausgewählten Welt übergehen.",
+            "Mobilgeräte erhalten angepasste Detailstufen und begrenzte Pixeldichten, um die Grafikleistung zu kontrollieren.",
+            "Bestehende Spurpositionen, Hindernisobjekte, Kollisionslogik, Fortschritt, Upgrades und Spielstände bleiben unverändert.",
+            "Entfernte Fassaden behalten ihre Silhouette, während kleine Fenster-, Reklame- und Lichtelemente früh ausgeblendet werden.",
+            "Auf Mobilgeräten werden zusätzliche Fenster-, Lampen-, Container- und Antennendetails reduziert; die großen Gebäudesilhouetten und die eigentliche Strecke bleiben erhalten."
+          ]
+        },
+        "en": {
+          "title": "DEPTH, PERFORMANCE & COMPATIBILITY",
+          "summary": "Rendering improvements keep the new environments practical across desktop and mobile devices.",
+          "details": [
+            "Distance fog blends distant buildings into the selected world atmosphere.",
+            "Mobile-aware detail and pixel-ratio limits help control rendering cost.",
+            "Existing lane positions, obstacle objects, collision logic, progression, upgrades and saved runs remain unchanged.",
+            "Distant buildings keep their silhouettes while small window, billboard and light details are culled earlier.",
+            "Mobile devices reduce secondary window, lamp, container and antenna details while preserving the major building silhouettes and the playable road."
+          ]
+        },
+        "fr": {
+          "title": "PROFONDEUR, PERFORMANCE & COMPATIBILITÉ",
+          "summary": "Les améliorations de rendu rendent les nouveaux environnements adaptés aux ordinateurs et aux appareils mobiles.",
+          "details": [
+            "Le brouillard de distance fond les bâtiments éloignés dans l’atmosphère du monde sélectionné.",
+            "Le niveau de détail et la densité de pixels sont adaptés aux appareils mobiles pour maîtriser le coût du rendu.",
+            "Les voies, obstacles, collisions, progression, améliorations et sauvegardes existants restent inchangés.",
+            "Les bâtiments éloignés conservent leur silhouette tandis que les petits détails des fenêtres, enseignes et lumières sont masqués plus tôt.",
+            "Sur mobile, les détails secondaires des fenêtres, lampes, conteneurs et antennes sont réduits, tandis que les silhouettes des bâtiments et la route jouable sont conservées."
+          ]
+        }
+      }
     },
     {
-      "title": "ONLINE COMMUNITY",
-      "summary": "Freunde, Clans und private Race-Lobbys.",
+      "title": "STORY, ONLINE & SAVES",
+      "summary": "Story chapters, daily challenges, hardcore runs, online ghost races and saved progress all use the unified 3D runner.",
       "details": [
-        "Spielersuche, Freundschaftsanfragen und öffentliche Clans.",
-        "Private Race-Codes, Ready-Status und Host-Start mit zwei bis vier Spielern.",
-        "Live-Ghost-Rennen zeigen die Positionen der anderen Runner auf derselben 3D-Strecke."
-      ]
+        "All five story chapters remain playable and retain their existing world palettes.",
+        "Story chapters, daily challenges, hardcore runs, online ghost races and existing progress now use the unified 3D runner.",
+        "No new account permissions or server-side database changes are required."
+      ],
+      "localized": {
+        "de": {
+          "title": "STORY, ONLINE & SPIELSTÄNDE",
+          "summary": "Story, Daily Challenges, Hardcore-Runs, Online-Ghost-Rennen und gespeicherte Fortschritte laufen alle im einheitlichen 3D-Runner.",
+          "details": [
+            "Alle fünf Story-Kapitel bleiben spielbar und behalten ihre bisherigen Welt-Farbpaletten.",
+            "Story, Daily Challenges, Hardcore-Runs, Online-Ghost-Rennen und bestehende Fortschritte laufen jetzt im einheitlichen 3D-Runner.",
+            "Es werden keine neuen Kontoberechtigungen oder serverseitigen Datenbankänderungen benötigt."
+          ]
+        },
+        "en": {
+          "title": "STORY, ONLINE & SAVES",
+          "summary": "Story chapters, daily challenges, hardcore runs, online ghost races and saved progress all use the unified 3D runner.",
+          "details": [
+            "All five story chapters remain playable and retain their existing world palettes.",
+            "Story, daily challenges, hardcore runs, online ghost races and existing progress now use the unified 3D runner.",
+            "No new account permissions or server-side database changes are required."
+          ]
+        },
+        "fr": {
+          "title": "HISTOIRE, EN LIGNE & SAUVEGARDES",
+          "summary": "Les chapitres de l’histoire, les défis quotidiens, le mode hardcore, les courses fantômes en ligne et les sauvegardes utilisent tous le runner 3D unifié.",
+          "details": [
+            "Les cinq chapitres de l’histoire restent jouables et conservent leurs palettes de couleurs.",
+            "L’histoire, les défis quotidiens, le mode hardcore, les courses fantômes en ligne et la progression utilisent désormais le runner 3D unifié.",
+            "Aucune nouvelle autorisation de compte ni modification de base de données côté serveur n’est nécessaire."
+          ]
+        }
+      }
     },
     {
-      "title": "COMMUNITY LEADERBOARD",
-      "summary": "Wöchentliche und All-Time-Bestenlisten.",
+      "title": "VISUAL POLISH & CLEARER MENUS",
+      "summary": "Sharper 3D lighting, richer city details and a simpler navigation structure.",
       "details": [
-        "Ein bester normaler Score pro Spieler wird in der Rangliste angezeigt.",
-        "Scores werden plausibilitätsgeprüft und rate-limitiert, sind aber noch nicht Anti-Cheat-verifiziert.",
-        "Serverautoritatives Multiplayer-Gameplay und verifizierte Turniere bleiben spätere Entwicklungsstufen."
-      ]
+        "Specular highlights, subtle rim lighting and atmospheric shading give buildings, vehicles and the runner more depth.",
+        "Illuminated facade strips and denser window clusters enrich the city while remaining optional on lower-end devices.",
+        "Reflective lane guides and more detailed traffic vehicles improve road readability.",
+        "The home menu is grouped into game modes and progression; the in-run overlay makes the main action easier to find."
+      ],
+      "localized": {
+        "de": {
+          "title": "MEHR GRAFIKDETAILS & ÜBERSICHTLICHERE MENÜS",
+          "summary": "Verbesserte 3D-Beleuchtung, mehr Stadtdetails und eine klarere Menüstruktur.",
+          "details": [
+            "Lichtreflexe, dezente Kantenbeleuchtung und atmosphärische Schattierung geben Gebäuden, Fahrzeugen und Runner mehr Tiefe.",
+            "Leuchtende Fassadenlinien und dichtere Fenstergruppen bereichern die Stadt und bleiben auf leistungsschwächeren Geräten optional.",
+            "Reflektierende Spurmarkierungen und detailliertere Fahrzeuge machen die Straße besser lesbar.",
+            "Das Hauptmenü ist in Spielmodi und Fortschritt gegliedert; im Spiel hebt das Overlay die wichtigste Aktion deutlicher hervor."
+          ]
+        },
+        "en": {
+          "title": "VISUAL POLISH & CLEARER MENUS",
+          "summary": "Sharper 3D lighting, richer city details and a simpler navigation structure.",
+          "details": [
+            "Specular highlights, subtle rim lighting and atmospheric shading give buildings, vehicles and the runner more depth.",
+            "Illuminated facade strips and denser window clusters enrich the city while remaining optional on lower-end devices.",
+            "Reflective lane guides and more detailed traffic vehicles improve road readability.",
+            "The home menu is grouped into game modes and progression; the in-run overlay makes the main action easier to find."
+          ]
+        },
+        "fr": {
+          "title": "PLUS DE DÉTAILS VISUELS & DES MENUS PLUS CLAIRS",
+          "summary": "Un éclairage 3D amélioré, une ville plus détaillée et une navigation simplifiée.",
+          "details": [
+            "Les reflets lumineux, un léger éclairage des contours et les ombrages atmosphériques donnent plus de profondeur aux bâtiments, véhicules et au coureur.",
+            "Les bandes lumineuses des façades et les fenêtres plus nombreuses enrichissent la ville tout en restant facultatives sur les appareils moins puissants.",
+            "Les repères de voie réfléchissants et les véhicules plus détaillés améliorent la lisibilité de la route.",
+            "Le menu d’accueil est organisé en modes de jeu et progression ; dans le jeu, la fenêtre de pause met mieux en évidence l’action principale."
+          ]
+        }
+      }
     },
     {
-      "title": "SAVE DATA & COMPATIBILITY",
-      "summary": "Bestehende Spielstände bleiben erhalten.",
+      "title": "GROUNDING & CLEANER 3D SCENE",
+      "summary": "Roadside and obstacle visuals are aligned with the road so props no longer appear to hover.",
       "details": [
-        "Windows nutzt den neuen Produktionsbuild v1.4.1; bestehende Spielstände bleiben erhalten.",
-        "Das Android-Produktions-APK bleibt bis zur sicheren Signaturfreigabe auf der bisherigen Version. Die neue 3D-Version ist bereits über die Website im Android-Browser spielbar.",
-        "Die Android-Preview-APK hat eine getrennte App-Kennung und einen temporären Tests-Schlüssel; sie ist kein Update über die bestehende Android-App.",
-        "Deutsch, Englisch und Französisch bleiben verfügbar."
-      ]
+        "The road surface now meets the runner's ground plane.",
+        "Side-road traffic wheels and construction bases rest on the visible surface.",
+        "Floating proximity beacons above obstacles have been removed; the lane HUD remains the clear warning system."
+      ],
+      "localized": {
+        "de": {
+          "title": "SAUBERE BODENKONTAKTE & RUHIGERE 3D-SZENE",
+          "summary": "Straße, Fahrzeuge und Baustellenobjekte sitzen jetzt auf einer gemeinsamen Bodenhöhe.",
+          "details": [
+            "Die Fahrbahn liegt jetzt auf derselben Höhe wie die Füße des Runners.",
+            "Räder des Nebenverkehrs und Baustellen-Sockel stehen sichtbar auf dem Untergrund.",
+            "Schwebende Warnkugeln über Hindernissen sind entfernt; die Spurübersicht zeigt weiterhin klar, wo Gefahr droht."
+          ]
+        },
+        "en": {
+          "title": "GROUNDED OBJECTS & A CLEANER 3D SCENE",
+          "summary": "The road, vehicles and construction props now share a consistent ground level.",
+          "details": [
+            "The road surface now meets the runner's ground plane.",
+            "Side-road traffic wheels and construction bases rest on the visible surface.",
+            "Floating proximity beacons above obstacles have been removed; the lane HUD remains the clear warning system."
+          ]
+        },
+        "fr": {
+          "title": "OBJETS AU SOL & SCÈNE 3D PLUS ÉPURÉE",
+          "summary": "La route, les véhicules et les éléments de chantier partagent désormais un niveau de sol cohérent.",
+          "details": [
+            "La surface de la route rejoint maintenant le niveau des pieds du coureur.",
+            "Les roues du trafic latéral et les socles de chantier reposent visiblement sur le sol.",
+            "Les balises flottantes au-dessus des obstacles ont été supprimées ; l’indicateur de voie reste le système d’alerte."
+          ]
+        }
+      }
     }
   ],
   "androidUpdateAvailable": false

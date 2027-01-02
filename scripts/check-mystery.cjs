@@ -26,8 +26,8 @@ assert.ok(translations.de.signal.includes('07:07'));
 assert.ok(translations.en.signal.includes('07:07'));
 assert.ok(translations.fr.signal.includes('07:07'));
 
-const gameHtml = fs.readFileSync('game.html', 'utf8');
-const gameCore = fs.readFileSync('game-stable.js', 'utf8');
+const gameHtml = fs.readFileSync('game-3d.html', 'utf8');
+const gameCore = fs.readFileSync('game-3d.js', 'utf8');
 assert.match(gameHtml, /src="\.\/mystery\.js"/, 'The in-game mystery script must be loaded.');
 assert.match(gameCore, /dontstop:mysterysignal/, 'Gameplay must trigger the hidden signal.');
 assert.match(gameCore, /7\.07/, 'The signal timing must match PROJECT_07.');
