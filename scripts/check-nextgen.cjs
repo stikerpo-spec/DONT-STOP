@@ -159,7 +159,7 @@ assert.ok(renderer.includes("window.matchMedia?.('(pointer: coarse)')") && rende
 assert.ok(renderer.includes("let quality=isSmallScreen?0.68:(isLowResource?0.82:1)"), 'The default rendering quality must follow the device tier.');
 
 assert.ok(renderer.includes("const dprLimit=quality>=0.95?1.6:quality>=0.78?1.3:1.05"), 'Rendering pixel density must adapt to the selected quality tier.');
-assert.ok(renderer.includes("z < -58 && (item.kind==='window'||item.kind==='billboard'"), 'Distant scenery must shed small details while retaining building silhouettes.');
+assert.ok(renderer.includes("z < -58 && (item.kind==='window'||item.kind==='facade-strip'||item.kind==='billboard'"), 'Distant scenery must shed small details while retaining building silhouettes.');
 assert.ok(renderer.includes("if(item.kind==='window')continue;") && renderer.includes("if(item.kind==='lamp-light')continue;"), 'Low-resource devices must skip nonessential window and lamp details.');
 assert.ok(renderer.includes("if(quality>=.8)for(let rib=-1;rib<=1;rib++)"), 'Container rib geometry must be omitted on mobile rendering tiers.');
 assert.ok(renderer.includes("if(quality>=.8)drawMesh('sphere',item.x,item.y+item.h*.56"), 'Small antenna beacons must be omitted on mobile rendering tiers.');
