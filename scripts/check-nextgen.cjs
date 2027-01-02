@@ -151,7 +151,7 @@ assert.ok(renderer.includes('function scrollWorldZ') && renderer.includes('drawW
 assert.ok(renderer.includes('uFogColor') && renderer.includes('smoothstep(30.0,98.0,vFogDepth)'), 'The 3D renderer must blend distant scenery with atmospheric fog.');
 assert.ok(renderer.includes("add('crane'") && renderer.includes("add('skybridge'") && renderer.includes("add('container'"), 'The districts must include signature architectural landmarks.');
 assert.ok(renderer.includes("item.x-item.side*item.h*.44") && renderer.includes("color:[.28,.34,.39],side"), 'Industrial crane booms must mirror toward the road on both sides.');
-assert.ok(renderer.includes("drawMesh('box',0,-.34,-48,10.2,.30,112,activePalette.road)"), 'The road must extend to the same distant horizon as the World 2.0 scenery.');
+assert.ok(renderer.includes("drawMesh('box',0,-.15,-48,10.2,.30,112,activePalette.road)"), 'The road must extend to the same distant horizon as the World 2.0 scenery.');
 assert.ok(renderer.includes("roadStyle:'neon'") && renderer.includes("roadStyle:'industrial'") && renderer.includes("roadStyle:'skyline'"), 'Each district must have its own road identity.');
 assert.ok(renderer.includes("activeDistrict.roadStyle==='industrial'") && renderer.includes("activeDistrict.roadStyle==='skyline'"), 'Industrial and Skyline road markings must be district-specific.');
 assert.ok(renderer.includes("window.navigator?.hardwareConcurrency") && renderer.includes("window.navigator?.deviceMemory"), 'Initial rendering quality must account for available device resources.');
